@@ -37,3 +37,8 @@ npm run dev
 npm run build
 npm run start
 ```
+
+## Лицензия
+
+Проект распространяется под открытой лицензией [MIT](LICENSE).
+
