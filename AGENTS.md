@@ -15,3 +15,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Garden-Book: Обязательный стандарт карточки культуры
+
+Каждая садовая культура в **Garden-Book** (существующая и любая новая, добавляемая в код или через UI/API) должна соответствовать единому стандарту и чеклисту **15–17 разделов**, зафиксированному в:
+
+- `docs/CROP_CARD_STANDARD.md` — полные редакционные требования, таблица разделов по категориям и чеклист из 17 пунктов.
+- `src/lib/crop-standard.ts` — TypeScript-схема `CropPassport`, декларация `CROP_STANDARD_SECTIONS`, валидатор `evaluateCropCompleteness()` и генератор шаблонов `buildDefaultPassport()` / `mergePassportWithDefaults()`.
+- `src/lib/passports/` — полные практические паспорта встроенных культур (100% по чеклисту).
+- `scripts/sync-static-passports.mjs` — обязательная проверка полноты (100% у каждой seed-культуры) и синхронизация паспортов в `docs/index.html` и автономный артефакт `Garden-Book.html`.
+
+При добавлении или изменении культур всегда проверяйте:
+1. `node scripts/sync-static-passports.mjs` (0 культур ниже 100% по чеклисту, `JS syntax OK`).
+2. `npx tsc --noEmit && npm run build`.
+

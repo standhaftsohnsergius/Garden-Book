@@ -2,6 +2,12 @@ import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import fs from "node:fs";
 import { SEED_CROPS, SEED_REGIONS } from "./seed-data";
+import {
+  buildDefaultPassport,
+  mergePassportWithDefaults,
+  type CropPassport,
+} from "./crop-standard";
+import { getSeedPassport, SEED_CROP_PASSPORTS } from "./passports";
 import type {
   CropBase,
   CropCategory,
@@ -33,6 +39,7 @@ function getDb(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   initSchema(db);
   seedIfEmpty(db);
+  backfillSeedPassports(db);
   globalThis.__sadAtlasDb = db;
   return db;
 }
@@ -74,6 +81,7 @@ function initSchema(db: DatabaseSync) {
       root_collar_offset_cm INTEGER NOT NULL DEFAULT 0,
       cover_image TEXT NOT NULL DEFAULT '/images/crops/apple.jpg',
       visual_profile TEXT NOT NULL,
+      passport TEXT NOT NULL DEFAULT '{}',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -109,6 +117,11 @@ function initSchema(db: DatabaseSync) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
+
+  const cropCols = db.prepare("PRAGMA table_info(crops)").all() as Array<{ name: string }>;
+  if (!cropCols.some((c) => c.name === "passport")) {
+    db.exec("ALTER TABLE crops ADD COLUMN passport TEXT NOT NULL DEFAULT '{}';");
+  }
 }
 
 function seedIfEmpty(db: DatabaseSync) {
@@ -142,8 +155,8 @@ function seedIfEmpty(db: DatabaseSync) {
       slug, name, latin_name, category, short_desc, difficulty, sun_requirement,
       soil_ph, soil_type, watering_freq, frost_hardiness_c, spacing_cm,
       planting_depth_cm, pit_width_cm, pit_depth_cm, root_collar_offset_cm,
-      cover_image, visual_profile
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      cover_image, visual_profile, passport
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const insertSchedule = db.prepare(`
@@ -160,6 +173,7 @@ function seedIfEmpty(db: DatabaseSync) {
   `);
 
   for (const c of SEED_CROPS) {
+    const passport = getSeedPassport(c.slug, c.category, c.name);
     const cropRes = insertCrop.run(
       c.slug,
       c.name,
@@ -178,7 +192,8 @@ function seedIfEmpty(db: DatabaseSync) {
       c.pit_depth_cm,
       c.root_collar_offset_cm,
       c.cover_image,
-      JSON.stringify(c.visual_profile)
+      JSON.stringify(c.visual_profile),
+      JSON.stringify(passport)
     );
     const cropId = Number(cropRes.lastInsertRowid);
 
@@ -232,6 +247,46 @@ function seedIfEmpty(db: DatabaseSync) {
   }
 }
 
+function backfillSeedPassports(db: DatabaseSync) {
+  const rows = db
+    .prepare("SELECT id, slug, category, name, passport FROM crops")
+    .all() as Array<{ id: number; slug: string; category: string; name: string; passport: string }>;
+
+  const updateStmt = db.prepare(
+    "UPDATE crops SET passport = ?, updated_at = datetime('now') WHERE id = ?"
+  );
+
+  for (const row of rows) {
+    const parsed = safeJsonParse<Partial<CropPassport> | null>(
+      String(row.passport || "{}"),
+      null
+    );
+    if (parsed && (parsed as { _userEdited?: boolean })._userEdited) {
+      continue;
+    }
+
+    const seedPassport = SEED_CROP_PASSPORTS[row.slug];
+    if (seedPassport) {
+      const nextJson = JSON.stringify(seedPassport);
+      if (
+        !parsed ||
+        !("beginnerPlan" in parsed) ||
+        JSON.stringify(parsed) !== nextJson
+      ) {
+        updateStmt.run(nextJson, row.id);
+      }
+      continue;
+    }
+
+    if (!parsed || !("beginnerPlan" in parsed)) {
+      const fallback = buildDefaultPassport(row.category as CropCategory, {
+        name: row.name,
+      });
+      updateStmt.run(JSON.stringify(fallback), row.id);
+    }
+  }
+}
+
 function safeJsonParse<T>(str: string, fallback: T): T {
   try {
     return JSON.parse(str) as T;
@@ -251,20 +306,46 @@ function shiftMonths(months: number[], shiftDays: number): number[] {
 }
 
 function parseCropRow(row: Record<string, unknown>): CropBase {
+  const category = row.category as CropCategory;
+  const slug = String(row.slug);
+  const name = String(row.name);
+  const soil_ph = String(row.soil_ph);
+  const frost_hardiness_c = Number(row.frost_hardiness_c);
+  const spacing_cm = Number(row.spacing_cm);
+
+  const rawPassport = safeJsonParse<Partial<CropPassport> | null>(
+    String(row.passport || "{}"),
+    null
+  );
+  const hasRichPassport =
+    rawPassport &&
+    typeof rawPassport === "object" &&
+    "beginnerPlan" in rawPassport &&
+    "profile" in rawPassport;
+
+  const passport = hasRichPassport
+    ? mergePassportWithDefaults(category, rawPassport, {
+        name,
+        soil_ph,
+        frost_hardiness_c,
+        spacing_cm,
+      })
+    : getSeedPassport(slug, category, name);
+
   return {
     id: Number(row.id),
-    slug: String(row.slug),
-    name: String(row.name),
+    slug,
+    name,
     latin_name: String(row.latin_name || ""),
-    category: row.category as CropCategory,
+    category,
     short_desc: String(row.short_desc),
     difficulty: (row.difficulty as CropBase["difficulty"]) || "Средний",
     sun_requirement: String(row.sun_requirement),
-    soil_ph: String(row.soil_ph),
+    soil_ph,
     soil_type: String(row.soil_type),
     watering_freq: String(row.watering_freq),
-    frost_hardiness_c: Number(row.frost_hardiness_c),
-    spacing_cm: Number(row.spacing_cm),
+    frost_hardiness_c,
+    spacing_cm,
     planting_depth_cm: Number(row.planting_depth_cm),
     pit_width_cm: Number(row.pit_width_cm),
     pit_depth_cm: Number(row.pit_depth_cm),
@@ -274,6 +355,7 @@ function parseCropRow(row: Record<string, unknown>): CropBase {
       String(row.visual_profile),
       DEFAULT_VISUAL_PROFILE
     ),
+    passport,
     created_at: String(row.created_at),
     updated_at: String(row.updated_at),
   };
@@ -660,6 +742,7 @@ export interface UpsertCropPayload {
   root_collar_offset_cm?: number;
   cover_image?: string;
   visual_profile?: VisualProfile;
+  passport?: Partial<CropPassport>;
   region_slug?: string | null;
   schedule?: {
     planting_months: number[];
@@ -691,6 +774,14 @@ export function createCrop(payload: UpsertCropPayload): CropWithRegion {
     ...(payload.visual_profile || {}),
   };
 
+  const passport = mergePassportWithDefaults(payload.category, payload.passport, {
+    name: payload.name,
+    soil_ph: payload.soil_ph,
+    frost_hardiness_c: payload.frost_hardiness_c,
+    spacing_cm: payload.spacing_cm,
+    winter_shelter_required: payload.schedule?.winter_shelter_required,
+  });
+
   const coverImage = payload.cover_image?.trim() || "/images/crops/apple.jpg";
 
   const res = db
@@ -699,8 +790,8 @@ export function createCrop(payload: UpsertCropPayload): CropWithRegion {
         slug, name, latin_name, category, short_desc, difficulty, sun_requirement,
         soil_ph, soil_type, watering_freq, frost_hardiness_c, spacing_cm,
         planting_depth_cm, pit_width_cm, pit_depth_cm, root_collar_offset_cm,
-        cover_image, visual_profile
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        cover_image, visual_profile, passport
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       slug,
@@ -720,7 +811,8 @@ export function createCrop(payload: UpsertCropPayload): CropWithRegion {
       Number(payload.pit_depth_cm ?? 50),
       Number(payload.root_collar_offset_cm ?? 0),
       coverImage,
-      JSON.stringify(visualProfile)
+      JSON.stringify(visualProfile),
+      JSON.stringify(passport)
     );
 
   const cropId = Number(res.lastInsertRowid);
@@ -812,9 +904,23 @@ export function updateCrop(
   if (!existing) return null;
 
   const cur = parseCropRow(existing);
+  const nextCategory = payload.category ?? cur.category;
   const nextVisual = payload.visual_profile
     ? { ...cur.visual_profile, ...payload.visual_profile }
     : cur.visual_profile;
+  const nextPassport = payload.passport
+    ? mergePassportWithDefaults(
+        nextCategory,
+        { ...cur.passport, ...payload.passport, _userEdited: true },
+        {
+          name: payload.name ?? cur.name,
+          soil_ph: payload.soil_ph ?? cur.soil_ph,
+          frost_hardiness_c: payload.frost_hardiness_c ?? cur.frost_hardiness_c,
+          spacing_cm: payload.spacing_cm ?? cur.spacing_cm,
+          winter_shelter_required: payload.schedule?.winter_shelter_required,
+        }
+      )
+    : cur.passport;
 
   db.prepare(
     `UPDATE crops SET
@@ -822,12 +928,12 @@ export function updateCrop(
       sun_requirement = ?, soil_ph = ?, soil_type = ?, watering_freq = ?,
       frost_hardiness_c = ?, spacing_cm = ?, planting_depth_cm = ?,
       pit_width_cm = ?, pit_depth_cm = ?, root_collar_offset_cm = ?,
-      cover_image = ?, visual_profile = ?, updated_at = datetime('now')
+      cover_image = ?, visual_profile = ?, passport = ?, updated_at = datetime('now')
      WHERE id = ?`
   ).run(
     payload.name?.trim() ?? cur.name,
     payload.latin_name?.trim() ?? cur.latin_name,
-    payload.category ?? cur.category,
+    nextCategory,
     payload.short_desc?.trim() ?? cur.short_desc,
     payload.difficulty ?? cur.difficulty,
     payload.sun_requirement ?? cur.sun_requirement,
@@ -842,6 +948,7 @@ export function updateCrop(
     Number(payload.root_collar_offset_cm ?? cur.root_collar_offset_cm),
     payload.cover_image?.trim() || cur.cover_image,
     JSON.stringify(nextVisual),
+    JSON.stringify(nextPassport),
     id
   );
 

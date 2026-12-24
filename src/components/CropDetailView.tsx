@@ -11,18 +11,16 @@ import {
   MapPin,
   Scissors,
   ShieldAlert,
-  ShieldCheck,
-  Shovel,
-  Sprout,
   Sun,
   ThermometerSnowflake,
   Trash2,
 } from "lucide-react";
-import { CATEGORY_LABELS, CropWithRegion, MONTH_SHORT, Region } from "@/lib/types";
+import { CATEGORY_LABELS, CropWithRegion, Region } from "@/lib/types";
 import PruningAnimator from "./visuals/PruningAnimator";
 import PlantingCrossSection from "./visuals/PlantingCrossSection";
 import SeasonCycleSlider from "./visuals/SeasonCycleSlider";
 import MediaGallery from "./visuals/MediaGallery";
+import CropPassportView from "./CropPassportView";
 
 interface Props {
   crop: CropWithRegion;
@@ -49,17 +47,6 @@ export default function CropDetailView({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const s = crop.schedule;
-
-  function renderMonths(months: number[], cls: string) {
-    if (!months.length) {
-      return <span style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }}>по ситуации</span>;
-    }
-    return months.map((m) => (
-      <span key={m} className={`guide-month-badge ${cls}`}>
-        {MONTH_SHORT[m - 1]}
-      </span>
-    ));
-  }
 
   return (
     <div>
@@ -264,69 +251,8 @@ export default function CropDetailView({
         </div>
       </section>
 
-      {/* 4 Detailed Agronomic Pillars */}
-      <section aria-label="Подробная агротехника">
-        <div style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
-          <h2 style={{ fontSize: "1.45rem" }}>Подробная агротехника ({region.short_name})</h2>
-          <span style={{ fontSize: "0.84rem", color: "var(--ink-muted)" }}>
-            Почва: {crop.soil_type}
-          </span>
-        </div>
-
-        <div className="guides-grid">
-          <article className="guide-card">
-            <div className="guide-card-head">
-              <div className="guide-card-title">
-                <span className="guide-icon tag-plant">
-                  <Shovel size={18} />
-                </span>
-                Посадка и место
-              </div>
-              <div className="guide-months">{renderMonths(s.planting_months, "tag-plant")}</div>
-            </div>
-            <p className="guide-body">{s.planting_guide}</p>
-          </article>
-
-          <article className="guide-card">
-            <div className="guide-card-head">
-              <div className="guide-card-title">
-                <span className="guide-icon tag-care">
-                  <Sprout size={18} />
-                </span>
-                Уход, полив и подкормки
-              </div>
-              <div className="guide-months">{renderMonths(s.care_months, "tag-care")}</div>
-            </div>
-            <p className="guide-body">{s.care_guide}</p>
-          </article>
-
-          <article className="guide-card">
-            <div className="guide-card-head">
-              <div className="guide-card-title">
-                <span className="guide-icon tag-prune">
-                  <Scissors size={18} />
-                </span>
-                Обрезка и формировка
-              </div>
-              <div className="guide-months">{renderMonths(s.pruning_months, "tag-prune")}</div>
-            </div>
-            <p className="guide-body">{s.pruning_guide}</p>
-          </article>
-
-          <article className="guide-card">
-            <div className="guide-card-head">
-              <div className="guide-card-title">
-                <span className="guide-icon tag-treat">
-                  <ShieldCheck size={18} />
-                </span>
-                Обработки от болезней и вредителей
-              </div>
-              <div className="guide-months">{renderMonths(s.treatment_months, "tag-treat")}</div>
-            </div>
-            <p className="guide-body">{s.treatment_guide}</p>
-          </article>
-        </div>
-      </section>
+      {/* Full 15–17 Section Agronomic Passport */}
+      <CropPassportView crop={crop} region={region} onEdit={() => onEdit(crop)} />
     </div>
   );
 }

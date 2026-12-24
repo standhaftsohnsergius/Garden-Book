@@ -1791,3 +1791,677 @@ button {
     overflow-x: auto;
   }
 }
+
+/* ==================== CROP PASSPORT (15–17 SECTIONS) ==================== */
+.passport-shell {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.passport-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.passport-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--forest);
+  margin-bottom: 4px;
+}
+
+.passport-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.passport-sub {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+}
+
+.passport-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.checklist-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  transition: all var(--transition-fast);
+}
+
+.checklist-badge.ok {
+  background: var(--sage-soft);
+  border-color: rgba(54, 108, 70, 0.28);
+  color: var(--forest);
+}
+
+.checklist-badge.warn {
+  background: var(--ochre-soft);
+  border-color: rgba(186, 128, 36, 0.35);
+  color: hsl(34, 64%, 28%);
+}
+
+.checklist-pill-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.checklist-pill-mini.ok {
+  background: var(--sage-soft);
+  color: var(--forest);
+}
+
+.checklist-pill-mini.warn {
+  background: var(--ochre-soft);
+  color: hsl(34, 64%, 28%);
+}
+
+.checklist-drawer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.checklist-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  transition: all var(--transition-fast);
+}
+
+.checklist-item:hover {
+  border-color: var(--forest);
+}
+
+.checklist-item.done .checklist-mark {
+  background: var(--forest);
+  color: #fff;
+}
+
+.checklist-item.missing {
+  border-color: rgba(181, 88, 39, 0.4);
+  background: var(--terracotta-soft);
+}
+
+.checklist-item.missing .checklist-mark {
+  background: var(--terracotta);
+  color: #fff;
+}
+
+.checklist-item.opt .checklist-mark {
+  background: var(--bg-muted);
+  color: var(--ink-secondary);
+}
+
+.checklist-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
+.checklist-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.77rem;
+  line-height: 1.3;
+}
+
+.checklist-text small {
+  color: var(--ink-muted);
+  font-size: 0.71rem;
+}
+
+.passport-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 5px;
+}
+
+.passport-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.passport-tab:hover {
+  color: var(--ink-primary);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.passport-tab.active {
+  background: var(--bg-surface);
+  color: var(--forest);
+  box-shadow: var(--shadow-sm);
+}
+
+.passport-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.passport-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.passport-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bg-subtle);
+}
+
+.passport-card-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.08rem;
+}
+
+.passport-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.passport-regional-guide {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--forest-soft);
+  color: var(--forest);
+  margin-bottom: 10px;
+}
+
+.passport-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.passport-dl > div {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(38, 34, 26, 0.08);
+}
+
+.passport-dl > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.passport-dl dt {
+  font-size: 0.73rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.passport-dl dd {
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+.passport-highlight {
+  background: var(--sage-soft);
+  padding: 8px 11px !important;
+  border-radius: var(--radius-sm);
+  border-bottom: none !important;
+}
+
+.passport-good-row {
+  background: rgba(95, 145, 102, 0.09);
+  padding: 8px 11px !important;
+  border-radius: var(--radius-sm);
+  border-bottom: none !important;
+}
+
+.passport-warn-row {
+  background: var(--terracotta-soft);
+  padding: 8px 11px !important;
+  border-radius: var(--radius-sm);
+  border-bottom: none !important;
+}
+
+.compare-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+}
+
+.compare-good,
+.compare-bad,
+.compare-warn {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.42;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.compare-good {
+  background: var(--sage-soft);
+  color: var(--forest);
+}
+
+.compare-bad {
+  background: var(--terracotta-soft);
+  color: hsl(14, 52%, 28%);
+}
+
+.compare-warn {
+  background: var(--ochre-soft);
+  color: hsl(34, 56%, 24%);
+}
+
+.season-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.season-pill-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.season-pill-btn.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #faf7f0;
+}
+
+.season-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.season-box {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+}
+
+.season-box.full {
+  grid-column: 1 / -1;
+}
+
+.season-box strong {
+  display: block;
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+
+.season-box.good {
+  background: var(--sage-soft);
+  border-color: rgba(54, 108, 70, 0.2);
+}
+
+.season-box.bad {
+  background: var(--terracotta-soft);
+  border-color: rgba(181, 88, 39, 0.22);
+}
+
+.season-box.risk {
+  background: var(--ochre-soft);
+  border-color: rgba(186, 128, 36, 0.26);
+}
+
+.season-box.inspect {
+  background: var(--sky-soft);
+  border-color: rgba(50, 104, 144, 0.22);
+}
+
+.season-all-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.season-all-item h4 {
+  font-size: 0.96rem;
+  margin-bottom: 6px;
+  color: var(--forest);
+}
+
+.mistakes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mistake-card {
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  font-size: 0.83rem;
+  line-height: 1.44;
+}
+
+.mistake-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+  font-weight: 800;
+  font-size: 0.76rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mistake-title {
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin-bottom: 3px;
+}
+
+.mistake-conseq {
+  color: hsl(14, 48%, 32%);
+  margin-bottom: 2px;
+}
+
+.mistake-fix {
+  color: var(--forest);
+}
+
+.diag-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-muted);
+}
+
+.diag-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.81rem;
+  min-width: 190px;
+  color: var(--ink-primary);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.diag-table,
+.cal-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 0.83rem;
+}
+
+.diag-table th,
+.diag-table td,
+.cal-detail-table th,
+.cal-detail-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--bg-subtle);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.42;
+}
+
+.diag-table th,
+.cal-detail-table th {
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.diag-symptom {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.diag-action {
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.cal-month-cell {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cal-month-cell span {
+  font-size: 0.74rem;
+  color: var(--sky-info);
+  font-weight: 700;
+}
+
+.cal-risk-cell {
+  color: hsl(14, 52%, 34%);
+}
+
+.is-current-month {
+  background: var(--forest-soft);
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.plan-col {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.plan-col h4 {
+  font-size: 0.88rem;
+  margin-bottom: 7px;
+}
+
+.plan-col ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  line-height: 1.4;
+}
+
+.plan-col.must {
+  background: var(--sage-soft);
+  border-color: rgba(54, 108, 70, 0.25);
+}
+
+.plan-col.nice {
+  background: var(--sky-soft);
+  border-color: rgba(50, 104, 144, 0.22);
+}
+
+.plan-col.skip {
+  background: var(--bg-canvas);
+}
+
+.plan-scenario {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--ochre-soft);
+  border: 1px solid rgba(186, 128, 36, 0.28);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: hsl(34, 56%, 22%);
+}
+
+/* ==================== 5-TAB MODAL ==================== */
+.modal-panel-wide {
+  max-width: 920px;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 8px 18px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.modal-tab.active {
+  background: var(--bg-surface);
+  color: var(--forest);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-section-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-section-title {
+  font-size: 0.88rem;
+  color: var(--forest);
+  display: block;
+}
+
+.form-sub-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+@media (max-width: 960px) {
+  .passport-grid-2,
+  .mistakes-grid,
+  .plan-grid,
+  .season-detail-grid,
+  .compare-pair {
+    grid-template-columns: 1fr;
+  }
+}
+

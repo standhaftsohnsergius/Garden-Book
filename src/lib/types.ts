@@ -95,6 +95,21 @@ export interface CropMedia {
   created_at: string;
 }
 
+import type { CropPassport } from "./crop-standard";
+
+export type {
+  BeginnerMistake,
+  ChecklistItemResult,
+  CropCompletenessReport,
+  CropPassport,
+  CropStandardGroup,
+  DiagnosticRow,
+  MonthlyCalendarRow,
+  PassportSectionMeta,
+  PassportTabKey,
+  SeasonalCareBlock,
+} from "./crop-standard";
+
 export interface CropBase {
   id: number;
   slug: string;
@@ -115,6 +130,7 @@ export interface CropBase {
   root_collar_offset_cm: number;
   cover_image: string;
   visual_profile: VisualProfile;
+  passport: CropPassport;
   created_at: string;
   updated_at: string;
 }
