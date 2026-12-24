@@ -38,6 +38,7 @@ interface Props {
   onEdit: (crop: CropWithRegion) => void;
   onDelete: (cropId: number) => void;
   onRefreshCrop: () => void;
+  onOpenCompost?: () => void;
 }
 
 type StudioTab = "season" | "pruning" | "planting" | "media";
@@ -50,6 +51,7 @@ export default function CropDetailView({
   onEdit,
   onDelete,
   onRefreshCrop,
+  onOpenCompost,
 }: Props) {
   const realCurrentMonth = new Date().getMonth() + 1;
   const [studioTab, setStudioTab] = useState<StudioTab>("season");
@@ -374,6 +376,7 @@ export default function CropDetailView({
         region={region}
         activeMonth={activeMonth}
         onEdit={() => onEdit(crop)}
+        onOpenCompost={onOpenCompost}
         onOpenPruningVariant={(variantId) => {
           setSelectedVariantId(variantId);
           setStudioTab("pruning");

@@ -11,6 +11,7 @@ import {
   Leaf,
   MapPin,
   Plus,
+  Recycle,
   Search,
   ShieldAlert,
   Snowflake,
@@ -36,6 +37,7 @@ import {
 import CropDetailView from "./CropDetailView";
 import SummaryCalendarView from "./SummaryCalendarView";
 import RegionsManagerView from "./RegionsManagerView";
+import CompostOrganicsView from "./CompostOrganicsView";
 import CropFormModal from "./CropFormModal";
 import pkg from "../../package.json";
 
@@ -44,7 +46,7 @@ interface Props {
   initialCrops: CropWithRegion[];
 }
 
-type MainTab = "catalog" | "calendar" | "regions";
+type MainTab = "catalog" | "calendar" | "compost" | "regions";
 
 export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const dateInfo = useMemo(() => getRussianDateInfo(), []);
@@ -239,6 +241,17 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             </button>
             <button
               type="button"
+              className={`nav-tab ${!selectedCrop && tab === "compost" ? "active" : ""}`}
+              onClick={() => {
+                setSelectedCrop(null);
+                setTab("compost");
+              }}
+              id="nav-compost"
+            >
+              <Recycle size={15} /> Компост и органика
+            </button>
+            <button
+              type="button"
               className={`nav-tab ${!selectedCrop && tab === "regions" ? "active" : ""}`}
               onClick={() => {
                 setSelectedCrop(null);
@@ -306,6 +319,11 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             }}
             onDelete={handleDeleteCrop}
             onRefreshCrop={() => fetchCropDetail(selectedCrop.id, regionSlug)}
+            onOpenCompost={() => {
+              setSelectedCrop(null);
+              setTab("compost");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           />
         ) : (
           <>
@@ -652,6 +670,15 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                 crops={crops}
                 region={activeRegion}
                 onSelectCrop={openCrop}
+              />
+            )}
+
+            {/* COMPOST & ORGANICS TAB */}
+            {tab === "compost" && activeRegion && (
+              <CompostOrganicsView
+                region={activeRegion}
+                activeMonth={catalogMonth}
+                onBackToCatalog={() => setTab("catalog")}
               />
             )}
 

@@ -61,6 +61,7 @@ try {
       "src/lib/crop-standard.ts",
       "src/lib/pruning-diagrams.ts",
       "src/lib/regional-season.ts",
+      "src/lib/compost-organics.ts",
       "src/lib/passports/index.ts",
     ],
     { cwd: ROOT, stdio: "inherit" },
@@ -69,6 +70,7 @@ try {
   const { evaluateCropCompleteness } = require(path.join(BUILD_DIR, "crop-standard.js"));
   const { PRUNING_DIAGRAMS } = require(path.join(BUILD_DIR, "pruning-diagrams.js"));
   const { CROP_REGION_NUANCES } = require(path.join(BUILD_DIR, "regional-season.js"));
+  const { COMPOST_ORGANICS_DATA } = require(path.join(BUILD_DIR, "compost-organics.js"));
   const { SEED_CROP_PASSPORTS } = require(path.join(BUILD_DIR, "passports", "index.js"));
 
   const ARCHETYPES = ["central", "south", "ural", "siberia", "northwest"];
@@ -123,9 +125,25 @@ try {
   const diagramKeys = Object.keys(PRUNING_DIAGRAMS);
   console.log(`=== Pruning Diagrams: ${diagramKeys.length} defined, ${variantCount} referenced ===`);
   console.log(`=== Regional Nuances: ${nuanceCount}/50 validated ===`);
+
+  const manureCount = COMPOST_ORGANICS_DATA?.animalManures?.length || 0;
+  const plantCount = COMPOST_ORGANICS_DATA?.plantDiyFertilizers?.length || 0;
+  const incompatCount = COMPOST_ORGANICS_DATA?.incompatibilities?.length || 0;
+  const compostRegionsOk = ARCHETYPES.every((a) => {
+    const rc = COMPOST_ORGANICS_DATA?.compostGuide?.regionalCare?.[a];
+    return rc && rc.seasons?.winter && rc.seasons?.spring && rc.seasons?.summer && rc.seasons?.autumn;
+  });
+  const svgOk = Boolean(COMPOST_ORGANICS_DATA?.svgMarkup?.bin && COMPOST_ORGANICS_DATA?.svgMarkup?.pit);
+  console.log(
+    `=== Compost & Organics: manures=${manureCount}, plantDIY=${plantCount}, incompat=${incompatCount}, regions=${compostRegionsOk ? "5/5" : "FAIL"}, svg=${svgOk ? "OK" : "FAIL"} ===`,
+  );
+  if (manureCount !== 6 || plantCount < 4 || incompatCount < 6 || !compostRegionsOk || !svgOk) {
+    failed = true;
+  }
+
   if (failed || nuanceCount !== 50) {
     process.exitCode = 1;
-    throw new Error("Validation failed: passport completeness, pruning diagrams, or 50 regional nuances incomplete.");
+    throw new Error("Validation failed: passport completeness, pruning diagrams, 50 regional nuances, or compost/organics incomplete.");
   }
 
   // Inject into docs/index.html
@@ -169,10 +187,23 @@ try {
     `${rStartMarker}\n    const CROP_REGION_NUANCES = ${safeRegJson};\n    ${rEndMarker}` +
     updatedDocs.slice(reIdx + rEndMarker.length);
 
+  const cStartMarker = "/* COMPOST_ORGANICS_START */";
+  const cEndMarker = "/* COMPOST_ORGANICS_END */";
+  const csIdx = updatedDocs.indexOf(cStartMarker);
+  const ceIdx = updatedDocs.indexOf(cEndMarker);
+  if (csIdx === -1 || ceIdx === -1 || ceIdx <= csIdx) {
+    throw new Error("Could not find COMPOST_ORGANICS_START / COMPOST_ORGANICS_END markers in docs/index.html");
+  }
+  const safeCompostJson = JSON.stringify(COMPOST_ORGANICS_DATA).replace(/<\//g, "<\\/");
+  updatedDocs =
+    updatedDocs.slice(0, csIdx) +
+    `${cStartMarker}\n    const COMPOST_ORGANICS_DATA = ${safeCompostJson};\n    ${cEndMarker}` +
+    updatedDocs.slice(ceIdx + cEndMarker.length);
+
   fs.writeFileSync(DOCS_HTML, updatedDocs, "utf8");
   checkInlineScripts(DOCS_HTML);
   console.log(
-    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports, ${(safeDiagJson.length / 1024).toFixed(1)} KB diagrams, ${(safeRegJson.length / 1024).toFixed(1)} KB regional nuances, JS syntax OK)`,
+    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports, ${(safeDiagJson.length / 1024).toFixed(1)} KB diagrams, ${(safeRegJson.length / 1024).toFixed(1)} KB regional nuances, ${(safeCompostJson.length / 1024).toFixed(1)} KB compost/organics, JS syntax OK)`,
   );
 
   // Rebuild standalone artifact if present

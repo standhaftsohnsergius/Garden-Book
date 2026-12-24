@@ -816,6 +816,18 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                     <label>Признаки дефицитов и перекорма</label>
                     <input className="form-input" value={passport.feeding.deficiencyAndExcess} onChange={(e) => patchGroup("feeding", { deficiencyAndExcess: e.target.value })} />
                   </div>
+                  <div className="form-field full">
+                    <label>Готовые препараты и дозировки (минеральные / органо-минеральные)</label>
+                    <textarea className="form-textarea" style={{ minHeight: 54 }} value={passport.feeding.mineralPreparations} onChange={(e) => patchGroup("feeding", { mineralPreparations: e.target.value })} />
+                  </div>
+                  <div className="form-field full">
+                    <label>Деревенские аналоги: навоз, трава, бродиловка, зола, компост</label>
+                    <textarea className="form-textarea" style={{ minHeight: 54 }} value={passport.feeding.organicAnalogs} onChange={(e) => patchGroup("feeding", { organicAnalogs: e.target.value })} />
+                  </div>
+                  <div className="form-field full">
+                    <label>Несовместимость и запреты (что нельзя смешивать / вносить)</label>
+                    <textarea className="form-textarea" style={{ minHeight: 48 }} value={passport.feeding.compatibilityWarnings} onChange={(e) => patchGroup("feeding", { compatibilityWarnings: e.target.value })} />
+                  </div>
                 </div>
               </div>
             </>

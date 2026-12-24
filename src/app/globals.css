@@ -2966,4 +2966,540 @@ button {
   }
 }
 
+/* ==================== v1.7.0: FEEDING COMPARE & COMPOST/ORGANICS ==================== */
+.feeding-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.feeding-col {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+}
+
+.feeding-col strong {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 5px;
+}
+
+.feeding-col p {
+  margin: 0;
+}
+
+.feeding-col.is-mineral {
+  background: #f4f7fb;
+  border-color: rgba(45, 91, 138, 0.2);
+}
+
+.feeding-col.is-mineral strong {
+  color: #24507a;
+}
+
+.feeding-col.is-organic {
+  background: var(--forest-soft);
+  border-color: rgba(31, 61, 46, 0.2);
+}
+
+.feeding-col.is-organic strong {
+  color: var(--forest);
+}
+
+.feeding-compat-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #fdf1ef;
+  border: 1px solid rgba(176, 48, 38, 0.3);
+  color: #7c1f18;
+  font-size: 0.84rem;
+  line-height: 1.48;
+}
+
+.compost-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.compost-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f3f7ee 0%, #e7f0e0 100%);
+  border: 1px solid rgba(31, 61, 46, 0.16);
+}
+
+.compost-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--forest);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(31, 61, 46, 0.18);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.compost-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.compost-subtitle {
+  margin: 0;
+  max-width: 780px;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.compost-now-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(31, 61, 46, 0.22);
+  box-shadow: 0 4px 16px rgba(24, 42, 32, 0.05);
+}
+
+.compost-now-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.compost-rec-pill {
+  border: 1px solid rgba(31, 61, 46, 0.24);
+  background: var(--forest-soft);
+  color: var(--forest);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.compost-rec-pill.is-pit {
+  background: #fbf3e4;
+  border-color: rgba(181, 123, 27, 0.35);
+  color: #8a5b0c;
+}
+
+.compost-now-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-size: 0.85rem;
+  line-height: 1.48;
+}
+
+.compost-now-grid p {
+  margin: 0;
+}
+
+.compost-mini-lbl {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--forest);
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+}
+
+.compost-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compost-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.compost-tab:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.compost-tab.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fff;
+}
+
+.compost-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.compost-diagram-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.compost-mode-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.compost-mode-btn.active {
+  background: var(--forest);
+  color: #fff;
+}
+
+.compost-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.compost-svg-wrap svg {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.compost-cn-banner {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #faf6eb;
+  border: 1px solid rgba(181, 123, 27, 0.28);
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: #5b4011;
+}
+
+.compost-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.compost-method-card.is-recommended {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 2px rgba(31, 61, 46, 0.12);
+}
+
+.compost-method-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.compost-method-top h4 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.compost-badge-rec {
+  font-size: 0.69rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.compost-meta-line {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-top: 6px;
+  color: var(--ink-secondary);
+}
+
+.compost-meta-line.is-good { color: #20492e; }
+.compost-meta-line.is-warn { color: #7b4a12; }
+
+.compost-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.compost-layer-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  font-size: 0.83rem;
+}
+
+.compost-layer-thick {
+  display: inline-block;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.74rem;
+  color: var(--forest);
+  background: var(--forest-soft);
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+
+.compost-layer-role {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.compost-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.compost-col-green h4,
+.compost-col-brown h4,
+.compost-col-forbid h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+}
+
+.compost-col-green { background: #f3f8ef; border-color: rgba(47, 107, 58, 0.22); }
+.compost-col-green h4 { color: #245730; }
+.compost-col-brown { background: #fbf5e9; border-color: rgba(162, 114, 48, 0.26); }
+.compost-col-brown h4 { color: #6e4816; }
+.compost-col-forbid { background: #fdf1ef; border-color: rgba(176, 48, 38, 0.3); }
+.compost-col-forbid h4 { color: #9c241b; }
+
+.compost-hot-cold {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.compost-hc-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+}
+
+.compost-hc-box strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
+}
+
+.compost-hc-box p { margin: 5px 0 0; }
+.compost-hc-meta { font-size: 0.74rem; font-weight: 700; opacity: 0.85; margin-top: 2px; }
+.compost-hc-note { font-size: 0.76rem; color: var(--ink-secondary); }
+.compost-hc-box.is-hot { background: #fff3e5; border: 1px solid rgba(209, 112, 34, 0.3); color: #6c3208; }
+.compost-hc-box.is-cold { background: #eef4f8; border: 1px solid rgba(54, 108, 148, 0.25); color: #20445e; }
+
+.compost-seasons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.compost-season-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.81rem;
+  line-height: 1.44;
+}
+
+.compost-season-card.is-now {
+  background: var(--forest-soft);
+  border-color: var(--forest);
+}
+
+.compost-season-card strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--forest);
+}
+
+.compost-season-card p { margin: 0; }
+
+.compost-now-tag {
+  font-size: 0.68rem;
+  background: var(--forest);
+  color: #fff;
+  padding: 1px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.compost-danger-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #fdf0ee;
+  border: 1px solid rgba(176, 48, 38, 0.38);
+  color: #7c1c15;
+  font-size: 0.86rem;
+  line-height: 1.48;
+}
+
+.compost-danger-banner p { margin: 3px 0 0; }
+
+.compost-manure-grid,
+.compost-plant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.compost-manure-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.compost-manure-head h3 { margin: 0; font-size: 1.02rem; }
+
+.manure-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.manure-badge.tone-hot { background: #fbe8d7; color: #9c430a; }
+.manure-badge.tone-moderate { background: #e8f1e6; color: #245730; }
+.manure-badge.tone-concentrate { background: #fce6e3; color: #9f251b; }
+.manure-badge.tone-mild { background: #e7f2f8; color: #1d577a; }
+.manure-badge.tone-caution { background: #f8eed0; color: #825a07; }
+
+.manure-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.manure-stats span {
+  background: var(--bg-subtle);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.compost-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.compost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  line-height: 1.44;
+}
+
+.compost-table th,
+.compost-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.compost-table th {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+}
+
+.compost-table.is-compat tr.compat-row-critical td:first-child,
+.compost-table.is-compat tr.compat-row-critical td:nth-child(2) {
+  background: rgba(176, 48, 38, 0.05);
+  color: #7c1f18;
+}
+
+.compat-safe-cell {
+  background: rgba(31, 61, 46, 0.04);
+  color: #1f4d31;
+}
+
+@media (max-width: 960px) {
+  .feeding-compare-grid,
+  .compost-now-grid,
+  .compost-grid-3,
+  .compost-hot-cold,
+  .compost-seasons-grid,
+  .compost-manure-grid,
+  .compost-plant-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 

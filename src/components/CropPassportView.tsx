@@ -11,6 +11,7 @@ import {
   Droplets,
   Edit3,
   ListChecks,
+  Recycle,
   Scissors,
   Search,
   ShieldAlert,
@@ -42,6 +43,7 @@ interface Props {
   activeMonth: number;
   onEdit: () => void;
   onOpenPruningVariant?: (variantId: string) => void;
+  onOpenCompost?: () => void;
 }
 
 export default function CropPassportView({
@@ -50,6 +52,7 @@ export default function CropPassportView({
   activeMonth,
   onEdit,
   onOpenPruningVariant,
+  onOpenCompost,
 }: Props) {
   const [activeTab, setActiveTab] = useState<PassportTabKey>("basics");
   const [showAll, setShowAll] = useState(false);
@@ -620,13 +623,42 @@ export default function CropPassportView({
               </article>
 
               {/* 7. Feeding */}
-              <article className="passport-card">
-                <div className="passport-card-head">
+              <article className="passport-card" style={{ gridColumn: "1 / -1" }}>
+                <div className="passport-card-head" style={{ flexWrap: "wrap", gap: 8 }}>
                   <h3>
                     <Sprout size={16} /> {sectionTitle("feeding")}
                   </h3>
+                  {onOpenCompost && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={onOpenCompost}
+                      id="passport-open-compost-btn"
+                    >
+                      <Recycle size={14} /> Открыть справочник «Компостные ямы и органика» →
+                    </button>
+                  )}
                 </div>
-                <dl className="passport-dl">
+
+                <div className="feeding-compare-grid">
+                  <div className="feeding-col is-mineral">
+                    <strong>Готовые препараты и дозировки</strong>
+                    <p>{p.feeding.mineralPreparations}</p>
+                  </div>
+                  <div className="feeding-col is-organic">
+                    <strong>Деревенские аналоги (навоз, трава, бродиловка, зола, компост)</strong>
+                    <p>{p.feeding.organicAnalogs}</p>
+                  </div>
+                </div>
+
+                <div className="feeding-compat-warn">
+                  <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <strong>Несовместимость и запреты:</strong> {p.feeding.compatibilityWarnings}
+                  </div>
+                </div>
+
+                <dl className="passport-dl" style={{ marginTop: 12 }}>
                   <div>
                     <dt>Старт / первый год</dt>
                     <dd>{p.feeding.youngOrStart}</dd>
