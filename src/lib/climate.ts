@@ -229,13 +229,22 @@ export const MONTH_VISUAL_HINTS: Record<number, string> = {
   12: "Декабрь: первый пушистый снег и тихое пасмурное начало зимы",
 };
 
-export function getWinterShelterFilter(month1to12: number): string | undefined {
-  if (month1to12 === 12) {
-    return "brightness(0.86) contrast(0.95) saturate(0.82) hue-rotate(6deg)";
-  }
-  if (month1to12 === 2) {
-    return "brightness(1.09) contrast(1.07) saturate(1.12) sepia(0.06)";
-  }
+export const SHELTER_MONTHS = new Set([11, 12, 1, 2, 3]);
+
+export function isShelterSeasonMonth(month1to12: number): boolean {
+  return SHELTER_MONTHS.has(month1to12);
+}
+
+export const SHELTER_MONTH_HINTS: Record<number, string> = {
+  11: "Ноябрь (с укрытием): установка сухого каркаса и спанбонда при первых заморозках",
+  12: "Декабрь (с укрытием): первый пушистый снег на укрытии, защита от ранних морозов",
+  1: "Январь (с укрытием): надёжная снежная шуба поверх укрытия в пик зимних холодов",
+  2: "Февраль (с укрытием): защита от яркого февральского солнца, наста и перепадов",
+  3: "Март (с укрытием): весеннее солнце — пора приоткрывать торцы на проветривание",
+};
+
+export function getWinterShelterFilter(_month1to12: number): string | undefined {
+  // Each shelter month (Nov–Mar) now has its own dedicated photographic image file
   return undefined;
 }
 
@@ -243,23 +252,20 @@ export function getCropMonthPhoto(
   slug: string,
   coverImage: string,
   month1to12: number,
-  winterShelterRequired: boolean,
+  shelterActive: boolean,
   prefix = "/images"
 ): string {
   const m = Math.max(1, Math.min(12, Math.round(month1to12)));
-  const isWinter = m === 12 || m <= 2;
+  const mm = String(m).padStart(2, "0");
 
   if (CROPS_WITH_SAME_SPOT_SEASONS.has(slug)) {
-    if (isWinter && winterShelterRequired) {
-      return CROPS_WITH_SHELTER_PHOTO.has(slug)
-        ? `${prefix}/seasons/${slug}_winter_shelter.jpg`
-        : `${prefix}/real/winter_shelter.jpg`;
+    if (SHELTER_MONTHS.has(m) && shelterActive) {
+      return `${prefix}/shelters/${slug}_shelter_m${mm}.jpg`;
     }
-    const mm = String(m).padStart(2, "0");
     return `${prefix}/months/${slug}_m${mm}.jpg`;
   }
 
-  const seasonPhotos = getCropSeasonPhotos(slug, coverImage, winterShelterRequired, prefix);
+  const seasonPhotos = getCropSeasonPhotos(slug, coverImage, shelterActive, prefix);
   return seasonPhotos[getSeasonKey(m)];
 }
 

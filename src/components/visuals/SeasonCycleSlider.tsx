@@ -6,8 +6,9 @@ import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
 import {
   getCropMonthPhoto,
   getRegionMonthTemp,
-  getWinterShelterFilter,
+  isShelterSeasonMonth,
   MONTH_VISUAL_HINTS,
+  SHELTER_MONTH_HINTS,
 } from "@/lib/climate";
 
 interface Props {
@@ -40,16 +41,21 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
     return () => clearInterval(t);
   }, [playing]);
 
-  const effectiveShelter =
-    shelterOverride !== null ? shelterOverride : sched.winter_shelter_required;
-
   const activeStage =
     vp.stages.find((s) => month >= s.monthRange[0] && month <= s.monthRange[1]) ||
     vp.stages[0];
 
   const isWinter = month === 12 || month <= 2;
+  const hasShelterToggle = isShelterSeasonMonth(month);
   const isSpring = month >= 4 && month <= 5;
   const isAutumn = month >= 9 && month <= 11;
+
+  const isShelteredForMonth = (m: number) => {
+    if (!isShelterSeasonMonth(m)) return false;
+    if (shelterOverride !== null) return shelterOverride;
+    return (m === 12 || m <= 2) && sched.winter_shelter_required;
+  };
+  const effectiveShelter = isShelteredForMonth(month);
 
   const monthTemp = getRegionMonthTemp(region, month);
 
@@ -97,9 +103,8 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
         {/* Same-Spot Photorealistic 12-Month Timelapse Stage */}
         <div className="photo-stage">
           {ALL_MONTHS.map((m) => {
-            const mWinter = m === 12 || m <= 2;
-            const src = getCropMonthPhoto(crop.slug, crop.cover_image, m, effectiveShelter);
-            const filter = mWinter && effectiveShelter ? getWinterShelterFilter(m) : undefined;
+            const mSheltered = isShelteredForMonth(m);
+            const src = getCropMonthPhoto(crop.slug, crop.cover_image, m, mSheltered);
             const isActive = month === m;
             const isNeighbor =
               Math.abs(m - month) <= 1 ||
@@ -110,13 +115,12 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
               <img
                 key={`${m}-${src}`}
                 src={src}
-                alt={`${crop.name} — ${MONTH_FULL[m - 1]}${mWinter ? (effectiveShelter ? " (с укрытием)" : " (без укрытия)") : ""}`}
+                alt={`${crop.name} — ${MONTH_FULL[m - 1]}${isShelterSeasonMonth(m) ? (mSheltered ? " (с укрытием)" : " (без укрытия)") : ""}`}
                 loading={isNeighbor ? "eager" : "lazy"}
                 className="photo-layer ken-burns"
                 style={{
                   opacity: isActive ? 1 : 0,
                   zIndex: isActive ? 2 : 1,
-                  filter,
                 }}
               />
             );
@@ -202,8 +206,8 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
               </span>
             </div>
 
-            {isWinter && (
-              <div className="photo-mode-switch" role="group" aria-label="Режим зимовки">
+            {hasShelterToggle && (
+              <div className="photo-mode-switch" role="group" aria-label="Режим укрытия">
                 <button
                   type="button"
                   className={`photo-mode-btn ${!effectiveShelter ? "active" : ""}`}
@@ -235,8 +239,10 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
               textShadow: "0 1px 4px rgba(0,0,0,0.55)",
             }}
           >
-            {isWinter
-              ? `${MONTH_VISUAL_HINTS[month]} · ${effectiveShelter ? "под защитным укрытием" : "открытая зимовка"} (${region.short_name}, ${monthTemp.label})`
+            {hasShelterToggle && effectiveShelter
+              ? `${SHELTER_MONTH_HINTS[month]} (${region.short_name}, ${monthTemp.label})`
+              : hasShelterToggle
+              ? `${MONTH_VISUAL_HINTS[month]} · без укрытия (${region.short_name}, ${monthTemp.label})`
               : `${MONTH_VISUAL_HINTS[month]} — ${activeStage?.description}`}
           </div>
         </div>
@@ -415,8 +421,8 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
             )}
           </div>
           <span style={{ fontSize: "0.83rem" }}>
-            Зимой можно переключить кнопки «Без укрытия / С укрытием» прямо на фото, чтобы
-            сравнить оба варианта зимовки на одном и том же месте.
+            С ноября по март (Ноя / Дек / Янв / Фев / Мар) прямо на фото доступны отдельные
+            помесячные кадры для режимов «Без укрытия» и «С укрытием».
           </span>
         </div>
       </div>
