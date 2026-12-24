@@ -1,0 +1,250 @@
+import { MONTH_FULL, Region } from "./types";
+
+export type SeasonKey = "winter" | "spring" | "summer" | "autumn";
+
+export const REGION_MONTHLY_TEMPS: Record<string, [number, number][]> = {
+  // [typical night/min °C, typical day/max °C] for Jan..Dec
+  central: [
+    [-12, -5], [-11, -4], [-5, 3], [2, 12], [8, 19], [12, 23],
+    [14, 25], [12, 23], [7, 16], [2, 8], [-3, 1], [-9, -3],
+  ],
+  south: [
+    [-2, 6], [-1, 7], [3, 13], [8, 19], [13, 24], [17, 28],
+    [19, 32], [19, 31], [14, 25], [8, 18], [3, 11], [0, 7],
+  ],
+  ural: [
+    [-18, -11], [-16, -8], [-9, 0], [0, 10], [6, 18], [11, 23],
+    [14, 25], [11, 22], [5, 14], [-1, 5], [-9, -3], [-15, -9],
+  ],
+  siberia: [
+    [-22, -14], [-20, -10], [-11, -1], [-1, 9], [5, 18], [11, 24],
+    [14, 26], [11, 23], [5, 15], [-2, 6], [-12, -5], [-19, -12],
+  ],
+  northwest: [
+    [-9, -4], [-9, -3], [-4, 2], [1, 9], [7, 16], [11, 21],
+    [14, 23], [13, 21], [8, 15], [3, 8], [-2, 2], [-6, -2],
+  ],
+};
+
+export const CROPS_WITH_SAME_SPOT_SEASONS = new Set([
+  "apple",
+  "cherry",
+  "pear",
+  "raspberry",
+  "currant",
+  "strawberry",
+  "grape",
+  "tomato",
+  "cucumber",
+  "rose",
+]);
+
+export const CROPS_WITH_SHELTER_PHOTO = new Set([
+  "apple",
+  "raspberry",
+  "strawberry",
+  "grape",
+  "rose",
+]);
+
+export function formatTemp(n: number): string {
+  return n > 0 ? `+${n}` : `${n}`;
+}
+
+export function getRegionMonthTemp(region: Region, month1to12: number): {
+  min: number;
+  max: number;
+  label: string;
+} {
+  const idx = Math.max(0, Math.min(11, month1to12 - 1));
+  const known = REGION_MONTHLY_TEMPS[region.slug];
+  if (known) {
+    const [min, max] = known[idx];
+    return { min, max, label: `${formatTemp(min)}…${formatTemp(max)} °C` };
+  }
+  // Estimate custom region temperatures smoothly from central baseline + winter_min_c & shift_days
+  const [baseMin, baseMax] = REGION_MONTHLY_TEMPS.central[idx];
+  const deltaWinter = Math.round((region.winter_min_c - -30) * 0.45);
+  const deltaShift = Math.round(-region.shift_days * 0.12);
+  const isColdMonth = month1to12 <= 3 || month1to12 >= 11;
+  const delta = isColdMonth ? deltaWinter : deltaShift;
+  const min = baseMin + delta;
+  const max = baseMax + delta;
+  return { min, max, label: `${formatTemp(min)}…${formatTemp(max)} °C` };
+}
+
+export function getSeasonKey(month1to12: number): SeasonKey {
+  if (month1to12 === 12 || month1to12 <= 2) return "winter";
+  if (month1to12 >= 3 && month1to12 <= 5) return "spring";
+  if (month1to12 >= 6 && month1to12 <= 8) return "summer";
+  return "autumn";
+}
+
+export function getRussianDateInfo(date: Date = new Date()): {
+  month: number;
+  day: number;
+  monthName: string;
+  formattedDate: string;
+  seasonKey: SeasonKey;
+  seasonLabel: string;
+} {
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const genitiveMonths = [
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+  ];
+  const seasonKey = getSeasonKey(month);
+  const seasonNames: Record<SeasonKey, string> = {
+    winter: "Зима",
+    spring: "Весна",
+    summer: "Лето",
+    autumn: "Осень",
+  };
+  return {
+    month,
+    day,
+    monthName: MONTH_FULL[month - 1],
+    formattedDate: `${day} ${genitiveMonths[month - 1]}`,
+    seasonKey,
+    seasonLabel: seasonNames[seasonKey],
+  };
+}
+
+export function getSeasonAlmanac(
+  month1to12: number,
+  region: Region
+): {
+  seasonKey: SeasonKey;
+  seasonLabel: string;
+  headline: string;
+  summary: string;
+  actions: string[];
+} {
+  const seasonKey = getSeasonKey(month1to12);
+  const isWarmSouth = region.slug === "south" || region.winter_min_c >= -18;
+  const isSevereCold = region.winter_min_c <= -36;
+
+  if (seasonKey === "winter") {
+    if (isWarmSouth) {
+      return {
+        seasonKey,
+        seasonLabel: "Мягкая зима",
+        headline: "Сейчас мягкая зима — наблюдайте за оттепелями и готовьте обрезку",
+        summary:
+          "В южном климате почки могут тронуться рано: в сухие дни при +2…+6 °C можно начинать санитарную обрезку семечковых и обновлять побелку штамбов.",
+        actions: [
+          "Санитарная обрезка в сухую погоду",
+          "Проветривание при оттепелях",
+          "Проверка запаса семян и препаратов",
+        ],
+      };
+    }
+    return {
+      seasonKey,
+      seasonLabel: "Зима",
+      headline: isSevereCold
+        ? "Сейчас суровая зима — берегите укрытия, подсыпайте снег и наблюдайте"
+        : "Сейчас зима — наблюдайте за садом, проверяйте укрытия и планируйте обрезку",
+      summary:
+        "Культуры в глубоком покое. Следите за целостностью воздушно-сухих укрытий, стряхивайте тяжёлый мокрый снег с ветвей и утаптывайте приствольные круги от грызунов.",
+      actions: [
+        "Контроль зимних укрытий и снега",
+        "Защита штамбов от мышей и ожогов",
+        "Подготовка секатора к ранней обрезке",
+      ],
+    };
+  }
+
+  if (seasonKey === "spring") {
+    if (month1to12 <= 4) {
+      return {
+        seasonKey,
+        seasonLabel: "Ранняя весна",
+        headline: "Весна пробуждает сад — время обрезки, обработок по почкам и посадки",
+        summary:
+          "Пока не началось сокодвижение, успейте сформировать кроны плодовых, провести первую искореняющую обработку медью и подготовить посадочные ямы.",
+        actions: [
+          "Формирующая обрезка до почек",
+          "Обработка медьсодержащими",
+          "Весенняя посадка саженцев и рассада",
+        ],
+      };
+    }
+    return {
+      seasonKey,
+      seasonLabel: "Поздняя весна",
+      headline: "Пик цветения и высадки — защищайте бутоны и высаживайте рассаду",
+      summary:
+        "Держите спанбонд наготове на случай возвратных заморозков, проводите обработки по розовому бутону и высаживайте теплолюбивые культуры в прогретую почву.",
+      actions: [
+        "Защита цветков от заморозков",
+        "Высадка томатов, огурцов и винограда",
+        "Мульчирование грядок и весенний азот",
+      ],
+    };
+  }
+
+  if (seasonKey === "summer") {
+    return {
+      seasonKey,
+      seasonLabel: "Лето",
+      headline: "Разгар сезона — поливайте, пасынкуйте, защищайте и собирайте урожай",
+      summary:
+        "Ключ к здоровому урожаю летом — равномерный полив под корень, проветривание кустов, биозащита от вредителей и калийные подкормки для сладости плодов.",
+      actions: [
+        "Полив под корень и мульчирование",
+        "Пасынкование и зелёные операции",
+        "Биообработки и сбор урожая",
+      ],
+    };
+  }
+
+  return {
+    seasonKey,
+    seasonLabel: "Осень",
+    headline: "Осенняя подготовка — собирайте урожай, подкармливайте калием и укрывайте сад",
+    summary:
+      "Время посадки зимостойких плодовых и кустарников, осенней обрезки смородины и винограда, влагозарядкового полива, побелки штамбов и установки сухих укрытий.",
+    actions: [
+      "Влагозарядковый полив и побелка",
+      "Обрезка смородины и винограда",
+      "Установка зимних укрытий при -5 °C",
+    ],
+  };
+}
+
+export function getCropSeasonPhotos(
+  slug: string,
+  coverImage: string,
+  winterShelterRequired: boolean,
+  prefix = "/images"
+): {
+  winter: string;
+  winterNoShelter: string;
+  winterWithShelter: string | null;
+  hasShelterVariant: boolean;
+  spring: string;
+  summer: string;
+  autumn: string;
+} {
+  const hasOwn = CROPS_WITH_SAME_SPOT_SEASONS.has(slug);
+  const hasShelter = CROPS_WITH_SHELTER_PHOTO.has(slug);
+
+  const winterNoShelter = hasOwn
+    ? `${prefix}/seasons/${slug}_winter.jpg`
+    : `${prefix}/real/winter_orchard.jpg`;
+  const winterWithShelter = hasShelter
+    ? `${prefix}/seasons/${slug}_winter_shelter.jpg`
+    : `${prefix}/real/winter_shelter.jpg`;
+
+  return {
+    winter: winterShelterRequired ? winterWithShelter : winterNoShelter,
+    winterNoShelter,
+    winterWithShelter: hasShelter ? winterWithShelter : `${prefix}/real/winter_shelter.jpg`,
+    hasShelterVariant: hasShelter,
+    spring: hasOwn ? `${prefix}/seasons/${slug}_spring.jpg` : `${prefix}/real/spring_blossom.jpg`,
+    summer: coverImage,
+    autumn: hasOwn ? `${prefix}/seasons/${slug}_autumn.jpg` : `${prefix}/real/autumn_foliage.jpg`,
+  };
+}

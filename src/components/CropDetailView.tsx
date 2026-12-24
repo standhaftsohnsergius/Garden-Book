@@ -244,7 +244,7 @@ export default function CropDetailView({
 
         <div className="studio-body">
           {studioTab === "season" && (
-            <SeasonCycleSlider crop={crop} regionName={region.short_name} />
+            <SeasonCycleSlider crop={crop} region={region} />
           )}
           {studioTab === "pruning" && (
             <PruningAnimator crop={crop} regionName={region.short_name} />

@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
+  ArrowRight,
   BookOpen,
   CalendarRange,
   Compass,
+  Flower2,
   Image as ImageIcon,
   Leaf,
   MapPin,
   Plus,
   Search,
   ShieldAlert,
+  Snowflake,
+  Sun,
+  Thermometer,
 } from "lucide-react";
 import {
   CATEGORY_LABELS,
@@ -19,6 +24,13 @@ import {
   MONTH_SHORT,
   Region,
 } from "@/lib/types";
+import {
+  getCropSeasonPhotos,
+  getRegionMonthTemp,
+  getRussianDateInfo,
+  getSeasonAlmanac,
+  SeasonKey,
+} from "@/lib/climate";
 import CropDetailView from "./CropDetailView";
 import SummaryCalendarView from "./SummaryCalendarView";
 import RegionsManagerView from "./RegionsManagerView";
@@ -32,12 +44,14 @@ interface Props {
 type MainTab = "catalog" | "calendar" | "regions";
 
 export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
+  const dateInfo = useMemo(() => getRussianDateInfo(), []);
   const [regions, setRegions] = useState<Region[]>(initialRegions);
   const [regionSlug, setRegionSlug] = useState<string>(initialRegions[0]?.slug ?? "central");
   const [crops, setCrops] = useState<CropWithRegion[]>(initialCrops);
   const [tab, setTab] = useState<MainTab>("catalog");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<CropCategory | "all">("all");
+  const [catalogSeason, setCatalogSeason] = useState<SeasonKey>(dateInfo.seasonKey);
   const [selectedCrop, setSelectedCrop] = useState<CropWithRegion | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCrop, setEditingCrop] = useState<CropWithRegion | null>(null);
@@ -47,6 +61,30 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     () => regions.find((r) => r.slug === regionSlug) || regions[0],
     [regions, regionSlug]
   );
+
+  const currentTemp = useMemo(
+    () => (activeRegion ? getRegionMonthTemp(activeRegion, dateInfo.month) : null),
+    [activeRegion, dateInfo.month]
+  );
+
+  const seasonAlmanac = useMemo(
+    () => (activeRegion ? getSeasonAlmanac(dateInfo.month, activeRegion) : null),
+    [activeRegion, dateInfo.month]
+  );
+
+  const activeMonthCropsCount = useMemo(() => {
+    const m = dateInfo.month;
+    return crops.filter((c) => {
+      const s = c.schedule;
+      return (
+        s.planting_months.includes(m) ||
+        s.pruning_months.includes(m) ||
+        s.treatment_months.includes(m) ||
+        s.care_months.includes(m) ||
+        s.harvest_months.includes(m)
+      );
+    }).length;
+  }, [crops, dateInfo.month]);
 
   const fetchCrops = useCallback(async (slug: string) => {
     setLoading(true);
@@ -81,7 +119,6 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     }
   }, []);
 
-  // Re-fetch crops & active detail whenever region changes
   const handleRegionChange = useCallback(
     async (newSlug: string) => {
       setRegionSlug(newSlug);
@@ -92,10 +129,6 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     },
     [fetchCrops, fetchCropDetail, selectedCrop]
   );
-
-  useEffect(() => {
-    // Allow deep-linking via URL hash if needed
-  }, []);
 
   const filteredCrops = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -129,6 +162,22 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     } else {
       await openCrop(saved);
     }
+  }
+
+  function getSeasonCardPhoto(crop: CropWithRegion): string {
+    const photos = getCropSeasonPhotos(
+      crop.slug,
+      crop.cover_image,
+      crop.schedule.winter_shelter_required
+    );
+    return photos[catalogSeason];
+  }
+
+  function renderSeasonIcon(season: SeasonKey) {
+    if (season === "winter") return <Snowflake size={15} />;
+    if (season === "spring") return <Flower2 size={15} />;
+    if (season === "summer") return <Sun size={15} />;
+    return <Leaf size={15} />;
   }
 
   return (
@@ -206,6 +255,17 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
               </select>
             </label>
 
+            {currentTemp && (
+              <span
+                className="temp-chip"
+                title={`Типичный диапазон температур в регионе «${activeRegion?.short_name}» в месяце ${dateInfo.monthName}`}
+                id="header-region-temp"
+              >
+                <Thermometer size={14} />
+                {MONTH_SHORT[dateInfo.month - 1]}: {currentTemp.label}
+              </span>
+            )}
+
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -236,6 +296,47 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           />
         ) : (
           <>
+            {/* Stylish Current-Season Almanac Strip on Start Page */}
+            {tab === "catalog" && seasonAlmanac && activeRegion && currentTemp && (
+              <section
+                className={`season-almanac season-${seasonAlmanac.seasonKey}`}
+                aria-label="Советы текущего сезона"
+                id="seasonal-almanac-banner"
+              >
+                <div>
+                  <div className="almanac-eyebrow">
+                    {renderSeasonIcon(seasonAlmanac.seasonKey)}
+                    {seasonAlmanac.seasonLabel} · {dateInfo.formattedDate} · {activeRegion.short_name} ({currentTemp.label})
+                  </div>
+                  <h2 className="almanac-title">{seasonAlmanac.headline}</h2>
+                  <p className="almanac-text">{seasonAlmanac.summary}</p>
+                  <div className="almanac-actions">
+                    {seasonAlmanac.actions.map((act) => (
+                      <span key={act} className="almanac-chip">
+                        {act}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="almanac-aside">
+                  <div style={{ textAlign: "right", fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
+                    Активных работ в этом месяце:{" "}
+                    <strong style={{ color: "var(--forest)" }}>
+                      {activeMonthCropsCount} из {crops.length}
+                    </strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setTab("calendar")}
+                  >
+                    План на {dateInfo.monthName.toLowerCase()} <ArrowRight size={14} />
+                  </button>
+                </div>
+              </section>
+            )}
+
             {/* Active Region Context Banner */}
             {activeRegion && (
               <section className="region-context-bar" aria-label="Параметры выбранного региона">
@@ -251,13 +352,15 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                 </div>
 
                 <div className="region-metrics">
+                  {currentTemp && (
+                    <div className="region-metric">
+                      <div className="region-metric-label">{dateInfo.monthName}</div>
+                      <div className="region-metric-val">{currentTemp.label}</div>
+                    </div>
+                  )}
                   <div className="region-metric">
                     <div className="region-metric-label">Климат / Зона</div>
                     <div className="region-metric-val">{activeRegion.climate_zone}</div>
-                  </div>
-                  <div className="region-metric">
-                    <div className="region-metric-label">Безморозных дн.</div>
-                    <div className="region-metric-val">{activeRegion.frost_free_days} дн.</div>
                   </div>
                   <div className="region-metric">
                     <div className="region-metric-label">Весной до</div>
@@ -287,25 +390,47 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                     />
                   </div>
 
-                  <div className="category-pills">
-                    <button
-                      type="button"
-                      className={`pill-btn ${category === "all" ? "active" : ""}`}
-                      onClick={() => setCategory("all")}
-                    >
-                      Все ({crops.length})
-                    </button>
-                    {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                  {/* Season Photo Switcher across the entire garden */}
+                  <div className="season-view-switch" role="group" aria-label="Сезон фото в каталоге">
+                    {(
+                      [
+                        ["winter", "Зима"],
+                        ["spring", "Весна"],
+                        ["summer", "Лето / Урожай"],
+                        ["autumn", "Осень"],
+                      ] as [SeasonKey, string][]
+                    ).map(([sk, label]) => (
                       <button
-                        key={key}
+                        key={sk}
                         type="button"
-                        className={`pill-btn ${category === key ? "active" : ""}`}
-                        onClick={() => setCategory(key as CropCategory)}
+                        className={`season-view-btn ${catalogSeason === sk ? "active" : ""}`}
+                        onClick={() => setCatalogSeason(sk)}
                       >
                         {label}
+                        {sk === dateInfo.seasonKey ? " •" : ""}
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div className="category-pills" style={{ marginBottom: 20 }}>
+                  <button
+                    type="button"
+                    className={`pill-btn ${category === "all" ? "active" : ""}`}
+                    onClick={() => setCategory("all")}
+                  >
+                    Все ({crops.length})
+                  </button>
+                  {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`pill-btn ${category === key ? "active" : ""}`}
+                      onClick={() => setCategory(key as CropCategory)}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
 
                 {loading && (
@@ -343,6 +468,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                   <div className="crops-grid">
                     {filteredCrops.map((crop) => {
                       const s = crop.schedule;
+                      const cardPhoto = getSeasonCardPhoto(crop);
                       return (
                         <article
                           key={crop.id}
@@ -356,12 +482,13 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                           id={`crop-card-${crop.slug}`}
                         >
                           <div className="crop-card-media">
-                            <img src={crop.cover_image} alt={crop.name} loading="lazy" />
+                            <img src={cardPhoto} alt={`${crop.name} — ${catalogSeason}`} loading="lazy" />
                             <div className="crop-card-badges">
                               <span className="badge-glass">{CATEGORY_LABELS[crop.category]}</span>
                               {s.winter_shelter_required && (
                                 <span className="badge-shelter">
-                                  <ShieldAlert size={12} /> Укрытие
+                                  <ShieldAlert size={12} />{" "}
+                                  {catalogSeason === "winter" ? "Под укрытием" : "Укрытие"}
                                 </span>
                               )}
                             </div>
@@ -414,6 +541,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                             <div className="mini-timeline" aria-label="Годовой график работ">
                               {MONTH_SHORT.map((mLabel, idx) => {
                                 const m = idx + 1;
+                                const isNow = m === dateInfo.month;
                                 return (
                                   <div key={mLabel} className="mini-month">
                                     <div className="mini-month-dots">
@@ -430,7 +558,16 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                                         <span className="mini-dot dot-harvest" title="Урожай" />
                                       )}
                                     </div>
-                                    <span className="mini-month-label">{mLabel[0]}</span>
+                                    <span
+                                      className="mini-month-label"
+                                      style={
+                                        isNow
+                                          ? { color: "var(--forest)", fontWeight: 900, textDecoration: "underline" }
+                                          : undefined
+                                      }
+                                    >
+                                      {mLabel[0]}
+                                    </span>
                                   </div>
                                 );
                               })}

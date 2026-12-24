@@ -1,28 +1,39 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Pause, Play, ShieldAlert, Sparkles } from "lucide-react";
-import { CropWithRegion, MONTH_FULL, MONTH_SHORT } from "@/lib/types";
+import { Pause, Play, ShieldAlert, ShieldCheck, Sparkles, Thermometer } from "lucide-react";
+import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
+import { getCropSeasonPhotos, getRegionMonthTemp } from "@/lib/climate";
 
 interface Props {
   crop: CropWithRegion;
-  regionName: string;
+  region: Region;
 }
 
-export default function SeasonCycleSlider({ crop, regionName }: Props) {
-  const [month, setMonth] = useState<number>(5);
-  const [playing, setPlaying] = useState(true); // Alive subtle animation on open!
+export default function SeasonCycleSlider({ crop, region }: Props) {
+  const currentMonth = new Date().getMonth() + 1;
+  const [month, setMonth] = useState<number>(currentMonth);
+  const [playing, setPlaying] = useState(false);
+  const [shelterOverride, setShelterOverride] = useState<boolean | null>(null);
 
   const vp = crop.visual_profile;
   const sched = crop.schedule;
+
+  // Reset manual shelter override when region or crop changes so it reflects the region default
+  useEffect(() => {
+    setShelterOverride(null);
+  }, [region.slug, crop.id]);
 
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => {
       setMonth((m) => (m % 12) + 1);
-    }, 2400);
+    }, 2200);
     return () => clearInterval(t);
   }, [playing]);
+
+  const effectiveShelter =
+    shelterOverride !== null ? shelterOverride : sched.winter_shelter_required;
 
   const activeStage =
     vp.stages.find((s) => month >= s.monthRange[0] && month <= s.monthRange[1]) ||
@@ -30,59 +41,26 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
 
   const visualState = activeStage?.visualState || "budding";
   const isWinter = month === 12 || month <= 2 || visualState === "dormant";
-  const isBudding = visualState === "budding" || month === 3 || month === 4;
-  const isBlooming = visualState === "blooming" || month === 5;
-  const isHarvest = sched.harvest_months.includes(month) || visualState === "harvest";
-  const isAutumn = (visualState === "autumn" || month === 10 || month === 11) && !isHarvest;
+  const isSpring = month >= 3 && month <= 5;
+  const isAutumn = (month >= 9 && month <= 11 && !sched.harvest_months.includes(month)) || month >= 10;
 
-  // Map each phase to a REAL photorealistic garden photograph tailored to the crop habit & region
-  const winterPhoto = sched.winter_shelter_required
-    ? "/images/real/winter_shelter.jpg"
-    : "/images/real/winter_orchard.jpg";
+  const photos = getCropSeasonPhotos(crop.slug, crop.cover_image, effectiveShelter);
+  const monthTemp = getRegionMonthTemp(region, month);
 
-  const springBudPhoto =
-    vp.habit === "vine"
-      ? "/images/real/vine_shoots.jpg"
-      : vp.habit === "rosette"
-      ? "/images/real/berry_bloom.jpg"
-      : "/images/real/pruning_after.jpg";
-
-  const bloomPhoto =
-    vp.habit === "vine"
-      ? "/images/real/vine_shoots.jpg"
-      : vp.habit === "rosette" || vp.habit === "bush"
-      ? crop.slug === "rose"
-        ? crop.cover_image
-        : "/images/real/berry_bloom.jpg"
-      : "/images/real/spring_blossom.jpg";
-
-  const summerPhoto =
-    vp.habit === "tree" ? "/images/real/summer_fruiting.jpg" : crop.cover_image;
-
-  const harvestPhoto = crop.cover_image;
-  const autumnPhoto = "/images/real/autumn_foliage.jpg";
-
-  // Active photo key for seamless multi-layer cross-dissolve (all frames stay mounted & preloaded!)
-  type PhotoKey = "winter" | "bud" | "bloom" | "summer" | "harvest" | "autumn";
+  type PhotoKey = "winter" | "spring" | "summer" | "autumn";
   const activeKey: PhotoKey = isWinter
     ? "winter"
-    : isHarvest
-    ? "harvest"
+    : isSpring
+    ? "spring"
     : isAutumn
     ? "autumn"
-    : isBlooming
-    ? "bloom"
-    : isBudding
-    ? "bud"
     : "summer";
 
   const photoLayers: { key: PhotoKey; src: string; alt: string }[] = [
-    { key: "winter", src: winterPhoto, alt: `${crop.name} зимой` },
-    { key: "bud", src: springBudPhoto, alt: `${crop.name} ранней весной` },
-    { key: "bloom", src: bloomPhoto, alt: `Цветение: ${crop.name}` },
-    { key: "summer", src: summerPhoto, alt: `Рост и завязь: ${crop.name}` },
-    { key: "harvest", src: harvestPhoto, alt: `Урожай: ${crop.name}` },
-    { key: "autumn", src: autumnPhoto, alt: `Осень и листопад: ${crop.name}` },
+    { key: "winter", src: photos.winter, alt: `${crop.name} зимой (${effectiveShelter ? "с укрытием" : "без укрытия"})` },
+    { key: "spring", src: photos.spring, alt: `${crop.name} весной` },
+    { key: "summer", src: photos.summer, alt: `${crop.name} летом / урожай` },
+    { key: "autumn", src: photos.autumn, alt: `${crop.name} осенью` },
   ];
 
   // Regional activities occurring in this exact month
@@ -126,11 +104,11 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
   return (
     <div className="diagram-split">
       <div>
-        {/* Photorealistic Animated Timelapse Stage */}
+        {/* Same-Spot Photorealistic Seasonal Timelapse Stage */}
         <div className="photo-stage">
           {photoLayers.map((layer) => (
             <img
-              key={layer.key}
+              key={`${layer.key}-${layer.src}`}
               src={layer.src}
               alt={layer.alt}
               className="photo-layer ken-burns"
@@ -141,10 +119,9 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
             />
           ))}
 
-          {/* Warm Sunlight Shimmer in Spring/Summer/Harvest */}
           {!isWinter && <div className="sun-shimmer" />}
 
-          {/* Atmospheric Real-Time Particle Overlays (Snow / Blossoms / Autumn Leaves) */}
+          {/* Atmospheric Real-Time Particle Overlays */}
           <svg viewBox="0 0 600 375" className="photo-overlay-svg" aria-hidden="true">
             {isWinter &&
               [48, 118, 192, 265, 342, 418, 488, 552, 92, 310, 456].map((x, idx) => (
@@ -162,7 +139,7 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
                 />
               ))}
 
-            {isBlooming &&
+            {isSpring &&
               [70, 165, 255, 345, 435, 515].map((x, idx) => (
                 <ellipse
                   key={idx}
@@ -197,35 +174,52 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
               ))}
           </svg>
 
-          {/* Subtle Bottom Vignette for Readability */}
           <div
             style={{
               position: "absolute",
               inset: "auto 0 0 0",
-              height: "36%",
-              background: "linear-gradient(180deg, transparent, rgba(16, 26, 20, 0.65))",
+              height: "34%",
+              background: "linear-gradient(180deg, transparent, rgba(16, 26, 20, 0.68))",
               zIndex: 4,
               pointerEvents: "none",
             }}
           />
 
-          {/* Top Glass HUD */}
+          {/* Top Glass HUD: Month, Temperature & Winter Shelter Toggle */}
           <div className="photo-hud-top">
-            <span className="photo-hud-pill">
-              <Sparkles size={13} />
-              {MONTH_FULL[month - 1]} · {activeStage?.name}
-            </span>
-            {isWinter && sched.winter_shelter_required && (
-              <span
-                className="photo-hud-pill"
-                style={{ background: "rgba(185, 82, 52, 0.92)" }}
-              >
-                <ShieldAlert size={13} /> Укрытие ({regionName})
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <span className="photo-hud-pill">
+                <Sparkles size={13} />
+                {MONTH_FULL[month - 1]}
+                {month === currentMonth ? " (сейчас)" : ""} · {activeStage?.name}
               </span>
+              <span className="photo-hud-pill">
+                <Thermometer size={13} />
+                {region.short_name}: {monthTemp.label}
+              </span>
+            </div>
+
+            {isWinter && (
+              <div className="photo-mode-switch" role="group" aria-label="Режим зимовки">
+                <button
+                  type="button"
+                  className={`photo-mode-btn ${!effectiveShelter ? "active" : ""}`}
+                  onClick={() => setShelterOverride(false)}
+                >
+                  Без укрытия
+                </button>
+                <button
+                  type="button"
+                  className={`photo-mode-btn ${effectiveShelter ? "active" : ""}`}
+                  onClick={() => setShelterOverride(true)}
+                >
+                  С укрытием
+                </button>
+              </div>
             )}
           </div>
 
-          {/* Bottom live caption */}
+          {/* Bottom Caption */}
           <div
             style={{
               position: "absolute",
@@ -235,15 +229,14 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
               zIndex: 6,
               color: "#faf7f0",
               fontSize: "0.82rem",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-              gap: 10,
+              textShadow: "0 1px 4px rgba(0,0,0,0.55)",
             }}
           >
-            <span style={{ textShadow: "0 1px 4px rgba(0,0,0,0.5)" }}>
-              {activeStage?.description}
-            </span>
+            {isWinter
+              ? effectiveShelter
+                ? `${crop.name} зимой под защитным укрытием (${region.short_name}, ${monthTemp.label})`
+                : `${crop.name} зимой без укрытия (${region.short_name}, ${monthTemp.label})`
+              : activeStage?.description}
           </div>
         </div>
 
@@ -263,20 +256,36 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
               alignItems: "center",
               justifyContent: "space-between",
               marginBottom: 10,
+              gap: 8,
+              flexWrap: "wrap",
             }}
           >
             <strong style={{ fontSize: "0.9rem" }}>
-              Фото-таймлапс года: {MONTH_FULL[month - 1]}
+              Одно место в 4 сезона: {MONTH_FULL[month - 1]} ({monthTemp.label})
             </strong>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => setPlaying((p) => !p)}
-              id="season-play-btn"
-            >
-              {playing ? <Pause size={14} /> : <Play size={14} />}
-              {playing ? "Пауза" : "Проиграть год"}
-            </button>
+            <div style={{ display: "flex", gap: 6 }}>
+              {month !== currentMonth && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setPlaying(false);
+                    setMonth(currentMonth);
+                  }}
+                >
+                  Сегодня
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setPlaying((p) => !p)}
+                id="season-play-btn"
+              >
+                {playing ? <Pause size={14} /> : <Play size={14} />}
+                {playing ? "Пауза" : "Проиграть год"}
+              </button>
+            </div>
           </div>
           <input
             type="range"
@@ -302,24 +311,30 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
               color: "var(--ink-muted)",
             }}
           >
-            {MONTH_SHORT.map((m, idx) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => {
-                  setPlaying(false);
-                  setMonth(idx + 1);
-                }}
-                style={{
-                  border: "none",
-                  background: "none",
-                  color: month === idx + 1 ? "var(--forest)" : "var(--ink-muted)",
-                  fontWeight: month === idx + 1 ? 800 : 600,
-                }}
-              >
-                {m}
-              </button>
-            ))}
+            {MONTH_SHORT.map((m, idx) => {
+              const num = idx + 1;
+              const isNow = num === currentMonth;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => {
+                    setPlaying(false);
+                    setMonth(num);
+                  }}
+                  style={{
+                    border: "none",
+                    background: "none",
+                    color: month === num ? "var(--forest)" : "var(--ink-muted)",
+                    fontWeight: month === num || isNow ? 800 : 600,
+                    textDecoration: isNow ? "underline" : "none",
+                  }}
+                  title={isNow ? "Текущий месяц" : MONTH_FULL[idx]}
+                >
+                  {m}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -331,7 +346,8 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
             {MONTH_FULL[month - 1]} — {activeStage?.name}
           </h3>
           <p style={{ fontSize: "0.87rem", color: "var(--ink-secondary)" }}>
-            {activeStage?.description}
+            Типичные температуры для региона «{region.short_name}»:{" "}
+            <strong>{monthTemp.label}</strong>. {activeStage?.description}
           </p>
         </div>
 
@@ -352,7 +368,7 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
               marginBottom: 10,
             }}
           >
-            Работы в регионе «{regionName}»
+            Работы в регионе «{region.short_name}»
           </div>
           {monthTasks.length > 0 ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -369,31 +385,39 @@ export default function SeasonCycleSlider({ crop, regionName }: Props) {
             </div>
           ) : (
             <p style={{ fontSize: "0.85rem", color: "var(--ink-muted)" }}>
-              Период покоя. Активных полевых работ в этом месяце нет — достаточно контроля
-              снегового покрова и защиты от грызунов.
+              Период покоя. Активных полевых работ в этом месяце нет — контролируйте снежный
+              покров, укрытия и защиту штамбов от грызунов.
             </p>
           )}
         </div>
 
-        {sched.winter_shelter_required && (
-          <div className="regional-alert-box shelter">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 7,
-                fontWeight: 700,
-                marginBottom: 4,
-              }}
-            >
-              <ShieldAlert size={16} /> В этом регионе требуется зимнее укрытие
-            </div>
-            <span style={{ fontSize: "0.83rem" }}>
-              Переключите ползунок на Декабрь–Февраль, чтобы увидеть фото воздушно-сухого
-              туннельного укрытия под снегом.
-            </span>
+        <div
+          className={`regional-alert-box ${sched.winter_shelter_required ? "shelter" : ""}`}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 7,
+              fontWeight: 700,
+              marginBottom: 4,
+            }}
+          >
+            {sched.winter_shelter_required ? (
+              <>
+                <ShieldAlert size={16} /> В регионе «{region.short_name}» рекомендуется укрытие
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={16} /> В регионе «{region.short_name}» зимует без укрытия
+              </>
+            )}
           </div>
-        )}
+          <span style={{ fontSize: "0.83rem" }}>
+            Зимой можно переключить кнопки «Без укрытия / С укрытием» прямо на фото, чтобы
+            сравнить оба варианта зимовки на одном и том же месте.
+          </span>
+        </div>
       </div>
     </div>
   );

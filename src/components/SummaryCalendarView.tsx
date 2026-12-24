@@ -11,6 +11,8 @@ import {
   Region,
 } from "@/lib/types";
 
+import { getRegionMonthTemp } from "@/lib/climate";
+
 interface Props {
   crops: CropWithRegion[];
   region: Region;
@@ -20,9 +22,11 @@ interface Props {
 type ActivityFilter = "all" | "planting" | "pruning" | "treatment" | "care" | "harvest";
 
 export default function SummaryCalendarView({ crops, region, onSelectCrop }: Props) {
-  const [selectedMonth, setSelectedMonth] = useState<number>(4); // April default (peak garden start)
+  const currentMonth = new Date().getMonth() + 1;
+  const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<CropCategory | "all">("all");
+  const selectedTemp = getRegionMonthTemp(region, selectedMonth);
 
   const filteredCrops =
     categoryFilter === "all" ? crops : crops.filter((c) => c.category === categoryFilter);
@@ -48,11 +52,12 @@ export default function SummaryCalendarView({ crops, region, onSelectCrop }: Pro
         <div className="this-month-header">
           <div>
             <h2 style={{ fontSize: "1.45rem" }}>
-              Сводка работ: {MONTH_FULL[selectedMonth - 1]} ({region.short_name})
+              Сводка работ: {MONTH_FULL[selectedMonth - 1]}
+              {selectedMonth === currentMonth ? " (сейчас)" : ""} · {region.short_name}
             </h2>
             <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)", marginTop: 2 }}>
-              Активных культур в этом месяце: <strong>{monthlyDigest.length}</strong> из{" "}
-              {filteredCrops.length}. Нажмите на любую карточку, чтобы открыть инструкции.
+              Обычная температура: <strong>{selectedTemp.label}</strong> · Активных культур:{" "}
+              <strong>{monthlyDigest.length}</strong> из {filteredCrops.length}.
             </p>
           </div>
           <a href="/api/export" className="btn btn-secondary btn-sm" download>
