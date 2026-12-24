@@ -37,6 +37,7 @@ import CropDetailView from "./CropDetailView";
 import SummaryCalendarView from "./SummaryCalendarView";
 import RegionsManagerView from "./RegionsManagerView";
 import CropFormModal from "./CropFormModal";
+import pkg from "../../package.json";
 
 interface Props {
   initialRegions: Region[];
@@ -652,8 +653,27 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
 
       <footer className="app-footer">
         <div className="app-footer-inner">
-          <span>
-            <strong>Garden-Book</strong> — пополняемая база садовых культур (SQLite + Next.js API).
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong>Garden-Book</strong>
+            <a
+              href={`https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v${pkg.version}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="История версий и релизы на GitHub"
+              style={{
+                padding: "2px 8px",
+                borderRadius: 999,
+                background: "var(--forest-soft)",
+                border: "1px solid rgba(31, 61, 46, 0.18)",
+                color: "var(--forest)",
+                fontSize: "0.74rem",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              v{pkg.version}
+            </a>
+            <span>— пополняемая база садовых культур (SQLite + Next.js API).</span>
           </span>
           <span>
             Фото-таймлапсы сезонов, анимация обрезки, разрез посадочной ямы и медиагалерея с привязкой к климату.

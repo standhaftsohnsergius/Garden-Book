@@ -2,6 +2,7 @@
 
 [![Live Demo — GitHub Pages](https://img.shields.io/badge/🌐%20Открыть%20сайт-GitHub%20Pages-1F3D2E?style=for-the-badge)](https://standhaftsohnsergius.github.io/Garden-Book/)
 
+![Release](https://img.shields.io/github/v/release/standhaftsohnsergius/Garden-Book?style=flat-square&color=1F3D2E&label=Версия)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B%20(node%3Asqlite)-339933?style=flat-square&logo=nodedotjs&logoColor=white)
@@ -9,7 +10,7 @@
 
 **Garden-Book** — открытый веб-сервис для хранения и отображения подробной и сводной информации по садовым культурам с автоматической адаптацией сроков посадки, обрезки, ухода и обработок под климатический регион, реальными фотографиями и фото-анимациями.
 
-> 👉 **Живая версия прямо в браузере (GitHub Pages):** [https://standhaftsohnsergius.github.io/Garden-Book/](https://standhaftsohnsergius.github.io/Garden-Book/)
+> 👉 **Живая версия прямо в браузере (GitHub Pages):** [https://standhaftsohnsergius.github.io/Garden-Book/](https://standhaftsohnsergius.github.io/Garden-Book/) · 📋 [История версий (CHANGELOG)](CHANGELOG.md)
 
 ---
 
