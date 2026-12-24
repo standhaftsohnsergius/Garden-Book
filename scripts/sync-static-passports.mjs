@@ -60,6 +60,7 @@ try {
       "--skipLibCheck",
       "src/lib/crop-standard.ts",
       "src/lib/pruning-diagrams.ts",
+      "src/lib/regional-season.ts",
       "src/lib/passports/index.ts",
     ],
     { cwd: ROOT, stdio: "inherit" },
@@ -67,10 +68,13 @@ try {
 
   const { evaluateCropCompleteness } = require(path.join(BUILD_DIR, "crop-standard.js"));
   const { PRUNING_DIAGRAMS } = require(path.join(BUILD_DIR, "pruning-diagrams.js"));
+  const { CROP_REGION_NUANCES } = require(path.join(BUILD_DIR, "regional-season.js"));
   const { SEED_CROP_PASSPORTS } = require(path.join(BUILD_DIR, "passports", "index.js"));
 
+  const ARCHETYPES = ["central", "south", "ural", "siberia", "northwest"];
   let failed = false;
   let variantCount = 0;
+  let nuanceCount = 0;
   console.log("=== Crop Passport Completeness Check ===");
   for (const [slug, category] of Object.entries(SEED_CATEGORY_MAP)) {
     const passport = SEED_CROP_PASSPORTS[slug];
@@ -89,12 +93,28 @@ try {
         badKeys.push(`${v.id || v.name}:${v.diagramKey || "empty"}`);
       }
     }
-    if (badKeys.length) {
+    const badRegions = [];
+    for (const arch of ARCHETYPES) {
+      const n = CROP_REGION_NUANCES[slug]?.[arch];
+      if (!n || !n.fitSummary || !n.pruningRegional || !n.hotspotsRegional || !n.winteringRegional) {
+        badRegions.push(arch);
+        continue;
+      }
+      if (category === "vegetables") {
+        const gh = n.greenhouseRegional;
+        if (!gh || !gh.ogTiming || !gh.ghTiming || !gh.ghPriority) {
+          badRegions.push(`${arch}:gh`);
+          continue;
+        }
+      }
+      nuanceCount += 1;
+    }
+    if (badKeys.length || badRegions.length) {
       failed = true;
     }
-    const ok = res.percent === 100 && badKeys.length === 0;
+    const ok = res.percent === 100 && badKeys.length === 0 && badRegions.length === 0;
     console.log(
-      `${ok ? "PASS" : "FAIL"} ${slug.padEnd(12)} [${category.padEnd(12)}] ${res.completed}/${res.total} (${res.percent}%) variants=${variants.length}${missing.length ? " missing: " + missing.join(", ") : ""}${badKeys.length ? " badDiagramKeys: " + badKeys.join(", ") : ""}`,
+      `${ok ? "PASS" : "FAIL"} ${slug.padEnd(12)} [${category.padEnd(12)}] ${res.completed}/${res.total} (${res.percent}%) variants=${variants.length} regions=${5 - badRegions.length}/5${missing.length ? " missing: " + missing.join(", ") : ""}${badKeys.length ? " badDiagramKeys: " + badKeys.join(", ") : ""}${badRegions.length ? " badRegions: " + badRegions.join(", ") : ""}`,
     );
     if (res.percent < 100) {
       failed = true;
@@ -102,9 +122,10 @@ try {
   }
   const diagramKeys = Object.keys(PRUNING_DIAGRAMS);
   console.log(`=== Pruning Diagrams: ${diagramKeys.length} defined, ${variantCount} referenced ===`);
-  if (failed) {
+  console.log(`=== Regional Nuances: ${nuanceCount}/50 validated ===`);
+  if (failed || nuanceCount !== 50) {
     process.exitCode = 1;
-    throw new Error("One or more crop passports are below 100% completeness or reference missing pruning diagrams.");
+    throw new Error("Validation failed: passport completeness, pruning diagrams, or 50 regional nuances incomplete.");
   }
 
   // Inject into docs/index.html
@@ -135,10 +156,23 @@ try {
     `${dStartMarker}\n    const PRUNING_DIAGRAMS = ${safeDiagJson};\n    ${dEndMarker}` +
     updatedDocs.slice(deIdx + dEndMarker.length);
 
+  const rStartMarker = "/* REGIONAL_NUANCES_START */";
+  const rEndMarker = "/* REGIONAL_NUANCES_END */";
+  const rsIdx = updatedDocs.indexOf(rStartMarker);
+  const reIdx = updatedDocs.indexOf(rEndMarker);
+  if (rsIdx === -1 || reIdx === -1 || reIdx <= rsIdx) {
+    throw new Error("Could not find REGIONAL_NUANCES_START / REGIONAL_NUANCES_END markers in docs/index.html");
+  }
+  const safeRegJson = JSON.stringify(CROP_REGION_NUANCES).replace(/<\//g, "<\\/");
+  updatedDocs =
+    updatedDocs.slice(0, rsIdx) +
+    `${rStartMarker}\n    const CROP_REGION_NUANCES = ${safeRegJson};\n    ${rEndMarker}` +
+    updatedDocs.slice(reIdx + rEndMarker.length);
+
   fs.writeFileSync(DOCS_HTML, updatedDocs, "utf8");
   checkInlineScripts(DOCS_HTML);
   console.log(
-    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports JSON, ${(safeDiagJson.length / 1024).toFixed(1)} KB pruning diagrams JSON, JS syntax OK)`,
+    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports, ${(safeDiagJson.length / 1024).toFixed(1)} KB diagrams, ${(safeRegJson.length / 1024).toFixed(1)} KB regional nuances, JS syntax OK)`,
   );
 
   // Rebuild standalone artifact if present

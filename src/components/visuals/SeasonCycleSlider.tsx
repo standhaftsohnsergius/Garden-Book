@@ -10,18 +10,33 @@ import {
   MONTH_VISUAL_HINTS,
   SHELTER_MONTH_HINTS,
 } from "@/lib/climate";
+import { getEffectiveMonth } from "@/lib/regional-season";
 
 interface Props {
   crop: CropWithRegion;
   region: Region;
   initialMonth?: number;
+  month?: number;
+  onMonthChange?: (m: number) => void;
 }
 
 const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-export default function SeasonCycleSlider({ crop, region, initialMonth }: Props) {
+export default function SeasonCycleSlider({
+  crop,
+  region,
+  initialMonth,
+  month: controlledMonth,
+  onMonthChange,
+}: Props) {
   const currentMonth = new Date().getMonth() + 1;
-  const [month, setMonth] = useState<number>(initialMonth ?? currentMonth);
+  const [localMonth, setLocalMonth] = useState<number>(initialMonth ?? currentMonth);
+  const month = controlledMonth ?? localMonth;
+  const setMonth = (next: number | ((prev: number) => number)) => {
+    const resolved = typeof next === "function" ? next(month) : next;
+    setLocalMonth(resolved);
+    onMonthChange?.(resolved);
+  };
   const [playing, setPlaying] = useState(false);
   const [shelterOverride, setShelterOverride] = useState<boolean | null>(null);
 
@@ -36,19 +51,22 @@ export default function SeasonCycleSlider({ crop, region, initialMonth }: Props)
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => {
-      setMonth((m) => (m % 12) + 1);
+      const nextM = (month % 12) + 1;
+      setLocalMonth(nextM);
+      onMonthChange?.(nextM);
     }, 2000);
     return () => clearInterval(t);
-  }, [playing]);
+  }, [playing, month, onMonthChange]);
 
+  const effectiveMonth = getEffectiveMonth(month, region.shift_days);
   const activeStage =
-    vp.stages.find((s) => month >= s.monthRange[0] && month <= s.monthRange[1]) ||
+    vp.stages.find((s) => effectiveMonth >= s.monthRange[0] && effectiveMonth <= s.monthRange[1]) ||
     vp.stages[0];
 
   const isWinter = month === 12 || month <= 2;
   const hasShelterToggle = isShelterSeasonMonth(month);
-  const isSpring = month >= 4 && month <= 5;
-  const isAutumn = month >= 9 && month <= 11;
+  const isSpring = effectiveMonth >= 4 && effectiveMonth <= 5;
+  const isAutumn = effectiveMonth >= 9 && effectiveMonth <= 11;
 
   const isShelteredForMonth = (m: number) => {
     if (!isShelterSeasonMonth(m)) return false;

@@ -71,13 +71,18 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     [activeRegion, dateInfo.month]
   );
 
+  const almanacTemp = useMemo(
+    () => (activeRegion ? getRegionMonthTemp(activeRegion, catalogMonth) : null),
+    [activeRegion, catalogMonth]
+  );
+
   const seasonAlmanac = useMemo(
-    () => (activeRegion ? getSeasonAlmanac(dateInfo.month, activeRegion) : null),
-    [activeRegion, dateInfo.month]
+    () => (activeRegion ? getSeasonAlmanac(catalogMonth, activeRegion) : null),
+    [activeRegion, catalogMonth]
   );
 
   const activeMonthCropsCount = useMemo(() => {
-    const m = dateInfo.month;
+    const m = catalogMonth;
     return crops.filter((c) => {
       const s = c.schedule;
       return (
@@ -88,7 +93,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         s.harvest_months.includes(m)
       );
     }).length;
-  }, [crops, dateInfo.month]);
+  }, [crops, catalogMonth]);
 
   const fetchCrops = useCallback(async (slug: string) => {
     setLoading(true);
@@ -305,16 +310,20 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         ) : (
           <>
             {/* Stylish Current-Season Almanac Strip on Start Page */}
-            {tab === "catalog" && seasonAlmanac && activeRegion && currentTemp && (
+            {tab === "catalog" && seasonAlmanac && activeRegion && almanacTemp && (
               <section
                 className={`season-almanac season-${seasonAlmanac.seasonKey}`}
-                aria-label="Советы текущего сезона"
+                aria-label="Советы выбранного сезона"
                 id="seasonal-almanac-banner"
               >
                 <div>
                   <div className="almanac-eyebrow">
                     {renderSeasonIcon(seasonAlmanac.seasonKey)}
-                    {seasonAlmanac.seasonLabel} · {dateInfo.formattedDate} · {activeRegion.short_name} ({currentTemp.label})
+                    {seasonAlmanac.seasonLabel} ·{" "}
+                    {catalogMonth === dateInfo.month
+                      ? dateInfo.formattedDate
+                      : MONTH_FULL[catalogMonth - 1]}{" "}
+                    · {activeRegion.short_name} ({almanacTemp.label})
                   </div>
                   <h2 className="almanac-title">{seasonAlmanac.headline}</h2>
                   <p className="almanac-text">{seasonAlmanac.summary}</p>
@@ -329,18 +338,29 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
 
                 <div className="almanac-aside">
                   <div style={{ textAlign: "right", fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
-                    Активных работ в этом месяце:{" "}
+                    Активных работ ({MONTH_SHORT[catalogMonth - 1]}):{" "}
                     <strong style={{ color: "var(--forest)" }}>
                       {activeMonthCropsCount} из {crops.length}
                     </strong>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => setTab("calendar")}
-                  >
-                    План на {dateInfo.monthName.toLowerCase()} <ArrowRight size={14} />
-                  </button>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                    {catalogMonth !== dateInfo.month && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setCatalogMonth(dateInfo.month)}
+                      >
+                        Сегодня
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setTab("calendar")}
+                    >
+                      План на {MONTH_FULL[catalogMonth - 1].toLowerCase()} <ArrowRight size={14} />
+                    </button>
+                  </div>
                 </div>
               </section>
             )}

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   CalendarRange,
+  CheckCircle2,
   Droplets,
   Edit3,
   Image as ImageIcon,
@@ -15,7 +16,14 @@ import {
   ThermometerSnowflake,
   Trash2,
 } from "lucide-react";
-import { CATEGORY_LABELS, CropWithRegion, Region } from "@/lib/types";
+import {
+  CATEGORY_LABELS,
+  CropWithRegion,
+  MONTH_FULL,
+  MONTH_SHORT,
+  Region,
+} from "@/lib/types";
+import { getCropMonthContext } from "@/lib/regional-season";
 import PruningAnimator from "./visuals/PruningAnimator";
 import PlantingCrossSection from "./visuals/PlantingCrossSection";
 import SeasonCycleSlider from "./visuals/SeasonCycleSlider";
@@ -43,10 +51,25 @@ export default function CropDetailView({
   onDelete,
   onRefreshCrop,
 }: Props) {
+  const realCurrentMonth = new Date().getMonth() + 1;
   const [studioTab, setStudioTab] = useState<StudioTab>("season");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [activeMonth, setActiveMonth] = useState<number>(initialMonth ?? realCurrentMonth);
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     crop.passport.trainingAndPruning.trainingVariants?.[0]?.id || ""
+  );
+
+  useEffect(() => {
+    if (initialMonth) setActiveMonth(initialMonth);
+  }, [initialMonth, crop.id]);
+
+  useEffect(() => {
+    setSelectedVariantId(crop.passport.trainingAndPruning.trainingVariants?.[0]?.id || "");
+  }, [crop.id, crop.passport.trainingAndPruning.trainingVariants]);
+
+  const monthCtx = useMemo(
+    () => getCropMonthContext(crop, region, activeMonth),
+    [crop, region, activeMonth]
   );
 
   const s = crop.schedule;
@@ -179,12 +202,90 @@ export default function CropDetailView({
                 </span>
               )}
             </div>
-            {s.regional_notes && <p style={{ marginBottom: 6 }}>{s.regional_notes}</p>}
+            <p style={{ marginBottom: 6 }}>{monthCtx.nuance.fitSummary}</p>
+            {s.regional_notes && <p style={{ marginBottom: 6, fontSize: "0.84rem", opacity: 0.9 }}>{s.regional_notes}</p>}
             {s.recommended_cultivars && (
               <div style={{ fontSize: "0.84rem" }}>
                 <strong>Рекомендуемые сорта:</strong> {s.recommended_cultivars}
               </div>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* Live Region × Time-of-Year Context Card */}
+      <section className="now-context-card" id="crop-now-context" aria-label="Сейчас по сезону и региону">
+        <div className="now-context-head">
+          <div>
+            <div className="now-context-eyebrow">
+              <CalendarRange size={14} />
+              Сейчас по сезону и региону · {MONTH_FULL[activeMonth - 1]}
+              {activeMonth === realCurrentMonth ? " (текущий)" : ""} · {region.short_name} ({monthCtx.tempLabel})
+            </div>
+            <div className="now-context-title-row">
+              <strong>Фаза: {monthCtx.seasonLabel}</strong>
+              <span className={`pruning-verdict-chip status-${monthCtx.pruningVerdict.status}`}>
+                {monthCtx.pruningVerdict.badge}
+              </span>
+              {monthCtx.activeActivities.length > 0 ? (
+                monthCtx.activeActivities.map((a) => (
+                  <span key={a.key} className={`activity-tag ${a.cls}`}>
+                    {a.label}
+                  </span>
+                ))
+              ) : (
+                <span className="activity-tag tag-care">Период покоя</span>
+              )}
+            </div>
+          </div>
+
+          <div className="now-month-controls">
+            <div className="now-month-strip" role="group" aria-label="Выбор месяца для карточки">
+              {MONTH_SHORT.map((lbl, idx) => {
+                const mNum = idx + 1;
+                return (
+                  <button
+                    key={lbl}
+                    type="button"
+                    className={`now-month-btn ${activeMonth === mNum ? "active" : ""} ${mNum === realCurrentMonth ? "is-now" : ""}`}
+                    onClick={() => setActiveMonth(mNum)}
+                  >
+                    {lbl}
+                  </button>
+                );
+              })}
+            </div>
+            {activeMonth !== realCurrentMonth && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setActiveMonth(realCurrentMonth)}
+              >
+                Сегодня
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="now-context-grid">
+          <div className="now-context-box good">
+            <strong>
+              <CheckCircle2 size={13} /> Что делать сейчас ({MONTH_FULL[activeMonth - 1]})
+            </strong>
+            <p>{monthCtx.doNow}</p>
+          </div>
+          <div className="now-context-box bad">
+            <strong>
+              <ShieldAlert size={13} /> Чего избегать сейчас
+            </strong>
+            <p>{monthCtx.avoidNow}</p>
+          </div>
+          <div className="now-context-box info">
+            <strong>
+              {crop.category === "vegetables" ? <Sun size={13} /> : <ThermometerSnowflake size={13} />}{" "}
+              {crop.category === "vegetables" ? "Режим теплицы" : "Зимовка / укрытие"}
+            </strong>
+            <p>{monthCtx.shelterNote}</p>
           </div>
         </div>
       </section>
@@ -236,11 +337,19 @@ export default function CropDetailView({
 
         <div className="studio-body">
           {studioTab === "season" && (
-            <SeasonCycleSlider crop={crop} region={region} initialMonth={initialMonth} />
+            <SeasonCycleSlider
+              crop={crop}
+              region={region}
+              initialMonth={activeMonth}
+              month={activeMonth}
+              onMonthChange={setActiveMonth}
+            />
           )}
           {studioTab === "pruning" && (
             <PruningAnimator
               crop={crop}
+              region={region}
+              activeMonth={activeMonth}
               regionName={region.short_name}
               selectedVariantId={selectedVariantId}
               onSelectVariant={setSelectedVariantId}
@@ -263,6 +372,7 @@ export default function CropDetailView({
       <CropPassportView
         crop={crop}
         region={region}
+        activeMonth={activeMonth}
         onEdit={() => onEdit(crop)}
         onOpenPruningVariant={(variantId) => {
           setSelectedVariantId(variantId);

@@ -3,21 +3,29 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Pause, Play, RotateCcw, Scissors } from "lucide-react";
 import { buildPruningStageSvg, getPruningDiagram } from "@/lib/pruning-diagrams";
-import { CropWithRegion, MONTH_SHORT } from "@/lib/types";
+import { getCropMonthContext } from "@/lib/regional-season";
+import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
 
 interface Props {
   crop: CropWithRegion;
-  regionName: string;
+  region: Region;
+  activeMonth: number;
+  regionName?: string;
   selectedVariantId?: string;
   onSelectVariant?: (id: string) => void;
 }
 
 export default function PruningAnimator({
   crop,
+  region,
+  activeMonth,
   regionName,
   selectedVariantId,
   onSelectVariant,
 }: Props) {
+  const effectiveRegionName = regionName || region.short_name;
+  const monthCtx = getCropMonthContext(crop, region, activeMonth);
+  const verdict = monthCtx.pruningVerdict;
   const variants = crop.passport.trainingAndPruning.trainingVariants || [];
   const [localVariantId, setLocalVariantId] = useState<string>(variants[0]?.id || "");
   const activeVariantId = selectedVariantId ?? localVariantId;
@@ -86,6 +94,23 @@ export default function PruningAnimator({
 
   return (
     <div>
+      {/* Dynamic Regional + Seasonal Pruning Verdict Banner */}
+      <div className={`pruning-verdict-banner status-${verdict.status}`} role="status">
+        <div className="pruning-verdict-head">
+          <span className={`pruning-verdict-chip status-${verdict.status}`}>{verdict.badge}</span>
+          <strong>
+            {MONTH_FULL[activeMonth - 1]} · {effectiveRegionName} ({monthCtx.tempLabel}) — {verdict.headline}
+          </strong>
+        </div>
+        <p>{verdict.detail}</p>
+        <div className="pruning-verdict-meta">
+          <strong>Региональные тонкости ({effectiveRegionName}):</strong> {monthCtx.nuance.pruningRegional}
+          {pruningMonthsText && (
+            <span className="passport-pill">Окно региона: {pruningMonthsText}</span>
+          )}
+        </div>
+      </div>
+
       {/* Variant Selector Pills */}
       {variants.length > 0 && (
         <div className="pruning-variant-bar">

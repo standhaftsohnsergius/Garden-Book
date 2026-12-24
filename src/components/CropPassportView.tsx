@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarRange,
@@ -30,12 +30,16 @@ import {
   type PassportTabKey,
 } from "@/lib/crop-standard";
 import { buildPruningSplitCardSvg, getPruningDiagram } from "@/lib/pruning-diagrams";
-import { getRegionMonthTemp } from "@/lib/climate";
+import {
+  getCropMonthContext,
+  getRegionalMonthlyCalendar,
+} from "@/lib/regional-season";
 import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
 
 interface Props {
   crop: CropWithRegion;
   region: Region;
+  activeMonth: number;
   onEdit: () => void;
   onOpenPruningVariant?: (variantId: string) => void;
 }
@@ -43,19 +47,36 @@ interface Props {
 export default function CropPassportView({
   crop,
   region,
+  activeMonth,
   onEdit,
   onOpenPruningVariant,
 }: Props) {
   const [activeTab, setActiveTab] = useState<PassportTabKey>("basics");
   const [showAll, setShowAll] = useState(false);
   const [showChecklist, setShowChecklist] = useState(false);
-  const [seasonIdx, setSeasonIdx] = useState(0);
-  const [ghSeasonIdx, setGhSeasonIdx] = useState(0);
   const [diagQuery, setDiagQuery] = useState("");
 
   const p = crop.passport;
   const s = crop.schedule;
   const curMonth = new Date().getMonth() + 1;
+
+  const monthCtx = useMemo(
+    () => getCropMonthContext(crop, region, activeMonth),
+    [crop, region, activeMonth]
+  );
+
+  const regionalCalendar = useMemo(
+    () => getRegionalMonthlyCalendar(crop, region),
+    [crop, region]
+  );
+
+  const [seasonIdx, setSeasonIdx] = useState(monthCtx.seasonalCareIdx);
+  const [ghSeasonIdx, setGhSeasonIdx] = useState(monthCtx.ghSeasonIdx);
+
+  useEffect(() => {
+    setSeasonIdx(monthCtx.seasonalCareIdx);
+    setGhSeasonIdx(monthCtx.ghSeasonIdx);
+  }, [crop.id, region.slug, activeMonth, monthCtx.seasonalCareIdx, monthCtx.ghSeasonIdx]);
 
   const report = useMemo(
     () => evaluateCropCompleteness(crop.category, p),
@@ -102,8 +123,10 @@ export default function CropPassportView({
             Агрономический паспорт культуры ({region.short_name})
           </h2>
           <p className="passport-sub">
-            Базовые агронормы рассчитаны для юга Московской области (Средняя полоса); сроки и
-            температуры адаптированы под «{region.short_name}».
+            {region.name} ({region.climate_zone}) · безморозный период ~{region.frost_free_days} дн. ·
+            заморозки: {region.avg_last_frost} — {region.avg_first_frost} · зимний мин.{" "}
+            {region.winter_min_c} °C · месяц: <strong>{MONTH_FULL[activeMonth - 1]}</strong> (
+            {monthCtx.tempLabel}).
           </p>
         </div>
 
@@ -208,9 +231,9 @@ export default function CropPassportView({
                     <dt>Жизненный цикл</dt>
                     <dd>{p.profile.lifecycle}</dd>
                   </div>
-                  <div>
-                    <dt>Для юга МО</dt>
-                    <dd>{p.profile.regionFit}</dd>
+                  <div className="passport-highlight">
+                    <dt>Особенности в «{region.short_name}»</dt>
+                    <dd>{monthCtx.nuance.fitSummary}</dd>
                   </div>
                   <div>
                     <dt>Когда ждать урожай / цветение</dt>
@@ -369,8 +392,25 @@ export default function CropPassportView({
                     <h3>
                       <Sun size={16} /> {sectionTitle("cultivationEnvironments")}
                     </h3>
-                    <span className="passport-pill">ОГ / парник + Теплица</span>
+                    <span className="passport-pill">ОГ / парник + Теплица · {region.short_name}</span>
                   </div>
+
+                  {monthCtx.nuance.greenhouseRegional && (
+                    <div className="env-regional-strip">
+                      <div>
+                        <strong>🌤 ОГ в «{region.short_name}»</strong>
+                        <span>{monthCtx.nuance.greenhouseRegional.ogTiming}</span>
+                      </div>
+                      <div>
+                        <strong>🏡 Теплица в «{region.short_name}»</strong>
+                        <span>{monthCtx.nuance.greenhouseRegional.ghTiming}</span>
+                      </div>
+                      <div>
+                        <strong>⚡ Приоритет региона</strong>
+                        <span>{monthCtx.nuance.greenhouseRegional.ghPriority}</span>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="env-compare-grid">
                     <div className="env-col og">
@@ -402,10 +442,13 @@ export default function CropPassportView({
                               type="button"
                               role="tab"
                               aria-selected={safeGhIdx === idx}
-                              className={`season-pill ${safeGhIdx === idx ? "active" : ""}`}
+                              className={`season-pill-btn ${safeGhIdx === idx ? "active" : ""}`}
                               onClick={() => setGhSeasonIdx(idx)}
                             >
                               {b.season}
+                              {idx === monthCtx.ghSeasonIdx && (
+                                <span className="season-now-dot">• {MONTH_SHORT[activeMonth - 1]}</span>
+                              )}
                             </button>
                           ))}
                         </div>
@@ -466,6 +509,9 @@ export default function CropPassportView({
                         onClick={() => setSeasonIdx(idx)}
                       >
                         {b.period}
+                        {idx === monthCtx.seasonalCareIdx && (
+                          <span className="season-now-dot">• {MONTH_SHORT[activeMonth - 1]}</span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -624,7 +670,16 @@ export default function CropPassportView({
                   <div className="guide-months">{renderMonths(s.pruning_months, "tag-prune")}</div>
                 </div>
                 <div className="passport-regional-guide">
-                  <strong>Региональная обрезка ({region.short_name}):</strong> {s.pruning_guide}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+                    <strong>Региональная обрезка ({region.short_name}):</strong>
+                    <span className={`pruning-verdict-chip status-${monthCtx.pruningVerdict.status}`}>
+                      {monthCtx.pruningVerdict.badge} ({MONTH_SHORT[activeMonth - 1]})
+                    </span>
+                  </div>
+                  <div>{monthCtx.nuance.pruningRegional}</div>
+                  {s.pruning_guide && (
+                    <div style={{ fontSize: "0.82rem", opacity: 0.9, marginTop: 4 }}>{s.pruning_guide}</div>
+                  )}
                 </div>
 
                 <div className="compare-pair" style={{ marginTop: 10, marginBottom: 12 }}>
@@ -758,8 +813,8 @@ export default function CropPassportView({
                     <dd>{p.pestsAndDiseases.mainPests}</dd>
                   </div>
                   <div className="passport-warn-row">
-                    <dt>Чаще всего на юге МО</dt>
-                    <dd>{p.pestsAndDiseases.regionalHotspots}</dd>
+                    <dt>Главные риски в «{region.short_name}»</dt>
+                    <dd>{monthCtx.nuance.hotspotsRegional}</dd>
                   </div>
                   <div>
                     <dt>Ранние симптомы</dt>
@@ -878,8 +933,12 @@ export default function CropPassportView({
                     )}
                   </div>
                   <dl className="passport-dl">
-                    <div className={s.winter_shelter_required ? "passport-warn-row" : undefined}>
-                      <dt>Нужно ли укрытие</dt>
+                    <div className={s.winter_shelter_required ? "passport-warn-row" : "passport-good-row"}>
+                      <dt>Режим зимовки в «{region.short_name}» (мин. {region.winter_min_c} °C)</dt>
+                      <dd>{monthCtx.nuance.winteringRegional}</dd>
+                    </div>
+                    <div>
+                      <dt>Базовое правило по укрытию</dt>
                       <dd>{p.wintering.shelterNeeded}</dd>
                     </div>
                     <div>
@@ -1045,17 +1104,31 @@ export default function CropPassportView({
                     </tr>
                   </thead>
                   <tbody>
-                    {p.monthlyCalendar.map((row) => {
-                      const t = getRegionMonthTemp(region, row.month);
+                    {regionalCalendar.map((row) => {
                       const isNow = row.month === curMonth;
+                      const isSelected = row.month === activeMonth;
                       return (
-                        <tr key={row.month} className={isNow ? "is-current-month" : undefined}>
+                        <tr
+                          key={row.month}
+                          className={
+                            isSelected ? "is-selected-month" : isNow ? "is-current-month" : undefined
+                          }
+                        >
                           <td className="cal-month-cell">
                             <strong>
                               {MONTH_FULL[row.month - 1]}
                               {isNow ? " •" : ""}
                             </strong>
-                            <span>{t.label}</span>
+                            <span>{row.tempLabel}</span>
+                            {row.activities.length > 0 && (
+                              <div className="cal-row-activities">
+                                {row.activities.map((a) => (
+                                  <span key={a.key} className={`guide-month-badge ${a.cls}`}>
+                                    {a.label}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </td>
                           <td>{row.tasks}</td>
                           <td>{row.attention}</td>
