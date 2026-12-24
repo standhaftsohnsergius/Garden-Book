@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garden-Book — Справочник садовых культур по регионам</title>
+  <meta name="description" content="Garden-Book — открытый справочник садовых культур по климатическим регионам: посадка, обрезка, уход, обработки, фото-таймлапсы и сводный календарь." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: hsl(42, 33%, 96%);
+      --bg-surface: hsl(40, 38%, 99%);
+      --bg-subtle: hsl(40, 24%, 92%);
+      --ink-primary: hsl(152, 26%, 14%);
+      --ink-secondary: hsl(150, 12%, 34%);
+      --ink-muted: hsl(148, 8%, 48%);
+      --forest: hsl(152, 35%, 20%);
+      --forest-hover: hsl(152, 38%, 15%);
+      --forest-soft: hsl(146, 26%, 91%);
+      --sage: hsl(144, 22%, 40%);
+      --sage-soft: hsl(142, 24%, 93%);
+      --terracotta: hsl(14, 56%, 47%);
+      --terracotta-soft: hsl(16, 62%, 94%);
+      --ochre: hsl(38, 66%, 46%);
+      --ochre-soft: hsl(40, 74%, 92%);
+      --berry: hsl(346, 54%, 44%);
+      --berry-soft: hsl(346, 60%, 95%);
+      --sky-info: hsl(204, 48%, 38%);
+      --sky-soft: hsl(204, 52%, 93%);
+      --border: hsl(38, 20%, 84%);
+      --border-strong: hsl(38, 18%, 74%);
+      --shadow-sm: 0 1px 2px rgba(24, 42, 32, 0.05), 0 1px 3px rgba(24, 42, 32, 0.04);
+      --shadow-md: 0 6px 20px -4px rgba(24, 42, 32, 0.09), 0 2px 6px rgba(24, 42, 32, 0.04);
+      --shadow-lg: 0 18px 42px -12px rgba(24, 42, 32, 0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 12% 8%, rgba(95, 138, 102, 0.07) 0%, transparent 42%),
+                        radial-gradient(circle at 88% 18%, rgba(196, 128, 62, 0.06) 0%, transparent 38%);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .serif { font-family: "Lora", Georgia, serif; letter-spacing: -0.015em; color: var(--ink-primary); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(252, 250, 245, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; background: none; border: none; text-align: left; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--forest); color: #f7f4ec;
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0; box-shadow: var(--shadow-sm);
+    }
+    .brand-name { font-family: "Lora", Georgia, serif; font-size: 1.28rem; font-weight: 700; line-height: 1.1; color: var(--forest); }
+    .brand-sub { font-size: 0.72rem; color: var(--ink-muted); }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 4px; background: var(--bg-subtle);
+      padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .nav-tab {
+      padding: 7px 13px; border: none; border-radius: 8px; background: transparent;
+      color: var(--ink-secondary); font-size: 0.84rem; font-weight: 600; transition: all 150ms ease;
+    }
+    .nav-tab:hover { color: var(--ink-primary); background: rgba(255,255,255,0.6); }
+    .nav-tab.active { background: var(--bg-surface); color: var(--forest); box-shadow: var(--shadow-sm); }
+
+    .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .region-picker {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); border-radius: 10px; padding: 6px 10px; box-shadow: var(--shadow-sm);
+    }
+    .region-picker select { border: none; background: transparent; font-size: 0.84rem; font-weight: 600; outline: none; cursor: pointer; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+      border: 1px solid transparent; transition: all 150ms ease; white-space: nowrap;
+    }
+    .btn-primary { background: var(--forest); color: #f9f7f2; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover { background: var(--forest-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-surface); color: var(--ink-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-danger { background: var(--berry-soft); color: var(--berry); border-color: rgba(173,51,78,0.2); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .main { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+
+    .region-banner {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .region-banner h1 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 600; margin-bottom: 5px; }
+    .region-banner p { font-size: 0.88rem; color: var(--ink-secondary); max-width: 680px; }
+    .metrics { display: flex; gap: 10px; flex-wrap: wrap; }
+    .metric { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 118px; }
+    .metric-l { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); font-weight: 700; }
+    .metric-v { font-size: 0.92rem; font-weight: 700; color: var(--forest); margin-top: 2px; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .search-input {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); font-size: 0.86rem; outline: none; width: 100%; max-width: 340px;
+    }
+    .search-input:focus { border-color: var(--forest); }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--ink-secondary); font-size: 0.8rem; font-weight: 600;
+    }
+    .pill:hover { border-color: var(--forest); color: var(--forest); }
+    .pill.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+    .crop-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+      cursor: pointer; transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+    .crop-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+    .crop-media { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--bg-subtle); }
+    .crop-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 450ms ease; }
+    .crop-card:hover .crop-media img { transform: scale(1.04); }
+    .crop-badges { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+    .badge-dark { background: rgba(24,40,30,0.78); color: #faf7f0; backdrop-filter: blur(6px); padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .badge-warn { background: rgba(185,82,52,0.92); color: #fff; padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .crop-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .crop-title { font-size: 1.18rem; font-weight: 600; line-height: 1.25; }
+    .crop-latin { font-size: 0.76rem; font-style: italic; color: var(--ink-muted); }
+    .crop-desc { font-size: 0.84rem; color: var(--ink-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .crop-specs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding-top: 8px; border-top: 1px solid var(--bg-subtle); font-size: 0.74rem; }
+    .crop-specs span { color: var(--ink-muted); display: block; font-size: 0.68rem; }
+    .mini-tl { display: grid; grid-template-columns: repeat(12,1fr); gap: 3px; margin-top: auto; padding-top: 8px; }
+    .mini-m { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .mini-dots { display: flex; flex-direction: column; gap: 2px; height: 20px; justify-content: flex-end; width: 100%; }
+    .dot { height: 4px; border-radius: 2px; width: 100%; }
+    .dot-p { background: var(--sage); } .dot-r { background: var(--terracotta); } .dot-t { background: var(--sky-info); } .dot-h { background: var(--ochre); } .dot-c { background: hsl(146,30%,66%); }
+    .mini-lbl { font-size: 0.62rem; color: var(--ink-muted); font-weight: 700; }
+
+    /* Detail View */
+    .detail-hero {
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
+    }
+    .detail-cover { border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; background: var(--bg-subtle); }
+    .detail-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .spec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px,1fr)); gap: 8px; margin-top: 6px; }
+    .spec-box { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .spec-box-l { font-size: 0.68rem; color: var(--ink-muted); text-transform: uppercase; font-weight: 700; }
+    .spec-box-v { font-size: 0.84rem; font-weight: 600; margin-top: 2px; }
+    .reg-box { background: var(--forest-soft); border: 1px solid rgba(31,61,46,0.16); border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; }
+    .reg-box.shelter { background: var(--terracotta-soft); border-color: rgba(185,82,52,0.25); }
+
+    /* Visual Studio */
+    .studio { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 20px; }
+    .studio-tabs { display: flex; gap: 6px; padding: 12px 16px; background: var(--bg-canvas); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .studio-tab {
+      padding: 8px 13px; border-radius: 8px; border: 1px solid transparent; background: transparent;
+      color: var(--ink-secondary); font-size: 0.83rem; font-weight: 600; white-space: nowrap;
+    }
+    .studio-tab.active { background: var(--bg-surface); color: var(--forest); border-color: var(--border); box-shadow: var(--shadow-sm); }
+    .studio-body { padding: 20px; }
+    .split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: start; }
+
+    /* Photorealistic Animated Stage */
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1.01) translate3d(0,0,0); }
+      50% { transform: scale(1.075) translate3d(-1.4%,-0.8%,0); }
+      100% { transform: scale(1.01) translate3d(0,0,0); }
+    }
+    @keyframes snowFall { 0% { transform: translateY(-10px); opacity:0; } 20% { opacity:.92; } 100% { transform: translateY(330px) translateX(24px); opacity:0; } }
+    @keyframes petalFall { 0% { transform: translateY(-12px) rotate(0deg); opacity:0; } 15% { opacity:.92; } 100% { transform: translateY(340px) translateX(48px) rotate(220deg); opacity:0; } }
+    @keyframes waterDrop { 0% { transform: translateY(0); opacity:0; } 25% { opacity:.95; } 100% { transform: translateY(58px); opacity:0; } }
+    @keyframes pulseCut { 0%,100% { opacity:.45; transform: scale(1); } 50% { opacity:1; transform: scale(1.06); } }
+    @keyframes sunShimmer { 0%,100% { opacity:.22; } 50% { opacity:.42; } }
+
+    .photo-stage {
+      position: relative; aspect-ratio: 16/10; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: #1a241e; box-shadow: var(--shadow-sm);
+    }
+    .photo-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transition: opacity 680ms cubic-bezier(0.22,1,0.36,1); will-change: transform, opacity;
+      animation: kenBurnsSlow 14s ease-in-out infinite;
+    }
+    .photo-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+    .sun-shimmer { position: absolute; inset: 0; background: radial-gradient(circle at 82% 16%, rgba(255,224,130,0.45), transparent 52%); z-index: 3; pointer-events: none; animation: sunShimmer 5s ease-in-out infinite; }
+    .hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; z-index: 6; pointer-events: none; flex-wrap: wrap; }
+    .hud-pill { background: rgba(20,34,26,0.8); color: #faf7f0; backdrop-filter: blur(8px); padding: 5px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.14); }
+    .wipe-div { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 12px rgba(0,0,0,0.55); z-index: 6; pointer-events: none; }
+    .wipe-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--forest); display: grid; place-items: center; font-weight: 800; font-size: 0.76rem; box-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+    .pin {
+      position: absolute; z-index: 7; transform: translate(-50%,-50%);
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(20,34,26,0.86); color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.45); padding: 5px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: all 160ms ease;
+    }
+    .pin:hover, .pin.active { background: var(--terracotta); border-color: #fff; transform: translate(-50%,-50%) scale(1.06); }
+    .pin-dot { width: 7px; height: 7px; border-radius: 50%; background: #f5c953; }
+    .snow-p { animation: snowFall 3.6s linear infinite; }
+    .petal-p { animation: petalFall 4.6s linear infinite; }
+    .water-p { animation: waterDrop 1.7s ease-in infinite; }
+    .pulse-p { animation: pulseCut 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+    .season-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px;
+      background: linear-gradient(90deg, #b6cde0 0%, #95c68a 30%, #5fa152 55%, #d49b3c 80%, #b6cde0 100%); outline: none;
+    }
+    .season-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--forest); border: 3px solid #fff; box-shadow: var(--shadow-md); cursor: pointer;
+    }
+
+    .step-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-canvas); margin-bottom: 8px; transition: all 150ms ease;
+    }
+    .step-btn:hover { border-color: var(--forest); }
+    .step-btn.active { background: var(--forest-soft); border-color: var(--forest); }
+    .tip-box { background: var(--ochre-soft); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; color: hsl(34,52%,24%); }
+
+    .tag { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .tag-p { background: var(--sage-soft); color: var(--forest); }
+    .tag-r { background: var(--terracotta-soft); color: var(--terracotta); }
+    .tag-t { background: var(--sky-soft); color: var(--sky-info); }
+    .tag-h { background: var(--ochre-soft); color: hsl(34,72%,34%); }
+    .tag-c { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+    .guides-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .guide-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .guide-body { font-size: 0.87rem; color: var(--ink-secondary); line-height: 1.62; }
+
+    /* Calendar & Tables */
+    .card-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 20px; }
+    .cal-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    .cal-table th, .cal-table td { padding: 10px 8px; border-bottom: 1px solid var(--bg-subtle); text-align: center; font-size: 0.8rem; }
+    .cal-table th { background: var(--bg-canvas); color: var(--ink-secondary); font-weight: 700; }
+    .cal-table th:first-child, .cal-table td:first-child { text-align: left; padding-left: 16px; min-width: 195px; font-weight: 600; }
+    .cal-table tbody tr { cursor: pointer; }
+    .cal-table tbody tr:hover { background: var(--bg-canvas); }
+
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .media-card { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .media-card img, .media-card video { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(18,32,24,0.55); backdrop-filter: blur(4px); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; max-width: 760px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-lg); }
+    .modal-h { padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--bg-canvas); display: flex; justify-content: space-between; align-items: center; }
+    .modal-b { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-f { padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-canvas); display: flex; justify-content: flex-end; gap: 8px; }
+    .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .ffield { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); }
+    .ffield.full { grid-column: 1 / -1; }
+    .finput { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-surface); font-size: 0.85rem; font-weight: 400; color: var(--ink-primary); width: 100%; }
+
+    @media (max-width: 880px) {
+      .detail-hero, .split, .guides-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .fgrid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const PHOTOS = {"apple": "./images/crops/apple.jpg", "cherry": "./images/crops/cherry.jpg", "pear": "./images/crops/pear.jpg", "raspberry": "./images/crops/raspberry.jpg", "currant": "./images/crops/currant.jpg", "strawberry": "./images/crops/strawberry.jpg", "grape": "./images/crops/grape.jpg", "tomato": "./images/crops/tomato.jpg", "cucumber": "./images/crops/cucumber.jpg", "rose": "./images/crops/rose.jpg", "winter_orchard": "./images/real/winter_orchard.jpg", "spring_blossom": "./images/real/spring_blossom.jpg", "summer_fruiting": "./images/real/summer_fruiting.jpg", "autumn_foliage": "./images/real/autumn_foliage.jpg", "winter_shelter": "./images/real/winter_shelter.jpg", "pruning_before": "./images/real/pruning_before.jpg", "pruning_after": "./images/real/pruning_after.jpg", "planting_pit": "./images/real/planting_pit.jpg", "berry_bloom": "./images/real/berry_bloom.jpg", "vine_shoots": "./images/real/vine_shoots.jpg", "gif_apple": "./images/crops/apple-cycle.gif", "gif_pruning": "./images/crops/pruning-real.gif", "gif_grape": "./images/crops/grape-pruning.gif", "gif_berry": "./images/crops/berry-cycle.gif"};
+
+    const MONTH_SHORT = ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"];
+    const MONTH_FULL = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+    const CAT_LABELS = {
+      fruit_trees: "Плодовые деревья",
+      berry_bushes: "Ягодные кустарники",
+      berries: "Ягодные культуры",
+      vines: "Виноград и лианы",
+      vegetables: "Овощные культуры",
+      ornamentals: "Декоративные"
+    };
+
+    const INIT_REGIONS = [
+      { slug:"central", name:"Средняя полоса (Подмосковье, ЦФО)", short:"Средняя полоса", zone:"USDA 4b–5a", frostFree:135, lastFrost:"10–20 мая", firstFrost:"25 сен – 10 окт", shift:0, winterMin:-30, notes:"Умеренно-континентальный климат. Частые возвратные заморозки в мае и оттепели зимой. Важны побелка штамбов и профилактика парши/фитофторы во влажное лето." },
+      { slug:"south", name:"Юг России (Краснодарский край, Крым, Ростов)", short:"Юг России", zone:"USDA 7a–8a", frostFree:210, lastFrost:"5–15 апреля", firstFrost:"25 окт – 15 ноя", shift:-28, winterMin:-15, notes:"Длинный тёплый сезон, жаркое сухое лето. Приоритет — глубокое мульчирование, капельный полив, защита от солнечных ожогов и осенняя посадка плодовых." },
+      { slug:"ural", name:"Урал (Свердловская, Челябинская обл., Пермь)", short:"Урал", zone:"USDA 3b–4a", frostFree:105, lastFrost:"25 мая – 5 июня", firstFrost:"10–20 сентября", shift:14, winterMin:-38, notes:"Суровые зимы и короткое лето. Предпочтительны весенняя посадка, районированные зимостойкие сорта и укрытие теплолюбивых культур." },
+      { slug:"siberia", name:"Сибирь (Новосибирск, Красноярск, Алтай)", short:"Сибирь", zone:"USDA 3a–3b", frostFree:95, lastFrost:"1–10 июня", firstFrost:"5–15 сентября", shift:20, winterMin:-42, notes:"Экстремальные зимние морозы и короткий безморозный период. Эффективны стланцевые формы плодовых, укрывные траншеи и ранние сорта." },
+      { slug:"northwest", name:"Северо-Запад (Ленинградская обл., Карелия)", short:"Северо-Запад", zone:"USDA 4b–5a", frostFree:120, lastFrost:"20–30 мая", firstFrost:"20–30 сентября", shift:10, winterMin:-28, notes:"Повышенная влажность и близкие грунтовые воды. Требуется дренаж, посадка на холмики и усиленная профилактика грибковых инфекций." }
+    ];
+
+    const INIT_CROPS = [
+      {
+        id:1, slug:"apple", name:"Яблоня домашняя", latin:"Malus domestica", cat:"fruit_trees", diff:"Средний",
+        desc:"Главная плодовая культура сада с высокой урожайностью, десятками сроков созревания и долговечностью кроны 30–50 лет.",
+        sun:"Полное солнце (6–8 ч)", ph:"6.0–7.0", soil:"Плодородный суглинок с глубоким дренажом", water:"3–4 полива по 30–50 л",
+        frost:-32, spacing:400, pitW:80, pitD:70, collar:5, habit:"tree", photoKey:"apple",
+        pruneStyle:"Разреженно-ярусная крона",
+        pruneSteps:[
+          {t:"Осмотр кроны в покое", d:"Найдите сухие ветви, вертикальные «волчки» и побеги, растущие внутрь кроны и загущающие центр.", tip:"Проводите обрезку до сокодвижения при температуре не ниже -5 °C."},
+          {t:"Санитарная и прореживающая вырезка", d:"Вырежьте «на кольцо» перекрещивающиеся ветви и волчки, открывая доступ света к плодовым почкам.", tip:"Срез «на кольцо» проходит точно по границе кольцевого наплыва без пенька."},
+          {t:"Укорачивание на наружную почку", d:"Однолетние приросты укоротите на 1/3 под углом 45° над почкой, смотрящей наружу от центра кроны.", tip:"Срезы >1.5 см обработайте садовым варом или бальзамом «РанНет»."},
+          {t:"Сформированная светлая крона", d:"Скелетные ветви расположены ярусами под углом 45–60°, центр проветривается, снижается риск парши.", tip:"Летом прищипывайте зелёные волчки руками."}
+        ],
+        layers:{ drain:"12 см — битый кирпич или гравий (на тяжёлых почвах)", mix:"Верхний грунт + 2 ведра перегноя + 200 г суперфосфата + 300 г золы", collar:"Корневая шейка на 4–5 см выше уровня земли (после усадки выровняется)", mulch:"Компост или перепревшая кора слоем 6–8 см" },
+        schedules:{
+          central:{ plant:[4,9,10], care:[4,5,6,7,8,10], prune:[3,4,10], treat:[3,4,5,6,10], harvest:[8,9,10], shelter:false, cultivars:"Антоновка, Мельба, Белый налив, Медуница, Богатырь, Имант",
+            plantG:"Высадка в апреле до распускания почек либо в конце сентября – октябре. Яму 80×70 см готовят за 2–3 недели. Обязателен посадочный кол с южной стороны и полив 2–3 ведрами воды.",
+            careG:"Апрель — азот (мочевина 30 г/м²). Июнь — полив после осыпания завязи и органика. Август–сентябрь — суперфосфат и сульфат калия. В октябре — влагозарядковый полив (50–70 л) и побелка.",
+            pruneG:"Основная формирующая и омолаживающая обрезка — март–апрель до сокодвижения. Осенью только санитарная чистка сломанных веток.",
+            treatG:"1) По почкам: 3% бордоская смесь. 2) По розовому бутону (май): «Хорус» + «Актара». 3) После цветения: «Скор» + «Лепидоцид» от плодожорки. 4) Поздней осенью: 5% мочевина по опавшей листве.",
+            notes:"В Средней полосе берегите штамбы от февральско-мартовских морозобоин — обновляйте побелку в октябре и феврале." },
+          south:{ plant:[3,10,11], care:[3,4,5,6,7,8,9,11], prune:[2,3,7], treat:[2,3,4,5,6,7,11], harvest:[7,8,9,10], shelter:false, cultivars:"Гала, Фуджи, Голден Делишес, Симиренко, Флорина",
+            plantG:"На юге предпочтительна осенняя посадка (октябрь–ноябрь) — саженец укореняется за мягкую зиму.", careG:"Летом глубокий полив каждые 2 недели и толстая мульча 10 см от перегрева корней.", pruneG:"Февраль–март + июльская летняя пинцировка.", treatG:"Защита от 2–3 поколений плодожорки и мучнистой росы с февраля по июль.", notes:"Используйте карликовые подвои (М9, ММ106) на шпалере с капельным поливом." },
+          ural:{ plant:[4,5], care:[5,6,7,8,9], prune:[4,5], treat:[4,5,6,10], harvest:[8,9], shelter:false, cultivars:"Уральское наливное, Свердловчанин, Серебряное копытце, Краса Свердловска",
+            plantG:"Только весенняя посадка (конец апреля – май) на солнечном тёплом склоне.", careG:"Азот строго до конца июня! С августа — только калий и фосфор для вызревания древесины.", pruneG:"Обрезка в апреле, когда минуют морозы ниже -10 °C.", treatG:"Медь по почкам в апреле, защита от цветоеда в мае, обмотка штамба от мышей и зайцев осенью.", notes:"На севере Урала крупноплодные сорта отлично зимуют в стланцевой форме под снегом." },
+          siberia:{ plant:[5], care:[5,6,7,8,9], prune:[4,5], treat:[5,6,9], harvest:[8,9], shelter:true, cultivars:"Алтайское румяное, Заветное, Фонарик, Горноалтайское, Мелба (в стланце)",
+            plantG:"Посадка строго в мае. Для крупноплодных сортов применяйте наклонную посадку под 45° на юг для стланцевой кроны.", careG:"Полив в июне–июле, прекращение поливов в августе; зимой набрасывайте снег на стланцы.", pruneG:"В конце апреля – мае вырезают подмёрзшие концы и пригибают ветви стланца крючками.", treatG:"Профилактика парши в мае, защита от тли в июне, побелка с медным купоросом осенью.", notes:"Крупноплодные сорта в Сибири зимуют только под снежным укрытием (стланец); без укрытия надёжны полукультурки." },
+          northwest:{ plant:[4,5,9], care:[5,6,7,8,9,10], prune:[3,4], treat:[4,5,6,7,10], harvest:[8,9,10], shelter:false, cultivars:"Имрус, Болотовское, Антоновка, Коричное полосатое, Конфетное",
+            plantG:"Из-за близких грунтовых вод сажайте на насыпной холм 50–70 см с дренажом.", careG:"Раз в 3 года раскисляйте почву доломитовой мукой и отводите застойную воду.", pruneG:"Максимально разреженная крона — густая листва во влажном климате провоцирует паршу.", treatG:"«Абига-Пик» в апреле, «Хорус» перед цветением, «Скор» после цветения.", notes:"Выбирайте иммунные к парше сорта с геном Vf." }
+        },
+        extraPhotos:["gif_apple","gif_pruning","spring_blossom","summer_fruiting","planting_pit"]
+      },
+      {
+        id:2, slug:"cherry", name:"Вишня обыкновенная", latin:"Prunus cerasus", cat:"fruit_trees", diff:"Средний",
+        desc:"Скороплодное косточковое дерево с ароматными кисло-сладкими ягодами. Ценит лёгкие нейтральные почвы и защиту от монилиоза.",
+        sun:"Полное солнце, защита от ветра", ph:"6.5–7.2", soil:"Лёгкий суглинок, не переносит кислых и сырых почв", water:"3 полива: после цветения, налив, осень",
+        frost:-28, spacing:300, pitW:65, pitD:55, collar:2, habit:"tree", photoKey:"cherry",
+        pruneStyle:"Кустовидная / разреженная крона",
+        pruneSteps:[
+          {t:"Удаление корневой поросли", d:"Вырежьте поросль до места отхождения от корня — она отбирает питание.", tip:"Не рубите поросль на уровне земли: это усилит её рост."},
+          {t:"Санитарная чистка от монилиоза", d:"Удалите усохшие веточки с захватом 10 см здоровой древесины.", tip:"Дезинфицируйте секатор спиртом после больных веток."},
+          {t:"Прореживание центра", d:"Удалите ветви внутрь кроны. Однолетние приросты кустовидных вишен не укорачивайте!", tip:"Цветочные почки сидят по всей длине однолетнего побега."},
+          {t:"Осветлённая крона 2.5–3 м", d:"Легко проветривается и удобна для сбора ягод.", tip:"Все срезы косточковых сразу замазывайте против камедетечения."}
+        ],
+        layers:{ drain:"10 см — гравий или щебень", mix:"Садовая земля + перегной 1:1 + 400 г доломитовой муки + 500 г золы", collar:"Корневая шейка строго на уровне почвы (+1–2 см)", mulch:"Перегной или сухая трава слоем 5 см" },
+        schedules:{
+          central:{ plant:[4], care:[4,5,6,7,8,10], prune:[3,4,8], treat:[4,5,7,10], harvest:[7], shelter:false, cultivars:"Шоколадница, Молодёжная, Тургеневка, Владимирская, Новелла",
+            plantG:"Сажайте весной (апрель) рядом 2–3 разных сорта для опыления. Обязательно раскислите почву.", careG:"Весной азот, после цветения зола и кальций (для косточки), осенью суперфосфат.", pruneG:"Прореживание в марте–апреле; больные монилиозом ветви удаляют немедленно летом.", treatG:"3% бордоская по зелёному конусу; «Хорус» по розовому бутону и сразу после цветения; «Скор» после сбора урожая.", notes:"Не пропускайте обработку по бутону — это главная защита от монилиоза и коккомикоза." },
+          south:{ plant:[3,10,11], care:[3,4,5,6,7,9], prune:[2,3], treat:[3,4,5,6,11], harvest:[6,7], shelter:false, cultivars:"Чудо-вишня (дюк), Шпанка, Подбельская, Встреча",
+            plantG:"Октябрь–ноябрь.", careG:"Обязателен полив при наливе ягод.", pruneG:"Февраль–март.", treatG:"Защита от вишнёвой мухи в мае и монилиоза.", notes:"На юге отлично растут крупноплодные дюки." },
+          ural:{ plant:[4,5], care:[5,6,7,8,9], prune:[4], treat:[4,5,8], harvest:[7,8], shelter:false, cultivars:"Ашинская, Маяк, Уральская рубиновая, Щедрая",
+            plantG:"Только весна на возвышенном месте без застоя воды.", careG:"В апреле отгребайте мокрый снег от штамба от выпревания.", pruneG:"Апрельская чистка.", treatG:"«Хорус» по бутону и медь после сбора.", notes:"Сорта свердловской селекции и степная вишня держат -38 °C." },
+          siberia:{ plant:[5], care:[5,6,7,8], prune:[4,5], treat:[5,6,8], harvest:[7,8], shelter:false, cultivars:"Алтайская ласточка, Обь, Шадринская, Субботинская",
+            plantG:"Степная и войлочная вишня группами в мае.", careG:"Под зиму зола и притенение от весеннего солнца.", pruneG:"Омоложение ветвей старше 6 лет.", treatG:"Профилактика коккомикоза и слизистого пилильщика.", notes:"Степная вишня зимует под снегом при -40 °C." },
+          northwest:{ plant:[4,5], care:[5,6,7,8,9], prune:[4], treat:[4,5,7,10], harvest:[7,8], shelter:false, cultivars:"Молодёжная, Любская, Шоколадница, Тамарис",
+            plantG:"На холм 40–50 см с доломитовой мукой и дренажом.", careG:"Известкование и проветривание.", pruneG:"Апрельское прореживание.", treatG:"«Хорус» + «Скор» и осенняя медь.", notes:"Выбирайте самоплодные сорта." }
+        },
+        extraPhotos:["gif_pruning","spring_blossom","planting_pit"]
+      },
+      {
+        id:3, slug:"pear", name:"Груша обыкновенная", latin:"Pyrus communis", cat:"fruit_trees", diff:"Средний",
+        desc:"Теплолюбивое плодовое дерево с сочными медовыми плодами. Требует глубокой почвы, отгибания ветвей и профилактики ржавчины.",
+        sun:"Максимум солнца, южный склон", ph:"6.0–6.8", soil:"Глубокий плодородный суглинок, УГВ >2 м", water:"3–4 полива по 40 л",
+        frost:-28, spacing:400, pitW:80, pitD:75, collar:5, habit:"tree", photoKey:"pear",
+        pruneStyle:"Ярусная с отгибанием ветвей",
+        pruneSteps:[
+          {t:"Контроль вертикального роста", d:"Выявите конкурентов проводника с острыми развилками (<35°).", tip:"Острые развилки легко отламываются под урожаем."},
+          {t:"Удаление конкурентов и волчков", d:"Вырежьте вертикальных конкурентов и сдерживайте высоту на 3–3.5 м.", tip:"Не увлекайтесь сильным укорачиванием — оно вызывает волчки."},
+          {t:"Отгибание скелетных ветвей", d:"Аккуратно оттяните молодые ветви под углом 50–60° к колышкам.", tip:"Горизонтальные ветви ускоряют плодоношение на 2 года."},
+          {t:"Продуктивная пирамидальная крона", d:"Горизонтальные ветви закладывают обильные плодовые кольчатки.", tip:"Летние груши снимайте за 3–5 дней до мягкости."}
+        ],
+        layers:{ drain:"15 см — крупный щебень/керамзит", mix:"Суглинок + 2 ведра компоста + 250 г суперфосфата + 200 г калия", collar:"Корневая шейка на 4–5 см выше уровня земли", mulch:"Компост и скошенная трава 7 см" },
+        schedules:{
+          central:{ plant:[4,9], care:[4,5,6,7,8,10], prune:[3,4], treat:[4,5,6,7,10], harvest:[8,9], shelter:false, cultivars:"Чижовская, Лада, Памяти Яковлева, Просто Мария, Августовская роса",
+            plantG:"Сажайте весной (апрель) или в сентябре минимум 2 сорта для перекрёстного опыления.", careG:"Азот весной, калий/магний летом, влагозарядка в октябре.", pruneG:"Прореживание и отгибание ветвей в марте–апреле.", treatG:"От ржавчины груши и парши: бордоская по почкам + «Скор» до и после цветения; от медяницы — «Актара».", notes:"При наличии рядом можжевельника весной обрабатывайте оба растения от ржавчины." },
+          south:{ plant:[3,10,11], care:[3,4,5,6,7,8,9,10], prune:[2,3,7], treat:[3,4,5,6,7,11], harvest:[7,8,9,10], shelter:false, cultivars:"Конференция, Талгарская красавица, Аббат Фетель, Ноябрьская",
+            plantG:"Осенняя посадка (октябрь–ноябрь).", careG:"Капельное орошение в жару.", pruneG:"Февраль + июль.", treatG:"Защита от плодожорки, галлового клеща и ржавчины.", notes:"Вызревают зимние десертные сорта хранения до марта." },
+          ural:{ plant:[4,5], care:[5,6,7,8,9], prune:[4], treat:[4,5,6,10], harvest:[8,9], shelter:false, cultivars:"Свердловчанка, Пермячка, Сказочная, Красуля, Фаворитка",
+            plantG:"Только весна на солнечном защищённом участке.", careG:"Без азота после июня, калий в августе.", pruneG:"Апрельская формировка.", treatG:"Парша, галловый клещ, защита от грызунов.", notes:"Уральские сорта держат -38 °C." },
+          siberia:{ plant:[5], care:[5,6,7,8], prune:[5], treat:[5,6,9], harvest:[8,9], shelter:false, cultivars:"Сварог, Купава, Лель, Перун, Повислая",
+            plantG:"Май, сорта на основе уссурийской груши.", careG:"Полив в июне–июле, мульча на зиму.", pruneG:"Санитарная в мае после распускания почек.", treatG:"Весенняя медь и защита от вредителей.", notes:"«Сварог» и «Купава» дают сладкие плоды без терпкости." },
+          northwest:{ plant:[4,5], care:[5,6,7,8,9], prune:[4], treat:[4,5,6,10], harvest:[8,9], shelter:false, cultivars:"Чижовская, Лада, Кафедральная, Отрадненская",
+            plantG:"Только на холм с дренажом!", careG:"Зола, раскисление и отвод воды.", pruneG:"Разреженная проветриваемая крона.", treatG:"Защита от парши и ржавчины («Скор»).", notes:"Дуэт «Чижовская + Лада» — самый надёжный в ЛО." }
+        },
+        extraPhotos:["gif_pruning","spring_blossom","planting_pit"]
+      },
+      {
+        id:4, slug:"raspberry", name:"Малина обыкновенная", latin:"Rubus idaeus", cat:"berry_bushes", diff:"Лёгкий",
+        desc:"Высокоурожайный ягодный полукустарник. Любит толстый слой органической мульчи, шпалеру и вырезку старых стеблей.",
+        sun:"Полное солнце", ph:"5.8–6.5", soil:"Рыхлый, богатый перегноем суглинок", water:"1–2 раза/нед в цветение и налив",
+        frost:-30, spacing:70, pitW:50, pitD:40, collar:0, habit:"bush", photoKey:"raspberry",
+        pruneStyle:"Вырезка 2-летних побегов под корень",
+        pruneSteps:[
+          {t:"Поиск 2-летних отплодоносивших стеблей", d:"После сбора старые тёмно-коричневые стебли больше не дадут ягод и копят болезни.", tip:"Ремонтантную малину осенью можно срезать целиком под ноль."},
+          {t:"Срезка вровень с землёй", d:"Вырежьте старые стебли без пеньков и сожгите за участком.", tip:"В пеньках зимует стеблевая галлица."},
+          {t:"Нормировка молодых побегов", d:"Оставьте 6–8 самых крепких зелёных побегов на куст.", tip:"Весной укоротите перезимовавшие верхушки на 15–20 см."},
+          {t:"Подвязка веером к шпалере", d:"Разведите побеги по 2 проволокам (80 и 140 см) и замульчируйте.", tip:"Поверхностные корни не любят глубокого рыхления!"}
+        ],
+        layers:{ drain:"5 см — крупный песок / ветки в траншее", mix:"Почва + 2 ведра перегноя/м + 150 г золы + 80 г суперфосфата", collar:"Корневая шейка на уровне почвы", mulch:"Солома, перегной или трава 8–10 см" },
+        schedules:{
+          central:{ plant:[4,9,10], care:[4,5,6,7,8,9,10], prune:[4,8,10], treat:[4,5,8], harvest:[7,8,9], shelter:false, cultivars:"Гусар, Патриция, Гордость России, Полька (рем.), Оранжевое чудо",
+            plantG:"Траншейная посадка с шагом 70 см, стебель сразу укоротить до 25–30 см.", careG:"Толстая мульча 8–10 см, весной азот, в бутонизацию калий/фосфор.", pruneG:"Апрель — верхушки; август — старые стебли; октябрь — ремонтантная под ноль.", treatG:"1% бордоская весной от дидимеллы, «Фитоверм» по бутону от малинового жука, «Топаз» в августе.", notes:"Пригибайте летнюю малину в октябре до заморозков под снег." },
+          south:{ plant:[3,10,11], care:[3,4,5,6,7,8,9,10], prune:[3,7,11], treat:[3,4,5,7], harvest:[6,7,8,9,10], shelter:false, cultivars:"Маравилла, Полка, Джоан Джи, Пшехиба",
+            plantG:"Октябрь–ноябрь; в степях притеняющая сетка 35%.", careG:"Капельный полив + светлая солома.", pruneG:"Ремонтантную срезайте в конце ноября.", treatG:"Контроль паутинного клеща в жару.", notes:"Свежая ягода с июня по ноябрь." },
+          ural:{ plant:[5,9], care:[5,6,7,8,9], prune:[5,8,10], treat:[5,6,8], harvest:[7,8], shelter:true, cultivars:"Зоренька Алтая, Гусар, Высокая, Красная гвардия",
+            plantG:"Май или начало сентября.", careG:"В конце сентября пригибайте стебли дугой под снег.", pruneG:"Из ремонтантных берите только ультраранние.", treatG:"Медь весной и биозащита от долгоносика.", notes:"Под снегом почки держат -38 °C." },
+          siberia:{ plant:[5,9], care:[5,6,7,8,9], prune:[5,8], treat:[5,6,8], harvest:[7,8], shelter:true, cultivars:"Барнаульская, Колокольчик, Алые паруса, Зоренька Алтая",
+            plantG:"Май в траншею с перегноем.", careG:"Пригибание пучками на высоту 25 см в сентябре.", pruneG:"Летние сорта надёжнее ремонтантных.", treatG:"Профилактика дидимеллы и клеща.", notes:"Алтайские сорта феноменально зимостойки." },
+          northwest:{ plant:[4,5,9], care:[5,6,7,8,9], prune:[4,8], treat:[4,5,8], harvest:[7,8], shelter:false, cultivars:"Гусар, Таруса, Сказка, Метеор",
+            plantG:"На приподнятые гряды 20–25 см.", careG:"Не более 6 побегов на куст для проветривания.", pruneG:"Сразу вырезайте старые стебли после сбора.", treatG:"Профилактика серой гнили («Фитоспорин»).", notes:"Хорошо идут штамбовые сорта." }
+        },
+        extraPhotos:["gif_berry","berry_bloom","planting_pit"]
+      },
+      {
+        id:5, slug:"currant", name:"Смородина чёрная", latin:"Ribes nigrum", cat:"berry_bushes", diff:"Лёгкий",
+        desc:"Неприхотливый сверхзимостойкий кустарник — чемпион по витамину C. Максимальный урожай на ветвях 2–4 лет.",
+        sun:"Солнце или лёгкая полутень", ph:"6.0–6.5", soil:"Влагоёмкий плодородный суглинок", water:"Раз в 7–10 дней (20–30 л)",
+        frost:-38, spacing:150, pitW:55, pitD:45, collar:-6, habit:"bush", photoKey:"currant",
+        pruneStyle:"Разновозрастный куст (12–15 ветвей)",
+        pruneSteps:[
+          {t:"Определение возраста ветвей", d:"Ветви старше 4–5 лет имеют тёмную растрескавшуюся кору и мелкие ягоды.", tip:"Идеальный куст содержит по 3–4 ветви 1, 2, 3 и 4 года жизни."},
+          {t:"Омолаживающая вырезка", d:"Удалите 3–4 старые и лежащие на земле ветви у самого основания.", tip:"Обрезайте в октябре — весной почки просыпаются раньше всех."},
+          {t:"Осмотр на почкового клеща", d:"Круглые вздутые «кочанчики»-почки срезайте и сжигайте до весны.", tip:"Осмотрите куст сразу после схода снега."},
+          {t:"Обновлённый продуктивный куст", d:"Свет проникает в центр, ягоды крупные и сладкие.", tip:"Подкормите перегноем и золой по периметру кроны."}
+        ],
+        layers:{ drain:"6 см — песок или гравий", mix:"Почва + 1.5 ведра компоста + 200 г золы + 100 г суперфосфата", collar:"ЗАГЛУБИТЬ на 6–8 см под углом 45° — даст мощные корни и побеги!", mulch:"Перегной или торф слоем 6 см" },
+        schedules:{
+          central:{ plant:[4,9,10], care:[4,5,6,7,9,10], prune:[3,10], treat:[3,4,5,8], harvest:[7], shelter:false, cultivars:"Селеченская-2, Добрыня, Дар Смольяниновой, Литвиновская, Ядрёная",
+            plantG:"Сажайте в сентябре–октябре под углом 45° с заглублением 6–8 см и короткой обрезкой на 3–4 почки.", careG:"Весной азот, в июне полив, в августе после сбора — суперфосфат и калий (закладка почек!).", pruneG:"Октябрь: вырезка 3–4 ветвей старше 4 лет.", treatG:"Март — 3% бордоская; бутонизация — «Тиовит Джет» и «Фитоверм»; август — «Топаз» от мучнистой росы.", notes:"Собирайте с концов побегов красные вздутые листья с галловой тлёй." },
+          south:{ plant:[10,11], care:[3,4,5,6,7,8,9], prune:[2,11], treat:[3,4,5,7], harvest:[6,7], shelter:false, cultivars:"Селеченская-2, Венера (золотистая), Черный жемчуг",
+            plantG:"Выбирайте восточную полутень.", careG:"Толстая влажная мульча обязательна.", pruneG:"Ноябрь или февраль.", treatG:"Контроль клеща и стеклянницы.", notes:"На юге отлично чувствует себя золотистая смородина." },
+          ural:{ plant:[5,9], care:[5,6,7,8,9], prune:[4,10], treat:[4,5,8], harvest:[7,8], shelter:false, cultivars:"Пигмей, Русалка, Валовая, Дачница",
+            plantG:"Сентябрь или май с заглублением.", careG:"Калий/фосфор сразу после сбора.", pruneG:"Октябрь.", treatG:"Мучнистая роса и почковый клещ.", notes:"На Урале ягоды набирают максимальный аромат." },
+          siberia:{ plant:[5,9], care:[5,6,7,8,9], prune:[4,9], treat:[5,6,8], harvest:[7,8], shelter:false, cultivars:"Ядрёная, Сокровище, Галинка, Бердчанка",
+            plantG:"Сентябрь или май.", careG:"Полив в июне, влагозарядка в сентябре.", pruneG:"Замена 5-летних ветвей.", treatG:"Огнёвка и почковый клещ.", notes:"Сибирский сорт «Ядрёная» даёт ягоды до 7 г." },
+          northwest:{ plant:[4,9], care:[5,6,7,8,9], prune:[3,10], treat:[4,5,8], harvest:[7,8], shelter:false, cultivars:"Титан, Изюмная, Селеченская-2, Ленинградский великан",
+            plantG:"Солнечное проветриваемое место с дренажом.", careG:"Зола и доломитка против кислотности.", pruneG:"Оставляйте 10–12 освещённых ветвей.", treatG:"«Топаз» и «Абига-Пик» от антракноза и ржавчины.", notes:"Выбирайте сорта, устойчивые к мучнистой росе." }
+        },
+        extraPhotos:["planting_pit","berry_bloom"]
+      },
+      {
+        id:6, slug:"strawberry", name:"Земляника садовая (Клубника)", latin:"Fragaria × ananassa", cat:"berries", diff:"Лёгкий",
+        desc:"Самая ранняя ягода сада. Требует обновления грядок каждые 3–4 года, мульчирования соломой и точной посадки сердечка.",
+        sun:"Полное солнце", ph:"5.5–6.5", soil:"Лёгкий гумусный суглинок", water:"2–3 раза/нед под корень",
+        frost:-20, spacing:35, pitW:25, pitD:22, collar:0, habit:"rosette", photoKey:"strawberry",
+        pruneStyle:"Удаление усов и старой листвы",
+        pruneSteps:[
+          {t:"Весенняя чистка розетки", d:"Срежьте ножницами сухие и пятнистые прошлогодние листья.", tip:"Не тяните руками, чтобы не повредить сердечко."},
+          {t:"Удаление лишних усов", d:"В период плодоношения срезайте все усы — они забирают до 40% питания.", tip:"Для размножения оставьте 2–3 первых розетки на лучших кустах."},
+          {t:"Обновление после сбора", d:"В конце июля обрежьте старые листья с пятнами, не трогая молодое сердечко.", tip:"Сразу подкормите NPK и полейте."},
+          {t:"Здоровый куст на соломе", d:"Сухая солома защищает ягоды от серой гнили.", tip:"Меняйте место грядки каждые 3–4 года."}
+        ],
+        layers:{ drain:"4 см — песок на тяжёлом грунте", mix:"Рыхлая грядка + 1 ведро перегноя/м² + 150 г золы", collar:"СЕРДЕЧКО строго на уровне почвы: не заглублять и не оголять корни!", mulch:"Чистая сухая солома или чёрное агроволокно" },
+        schedules:{
+          central:{ plant:[4,5,8], care:[4,5,6,7,8,9], prune:[4,6,7], treat:[4,5,8], harvest:[6,7], shelter:false, cultivars:"Азия, Купчиха, Фестивальная, Царица, Кимберли, Мурано (НСД)",
+            plantG:"Идеально в августе или весной (апрель–май), схема 35×60 см, сердечко строго на уровне земли.", careG:"Весной азот, в бутонизацию бор + калий, под цветоносы солома, после сбора NPK.", pruneG:"Весной чистка, летом усы, в конце июля санитарная обрезка листа.", treatG:"До цветения 1% бордоская + «Фитоверм» от долгоносика; по ягодам только «Фитоспорин»; в августе «Тиовит Джет».", notes:"В мае держите спанбонд наготове: заморозок -2 °C губит цветки." },
+          south:{ plant:[3,9,10], care:[3,4,5,6,7,8,9,10], prune:[3,6,9], treat:[3,4,7,9], harvest:[5,6,8,9], shelter:false, cultivars:"Клери, Альба, Азия, Кабрилло (НСД), Мурано",
+            plantG:"Сентябрь–октябрь на высокие гряды под плёнку с каплей.", careG:"Полив рано утром, НСД кормить каждые 14 дней.", pruneG:"Чистка усов и нижних листьев.", treatG:"Контроль трипса и паутинного клеща.", notes:"Первая ягода уже в середине мая." },
+          ural:{ plant:[5,8], care:[5,6,7,8,9], prune:[5,7,8], treat:[5,6,8], harvest:[6,7], shelter:true, cultivars:"Купчиха, Фестивальная ромашка, Первоклассница, Орлец",
+            plantG:"Первая половина августа или май.", careG:"На бесснежную зиму укрывайте лапником/спанбондом.", pruneG:"Не скашивайте лист позже начала августа.", treatG:"Долгоносик в мае, клещ в августе.", notes:"«Купчиха» отлично зимует на Урале." },
+          siberia:{ plant:[5,8], care:[5,6,7,8,9], prune:[5,7], treat:[5,6,8], harvest:[7], shelter:true, cultivars:"Солнечная полянка, Первоклассница, Фея, Купчиха",
+            plantG:"Начало августа или май в зоне накопления снега.", careG:"Мульча + лапник для снегозадержания.", pruneG:"Удаляйте только больные листья.", treatG:"Серая гниль и долгоносик.", notes:"Новосибирские сорта выдерживают суровые зимы." },
+          northwest:{ plant:[5,8], care:[5,6,7,8,9], prune:[5,7,8], treat:[5,6,8], harvest:[6,7], shelter:false, cultivars:"Царица, Полка, Кимберли, Купчиха",
+            plantG:"Приподнятые грядки 20–25 см.", careG:"Обязательна сухая соломенная мульча от серой гнили.", pruneG:"Шаг 40 см для проветривания.", treatG:"Регулярно «Фитоспорин» / «Триходерма».", notes:"Выбирайте сорта с высокими цветоносами." }
+        },
+        extraPhotos:["gif_berry","berry_bloom","winter_shelter"]
+      },
+      {
+        id:7, slug:"grape", name:"Виноград культурный", latin:"Vitis vinifera", cat:"vines", diff:"Требует внимания",
+        desc:"Солнцелюбивая многолетняя лиана. Благодаря современной селекции успешно плодоносит от Крыма до Подмосковья, Урала и Сибири.",
+        sun:"Максимум солнца, южная стена", ph:"6.5–7.5", soil:"Тёплая, рыхлая, дренированная почва", water:"Глубокий редкий полив в дренажную трубу",
+        frost:-22, spacing:250, pitW:80, pitD:80, collar:-15, habit:"vine", photoKey:"grape",
+        pruneStyle:"Веерная 4-рукавная укрывная формировка",
+        pruneSteps:[
+          {t:"Оценка вызревания лозы осенью", d:"Вызревшая лоза тёплого орехово-коричневого цвета и слегка похрустывает.", tip:"Основную обрезку проводят ОСЕНЬЮ через 2 недели после листопада!"},
+          {t:"Удаление отплодоносившего звена", d:"Срежьте отплодоносившую стрелку со всеми побегами этого года.", tip:"Оставляйте защитный пенёк 1.5–2 см выше узла."},
+          {t:"Формирование нового плодового звена", d:"Нижний побег на сучке замещения режут на 3–4 почки, верхний — на 6–10 почек.", tip:"Оставляйте +20% почек на случай зимних выпадов."},
+          {t:"Шпалера или воздушно-сухое укрытие", d:"Свяжите лозы, обработайте 3% железным купоросом и уложите под сухой тоннель.", tip:"Летом прищипывайте пасынки до 1-го листа и чеканьте верхушки в августе."}
+        ],
+        layers:{ drain:"15 см — щебень + вертикальная поливная труба Ø100 мм", mix:"Грунт + 3 ведра перегноя + 500 г золы + 300 г суперфосфата", collar:"Пятка корней на глубине 40–45 см, глазки в неглубокой лунке 15 см", mulch:"Тёмный гравий или камни для прогрева почвы" },
+        schedules:{
+          central:{ plant:[5], care:[4,5,6,7,8,9,10], prune:[10], treat:[4,5,6,7,10], harvest:[8,9], shelter:true, cultivars:"Алёшенькин, Загадка Шарова, Супер-Экстра, Кристалл, Кишмиш 342, Гарольд",
+            plantG:"Сажайте в мае у южной стены в яму 80×80 см со щебневым дренажом и поливной трубой.", careG:"Выломка в мае, пасынкование в июне–июле, чеканка и монофосфат калия в августе для вызревания лозы.", pruneG:"Только осенью в октябре перед укрытием.", treatG:"От милдью и оидиума: по 5 листьям («Ордан»+«Тиовит Джет»), до и после цветения («Топаз»+«Профит Голд»), осенью 3% железный купорос.", notes:"Выбирайте сверхранние сорта (95–115 дн.) с воздушно-сухим укрытием." },
+          south:{ plant:[3,4,10,11], care:[3,4,5,6,7,8,9,10], prune:[2,3,11], treat:[4,5,6,7,8], harvest:[7,8,9,10], shelter:false, cultivars:"Аркадия, Преображение, Кишмиш Лучистый, Кодрянка, Молдова",
+            plantG:"Весной или осенью; возможна неукрывная штамбовая культура.", careG:"Нормировка гроздей и капельный полив до окрашивания.", pruneG:"Ноябрь или февраль.", treatG:"Милдью, оидиум, гроздевая листовёртка.", notes:"Вызревают любые столовые и винные сорта." },
+          ural:{ plant:[5,6], care:[5,6,7,8,9,10], prune:[10], treat:[5,6,7,10], harvest:[8,9], shelter:true, cultivars:"Загадка Шарова, Памяти Домбковской, Алёшенькин, Ромбик",
+            plantG:"Конец мая в прогретые траншеи у южной стены.", careG:"В мае укрытие дугами от заморозков, в августе усиленный калий.", pruneG:"Октябрь + многослойное сухое укрытие.", treatG:"Профилактика милдью и железный купорос осенью.", notes:"Сверхранние сорта стабильно вызревают в траншеях." },
+          siberia:{ plant:[5,6], care:[5,6,7,8,9,10], prune:[9,10], treat:[5,6,10], harvest:[8,9], shelter:true, cultivars:"Загадка Шарова, Памяти Домбковской, Тукай, Алёшенькин",
+            plantG:"Траншейная посадка (30 см глубиной) в конце мая.", careG:"Весной накрывайте траншею плёнкой для выигрыша +3 недели тепла!", pruneG:"Конец сентября – начало октября.", treatG:"2 обработки летом + железный купорос под укрытие.", notes:"«Загадка Шарова» — эталон сибирского винограда." },
+          northwest:{ plant:[5,6], care:[5,6,7,8,9,10], prune:[10], treat:[5,6,7,10], harvest:[8,9], shelter:true, cultivars:"Зилга, Юодупе, Супага, Алёшенькин",
+            plantG:"В неотапливаемой теплице или на высокой грядке у южной стены.", careG:"Осветление гроздей от влажности.", pruneG:"Октябрь + сухое укрытие с отводом талых вод.", treatG:"Профилактика милдью и серой гнили.", notes:"Прибалтийские сорта созданы для прохладного лета." }
+        },
+        extraPhotos:["gif_grape","vine_shoots","winter_shelter","planting_pit"]
+      },
+      {
+        id:8, slug:"tomato", name:"Томат (Помидор)", latin:"Solanum lycopersicum", cat:"vegetables", diff:"Средний",
+        desc:"Любимая овощная культура. Ключ к урожаю — своевременное пасынкование, проветривание и профилактика фитофторы.",
+        sun:"Полное солнце (7–8 ч)", ph:"6.0–6.8", soil:"Рыхлый плодородный суглинок без свежего навоза", water:"Редкий обильный полив 1–2 раза/нед",
+        frost:0, spacing:50, pitW:25, pitD:25, collar:-8, habit:"herbaceous", photoKey:"tomato",
+        pruneStyle:"Ведение в 1–2 стебля + пасынкование",
+        pruneSteps:[
+          {t:"Удаление пасынков из пазух", d:"Каждые 5–7 дней выламывайте боковые побеги (3–5 см), оставляя пенёк 1 см.", tip:"Пасынкуйте сухим утром, чтобы ранки подсохли к вечеру."},
+          {t:"Формирование в 1–2 стебля", d:"Для 2-го стебля оставляют один сильный пасынок прямо под первой цветочной кистью.", tip:"Индетерминантные сорта в теплице ведут в 1–2 стебля."},
+          {t:"Осветление нижнего яруса", d:"По мере налива 1-й кисти удаляйте по 2–3 нижних листа в неделю.", tip:"Нижние листья не должны касаться сырой земли (ворота для фитофторы)."},
+          {t:"Прищипка макушки в конце лета", d:"За 40–45 дней до конца сезона прищипните точку роста над последней кистью.", tip:"Все силы растения перейдут в сладость плодов."}
+        ],
+        layers:{ drain:"3 см — песок на тяжёлом грунте", mix:"Земля + перегной + 2 ст.л. золы + 1 ст.л. суперфосфата в лунку", collar:"ЗАГЛУБИТЬ рассаду на 6–10 см — стебель даст мощные придаточные корни!", mulch:"Подсушенная трава или солома 5–7 см" },
+        schedules:{
+          central:{ plant:[3,5,6], care:[5,6,7,8,9], prune:[6,7,8], treat:[6,7,8], harvest:[7,8,9], shelter:false, cultivars:"Бычье сердце, Де Барао, Санька, Розовый мёд, Благовест F1",
+            plantG:"Рассада 10–25 марта; в теплицу 5–15 мая, в грунт после 25 мая с заглублением.", careG:"Полив утром под корень, открытая теплица от конденсата, кальций от вершинной гнили, калий в налив.", pruneG:"Еженедельное пасынкование, прищипка верхушки 1–10 августа.", treatG:"«Фитоспорин»/«Триходерма» каждые 10–14 дней; в ОГ до созревания допустим «Ордан»/«Ревус».", notes:"В августе от холодных рос ОГ спасает навес или ультраранние сорта." },
+          south:{ plant:[2,3,4,5], care:[4,5,6,7,8,9], prune:[5,6,7,8], treat:[5,6,7,8], harvest:[6,7,8,9,10], shelter:false, cultivars:"Волгоградский 5/95, Пинк Парадайз F1, Бычье сердце, Новичок",
+            plantG:"Высадка в открытый грунт во второй половине апреля.", careG:"Притеняющая сетка при >32 °C и бор для завязи.", pruneG:"Оставляйте больше листвы от солнечных ожогов плодов.", treatG:"Защита от совки и белокрылки («Лепидоцид», «Фитоверм»).", notes:"Самые сладкие грунтовые томаты до октября." },
+          ural:{ plant:[3,5,6], care:[5,6,7,8,9], prune:[6,7,8], treat:[6,7,8], harvest:[7,8,9], shelter:false, cultivars:"Уральский ранний, Демидов, Медвежья лапа, Малахитовая шкатулка",
+            plantG:"В теплицу 15–25 мая, в ОГ под дуги после 5 июня.", careG:"Дуги и аккумуляторы тепла в мае.", pruneG:"Прищипка верхушек раньше — 25 июля – 5 августа.", treatG:"Биофунгициды и проветривание.", notes:"Уральские детерминантные сорта стабильны даже в прохладное лето." },
+          siberia:{ plant:[3,5,6], care:[6,7,8], prune:[6,7], treat:[6,7,8], harvest:[7,8], shelter:false, cultivars:"Сибирский скороспелый, Розовый мёд, Батяня, Алсу",
+            plantG:"В теплицу в конце мая, в ОГ 5–12 июня.", careG:"Тёплые грядки ускоряют созревание на 2 недели.", pruneG:"Ограничивайте на 4–5 кистях в конце июля.", treatG:"«Фитоспорин» и защита от перепадов температур.", notes:"Сибирская селекция даёт легендарные крупноплодные сорта." },
+          northwest:{ plant:[3,5], care:[5,6,7,8,9], prune:[6,7,8], treat:[6,7,8], harvest:[7,8,9], shelter:false, cultivars:"Интуиция F1, Благовест F1, Красная стрела F1, Ямал",
+            plantG:"Надёжнее всего в теплице (10–20 мая).", careG:"Сухая мульча и полив только утром.", pruneG:"Усиленное осветление от сырости.", treatG:"Гибриды с устойчивостью к кладоспориозу + «Триходерма».", notes:"Ищите маркировку Cl и F на пакетах." }
+        },
+        extraPhotos:["planting_pit"]
+      },
+      {
+        id:9, slug:"cucumber", name:"Огурец обыкновенный", latin:"Cucumis sativus", cat:"vegetables", diff:"Лёгкий",
+        desc:"Скороспелая тепло- и влаголюбивая лиана. Отзывчива на тёплые грядки, частый полив тёплой водой и формировку.",
+        sun:"Солнце или лёгкая полутень", ph:"6.2–7.0", soil:"Богатый перегноем, рыхлый тёплый грунт", water:"Через 1–2 дня тёплой водой (+22…+25 °C)",
+        frost:2, spacing:40, pitW:25, pitD:25, collar:0, habit:"vine", photoKey:"cucumber",
+        pruneStyle:"Ослепление нижних узлов + «ёлочка»",
+        pruneSteps:[
+          {t:"Ослепление первых 3–4 узлов", d:"В пазухах нижних 3–4 листьев удалите цветки и боковые побеги для мощного корня.", tip:"Сами нижние листья не удаляйте."},
+          {t:"Прищипка боковых плетей (ярус 5–10)", d:"Оставляйте 1–2 листа и завязь на боковых побегах.", tip:"Подвязывайте главный стебель свободно по часовой стрелке."},
+          {t:"Свободное ветвление верхнего яруса", d:"Выше 1.3 м оставляйте 3–4 листа, перекиньте стебель через проволоку и прищипните.", tip:"Удаляйте пожелтевшие старые листья у земли."},
+          {t:"Непрерывное плодоношение", d:"Собирайте огурцы каждые 2 дня, не допуская перерастания.", tip:"Один переросший плод тормозит завязь на всём кусте."}
+        ],
+        layers:{ drain:"15 см — биотопливо (прелая трава/компост) для подогрева", mix:"Рыхлая земля + перегной 1:1 + 100 г золы", collar:"Корневую шейку НЕ заглублять!", mulch:"Тонкий слой перегноя, не прижимая к стеблю" },
+        schedules:{
+          central:{ plant:[4,5,6], care:[5,6,7,8,9], prune:[6,7,8], treat:[6,7,8], harvest:[6,7,8,9], shelter:false, cultivars:"Герман F1, Кураж F1, Зозуля F1, Маша F1, Конни F1",
+            plantG:"В теплицу 25-дневную рассаду 10–20 мая, в ОГ семенами 20 мая – 5 июня.", careG:"Только тёплая вода! Чередование травяного настоя и золы каждые 10 дней.", pruneG:"В теплице — 1 стебель с ослеплением первых 4 узлов.", treatG:"«Алирин+Гамаир» и «Фитоспорин» от пероноспороза; «Фитоверм» от клеща (срок ожидания 2 дня).", notes:"Второй посев в конце июня продлит урожай до конца сентября." },
+          south:{ plant:[4,5,7], care:[4,5,6,7,8,9,10], prune:[5,6,7,8], treat:[5,6,7,8], harvest:[6,7,8,9,10], shelter:false, cultivars:"Феникс Плюс, Конкурент, Герман F1, Лютояр F1",
+            plantG:"Прямой посев в конце апреля + летний посев в июле.", careG:"Притеняющая сетка и капельный полив в жару.", pruneG:"Шпалерная культура на сетке.", treatG:"Защита от паутинного клеща («Фитоверм»).", notes:"Соломенная мульча спасает корни в +40 °C." },
+          ural:{ plant:[5,6], care:[5,6,7,8], prune:[6,7,8], treat:[6,7,8], harvest:[6,7,8], shelter:false, cultivars:"Кураж F1, Апрельский F1, Мурашка F1, Сибирская гирлянда F1",
+            plantG:"В теплицу во второй половине мая на тёплую грядку.", careG:"Закрывайте теплицу при ночах <+12 °C.", pruneG:"1 стебель ускоряет налив плодов.", treatG:"«Триходерма» от корневых гнилей.", notes:"Пучковые партенокарпики стабильны в прохладное лето." },
+          siberia:{ plant:[5,6], care:[6,7,8], prune:[6,7], treat:[6,7,8], harvest:[6,7,8], shelter:false, cultivars:"Сибирская гирлянда F1, Алтайский ранний, Зозуля F1, Кураж F1",
+            plantG:"Высокие тёплые грядки с 20 мая (теплица) / 5 июня (ОГ).", careG:"Вода не ниже +24 °C, укрытие на ночь в августе.", pruneG:"Ослепление нижних 3 узлов.", treatG:"«Глиокладин» в лунку при посадке.", notes:"Пучковые гибриды дают взрывной урожай за короткое лето." },
+          northwest:{ plant:[5,6], care:[5,6,7,8,9], prune:[6,7,8], treat:[6,7,8], harvest:[6,7,8,9], shelter:false, cultivars:"Конни F1, Маша F1, Герман F1, Вязниковский 37",
+            plantG:"Теплица или высокие тоннели с тёплой подушкой.", careG:"Не переувлажняйте холодную почву.", pruneG:"Регулярно убирайте нижние старые листья.", treatG:"«Глиокладин» + «Алирин/Гамаир».", notes:"Партенокарпики не зависят от пчёл в пасмурную погоду." }
+        },
+        extraPhotos:["vine_shoots"]
+      },
+      {
+        id:10, slug:"rose", name:"Роза садовая", latin:"Rosa hybrida", cat:"ornamentals", diff:"Средний",
+        desc:"Королева декоративного сада с повторным цветением с июня до заморозков. Любит солнце, регулярную обрезку и сухое зимнее укрытие.",
+        sun:"Полное солнце", ph:"6.0–6.8", soil:"Плодородный, рыхлый суглинок", water:"1–2 раза/нед под корень (10–15 л)",
+        frost:-20, spacing:70, pitW:50, pitD:50, collar:-4, habit:"bush", photoKey:"rose",
+        pruneStyle:"Весенняя обрезка на 4–6 наружных почек",
+        pruneSteps:[
+          {t:"Удаление почерневших и тонких побегов", d:"После снятия укрытия обрежьте сухие и бурые побеги до здоровой ткани.", tip:"Режьте, когда цветёт форзиция."},
+          {t:"Обрезка сильных стеблей на наружную почку", d:"Оставьте 4–5 почек у чайно-гибридных (6–8 у флорибунды), косой срез 45°.", tip:"Дикую поросль шиповника вырезайте у самого корня."},
+          {t:"Летняя срезка отцветших бутонов", d:"Сразу срезайте увядшие цветки до первого пятилистника для 2-й волны.", tip:"С сентября плоды не обрезайте, чтобы куст подготовился к зиме."},
+          {t:"Пышный цветущий куст", d:"Открытый центр снижает риск чёрной пятнистости.", tip:"Перед укрытием осенью обязательно снимите все листья."}
+        ],
+        layers:{ drain:"10 см — керамзит или щебень (розы гибнут от вымокания!)", mix:"Суглинок + компост + костная мука + 100 г золы", collar:"ЗАГЛУБИТЬ место прививки на 3–5 см (защита от вымерзания)", mulch:"Компост или мелкая сосновая кора 5 см" },
+        schedules:{
+          central:{ plant:[4,5,9], care:[4,5,6,7,8,9,10], prune:[4,7,10], treat:[4,5,6,7,10], harvest:[6,7,8,9], shelter:true, cultivars:"Аспирин Роуз, Леонардо да Винчи, Чайковский, Грэм Томас, Фламментанц",
+            plantG:"Конец апреля – май или сентябрь; заглубите место прививки на 3–5 см.", careG:"Весной азот, летом удобрение для роз, с августа — только калимагнезия.", pruneG:"Апрель — основная; июль — отцветшие; октябрь — под дуги (40–50 см) и снятие листьев.", treatG:"Весной 1% бордоская; май–июль «Скор»/«Топаз» + «Фитоверм»; октябрь — 3% железный купорос.", notes:"Главный враг роз зимой — выпревание! Ставьте дуги с 2 слоями спанбонда-60." },
+          south:{ plant:[3,10,11], care:[3,4,5,6,7,8,9,10,11], prune:[3,6,8], treat:[4,5,6,7,8,9], harvest:[5,6,7,8,9,10,11], shelter:false, cultivars:"Пьер де Ронсар, Блэк Баккара, Абрахам Дерби, Вестерленд",
+            plantG:"Октябрь–ноябрь; зимнее укрытие не требуется.", careG:"Три волны цветения, регулярный полив и мульча.", pruneG:"Весенняя обрезка уже в марте.", treatG:"Контроль трипса, бронзовки и клеща.", notes:"Без укрытия зимуют штамбовые и плетистые розы." },
+          ural:{ plant:[5], care:[5,6,7,8,9,10], prune:[5,7,10], treat:[5,6,7,10], harvest:[6,7,8,9], shelter:true, cultivars:"Джон Дэвис, Ханзаланд, Аспирин Роуз, Боника 82",
+            plantG:"Только весной в мае, заглубление прививки 5 см.", careG:"Без азота после 15 июля; сухой тоннель в октябре.", pruneG:"Начало мая и начало октября.", treatG:"Медь весной и железный купорос под укрытие.", notes:"Канадские парковые розы (Explorer) феноменально зимостойки." },
+          siberia:{ plant:[5,6], care:[5,6,7,8,9,10], prune:[5,10], treat:[5,6,9], harvest:[6,7,8,9], shelter:true, cultivars:"Александр Маккензи, Прейри Джой, Боника 82, Ангела",
+            plantG:"Конец мая. Групповые посадки под общий тоннель.", careG:"Общий тоннель из двойного спанбонда-60 держит тепло земли.", pruneG:"Начало мая и начало октября.", treatG:"Профилактика мучнистой росы и сухой фунгицид под укрытие.", notes:"Под сибирским снегом в сухом тоннеле зимуют даже остинки." },
+          northwest:{ plant:[5], care:[5,6,7,8,9,10], prune:[4,5,7,10], treat:[5,6,7,8,10], harvest:[6,7,8,9], shelter:true, cultivars:"Аспирин Роуз, Ангела, Пастелла, Космос, Новалис",
+            plantG:"Высокий дренаж (15 см) и приподнятый цветник от вымокания.", careG:"Сверху на дуги ставьте козырёк от зимних дождей.", pruneG:"Открытые проветриваемые кусты.", treatG:"Усиленная защита от чёрной пятнистости («Скор», «Строби»).", notes:"Сорта с сертификатом ADR идеальны для влажного климата." }
+        },
+        extraPhotos:["gif_pruning","winter_shelter","planting_pit"]
+      }
+    ];
+
+    const STORE_KEY = "garden_book_interactive_v2";
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.regions?.length && p.crops?.length) return p;
+        }
+      } catch {}
+      return { regions: INIT_REGIONS, crops: INIT_CROPS };
+    }
+    const init = loadStore();
+
+    const S = {
+      regions: init.regions,
+      crops: init.crops,
+      regionSlug: "central",
+      tab: "catalog",
+      search: "",
+      cat: "all",
+      selectedId: null,
+      studioTab: "season",
+      seasonMonth: 5,
+      seasonTimer: null,
+      pruneStep: 0,
+      pruneTimer: null,
+      wipeManual: false,
+      wipePct: 50,
+      plantLayer: "all",
+      showWater: true,
+      calMonth: 4,
+      calAct: "all",
+      modalOpen: false,
+      editId: null
+    };
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ regions: S.regions, crops: S.crops })); } catch {}
+    }
+    function stopTimers() {
+      if (S.seasonTimer) { clearInterval(S.seasonTimer); S.seasonTimer = null; }
+      if (S.pruneTimer) { clearInterval(S.pruneTimer); S.pruneTimer = null; }
+    }
+    function getReg() { return S.regions.find(r => r.slug === S.regionSlug) || S.regions[0]; }
+    function getPhoto(key) { return PHOTOS[key] || PHOTOS.apple || ""; }
+    function shiftMonths(arr, d) {
+      const ms = Math.round(d / 25);
+      if (!ms) return arr;
+      return [...new Set(arr.map(m => Math.max(1, Math.min(12, m + ms))))].sort((a,b)=>a-b);
+    }
+    function resolveSched(crop, reg) {
+      if (crop.schedules && crop.schedules[reg.slug]) return { ...crop.schedules[reg.slug], computed: false };
+      const base = crop.schedules?.central || Object.values(crop.schedules)[0];
+      const shelter = base.shelter || reg.winterMin < crop.frost;
+      return {
+        ...base,
+        plant: shiftMonths(base.plant, reg.shift), care: shiftMonths(base.care, reg.shift),
+        prune: shiftMonths(base.prune, reg.shift), treat: shiftMonths(base.treat, reg.shift),
+        harvest: shiftMonths(base.harvest, reg.shift), shelter, computed: true,
+        notes: `Автоадаптация по сдвигу ${reg.shift >= 0 ? "+" : ""}${reg.shift} дн. ${shelter ? `Минимум региона (${reg.winterMin} °C) ниже порога культуры (${crop.frost} °C) — нужно укрытие. ` : ""}${reg.notes}`
+      };
+    }
+
+    function cropCover(c) { return c.customCover || getPhoto(c.photoKey || "apple"); }
+
+    function renderStudio(crop, sc, reg) {
+      if (S.studioTab === "season") {
+        const m = S.seasonMonth;
+        const isWinter = m === 12 || m <= 2;
+        const isBud = m === 3 || m === 4;
+        const isBloom = m === 5;
+        const isHarv = sc.harvest.includes(m);
+        const isAut = (m === 10 || m === 11) && !isHarv;
+        const stageName = isWinter ? "Зимний покой" : isBud ? "Пробуждение и обрезка" : isBloom ? "Цветение и опыление" : isHarv ? "Созревание и сбор урожая" : isAut ? "Листопад и подготовка к зиме" : "Рост и налив плодов";
+        const activeKey = isWinter ? "winter" : isHarv ? "harvest" : isAut ? "autumn" : isBloom ? "bloom" : isBud ? "bud" : "summer";
+
+        const layers = [
+          ["winter", sc.shelter ? getPhoto("winter_shelter") : getPhoto("winter_orchard")],
+          ["bud", crop.habit === "vine" ? getPhoto("vine_shoots") : crop.habit === "rosette" ? getPhoto("berry_bloom") : getPhoto("pruning_after")],
+          ["bloom", crop.habit === "vine" ? getPhoto("vine_shoots") : (crop.habit === "rosette" || crop.habit === "bush") ? (crop.slug === "rose" ? cropCover(crop) : getPhoto("berry_bloom")) : getPhoto("spring_blossom")],
+          ["summer", crop.habit === "tree" ? getPhoto("summer_fruiting") : cropCover(crop)],
+          ["harvest", cropCover(crop)],
+          ["autumn", getPhoto("autumn_foliage")]
+        ];
+
+        const tasks = [];
+        if (sc.plant.includes(m)) tasks.push(["Посадка","tag-p","Оптимальное окно посадки или высадки рассады"]);
+        if (sc.prune.includes(m)) tasks.push(["Обрезка / формировка","tag-r","Плановая обрезка, пасынкование или прореживание"]);
+        if (sc.treat.includes(m)) tasks.push(["Обработка","tag-t","Профилактика от болезней и вредителей"]);
+        if (sc.care.includes(m)) tasks.push(["Уход и подкормка","tag-c","Полив, мульчирование, сезонное питание"]);
+        if (sc.harvest.includes(m)) tasks.push(["Сбор урожая / цветение","tag-h","Активный сбор плодов или пик цветения"]);
+
+        return `
+          <div class="split">
+            <div>
+              <div class="photo-stage">
+                ${layers.map(([k,src]) => `<img src="${src}" alt="${crop.name}" class="photo-layer" style="opacity:${activeKey===k?1:0};z-index:${activeKey===k?2:1}"/>`).join("")}
+                ${!isWinter ? `<div class="sun-shimmer"></div>` : ""}
+                <svg viewBox="0 0 600 375" class="photo-overlay">
+                  ${isWinter ? [48,118,192,265,342,418,488,552,92,310].map((x,i)=>`<circle cx="${x}" cy="${-10+(i%4)*18}" r="${i%2?2.3:3.5}" fill="rgba(255,255,255,0.9)" class="snow-p" style="animation-delay:${i*0.36}s"/>`).join("") : ""}
+                  ${isBloom ? [70,165,255,345,435,515].map((x,i)=>`<ellipse cx="${x}" cy="-8" rx="6" ry="3.5" fill="rgba(255,236,242,0.92)" class="petal-p" style="animation-delay:${i*0.7}s"/>`).join("") : ""}
+                  ${isAut ? [85,195,305,420,515].map((x,i)=>`<ellipse cx="${x}" cy="8" rx="7.5" ry="4" fill="rgba(218,134,48,0.88)" class="petal-p" style="animation-delay:${i*0.8}s"/>`).join("") : ""}
+                </svg>
+                <div class="hud-top">
+                  <span class="hud-pill">✨ ${MONTH_FULL[m-1]} · ${stageName}</span>
+                  ${isWinter && sc.shelter ? `<span class="hud-pill" style="background:rgba(185,82,52,0.92)">🛡 Укрытие (${reg.short})</span>` : ""}
+                </div>
+              </div>
+              <div style="margin-top:12px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:12px;padding:12px 14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <strong style="font-size:0.86rem">Фото-таймлапс года: ${MONTH_FULL[m-1]}</strong>
+                  <button class="btn btn-primary btn-sm" onclick="toggleSeason()">${S.seasonTimer ? "⏸ Пауза" : "▶ Проиграть год"}</button>
+                </div>
+                <input type="range" min="1" max="12" value="${m}" oninput="setMonth(this.value)" class="season-slider"/>
+                <div style="display:grid;grid-template-columns:repeat(12,1fr);margin-top:6px;text-align:center;font-size:0.7rem">
+                  ${MONTH_SHORT.map((ml,i)=>`<button onclick="setMonth(${i+1})" style="border:none;background:none;font-weight:${m===i+1?800:600};color:${m===i+1?'var(--forest)':'var(--ink-muted)'}">${ml}</button>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <h3 style="font-size:1.14rem;margin-bottom:4px">${MONTH_FULL[m-1]} — ${stageName}</h3>
+                <p style="font-size:0.84rem;color:var(--ink-secondary)">Реальные фотографии автоматически сменяются по фазам года и подстраиваются под климат региона.</p>
+              </div>
+              <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:12px;padding:14px">
+                <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px">Работы в регионе «${reg.short}»</div>
+                ${tasks.length ? tasks.map(([l,c,h])=>`<div style="margin-bottom:8px"><span class="tag ${c}">${l}</span><div style="font-size:0.8rem;color:var(--ink-secondary);margin-top:2px">${h}</div></div>`).join("") : `<p style="font-size:0.82rem;color:var(--ink-muted)">Период покоя. Активных полевых работ нет.</p>`}
+              </div>
+              ${sc.shelter ? `<div class="reg-box shelter"><strong>🛡 Требуется зимнее укрытие</strong><div style="font-size:0.8rem;margin-top:3px">Переключите ползунок на Декабрь–Февраль, чтобы увидеть фото туннельного укрытия под снегом.</div></div>` : ""}
+            </div>
+          </div>`;
+      }
+
+      if (S.studioTab === "pruning") {
+        const s = S.pruneStep;
+        const wipe = S.wipeManual ? S.wipePct : (s === 0 ? 0 : s === 1 ? 18 : s === 2 ? 64 : 100);
+        const beforeSrc = getPhoto("pruning_before");
+        const afterSrc = crop.habit === "vine" ? getPhoto("vine_shoots") : getPhoto("pruning_after");
+        return `
+          <div class="split">
+            <div>
+              <div class="photo-stage">
+                <img src="${beforeSrc}" alt="До обрезки" class="photo-layer" style="z-index:1"/>
+                <div style="position:absolute;inset:0;z-index:2;clip-path:inset(0 ${100-wipe}% 0 0);transition:${S.wipeManual?'none':'clip-path 800ms cubic-bezier(0.22,1,0.36,1)'}">
+                  <img src="${afterSrc}" alt="После обрезки" class="photo-layer"/>
+                </div>
+                <svg viewBox="0 0 600 375" class="photo-overlay">
+                  ${s===0 ? `<g class="pulse-p"><circle cx="235" cy="125" r="42" fill="rgba(196,69,54,0.22)" stroke="#E85A4A" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="368" cy="115" r="46" fill="rgba(196,69,54,0.22)" stroke="#E85A4A" stroke-width="2.5" stroke-dasharray="6 4"/></g>` : ""}
+                  ${s===1 ? `<g class="pulse-p">${[[220,156],[310,148],[392,162]].map(([cx,cy])=>`<line x1="${cx-20}" y1="${cy+11}" x2="${cx+20}" y2="${cy-11}" stroke="#FF4D3D" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5.5" fill="#FF4D3D" stroke="#FFF" stroke-width="2"/><rect x="${cx+10}" y="${cy-24}" width="52" height="19" rx="5" fill="rgba(185,45,35,0.92)"/><text x="${cx+36}" y="${cy-11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">45° срез</text>`).join("")}</g>` : ""}
+                </svg>
+                ${wipe > 2 && wipe < 98 ? `<div class="wipe-div" style="left:${wipe}%;transition:${S.wipeManual?'none':'left 800ms cubic-bezier(0.22,1,0.36,1)'}"><div class="wipe-knob">⇆</div></div>` : ""}
+                <div class="hud-top">
+                  <span class="hud-pill">✂ Шаг ${s+1}/4: ${crop.pruneSteps[s].t}</span>
+                  <span class="hud-pill">${wipe >= 55 ? "После обрезки" : "До обрезки"}</span>
+                </div>
+              </div>
+              <div style="margin-top:10px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:10px;padding:10px 12px">
+                <div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:700;color:var(--ink-secondary);margin-bottom:4px">
+                  <span>До обрезки</span><span>После обрезки (срезы 45°)</span>
+                </div>
+                <input type="range" min="0" max="100" value="${wipe}" oninput="setWipe(this.value)" style="width:100%;accent-color:var(--forest)"/>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-primary btn-sm" onclick="togglePrune()">${S.pruneTimer ? "⏸ Пауза" : "▶ Анимация"}</button>
+                  <button class="btn btn-secondary btn-sm" onclick="setPrune(0)">↺ Сначала</button>
+                </div>
+                <span style="font-size:0.8rem;color:var(--ink-secondary)">Окно (${reg.short}): <strong style="color:var(--terracotta)">${sc.prune.map(m=>MONTH_SHORT[m-1]).join(", ")}</strong></span>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size:1.1rem;margin-bottom:4px">${crop.pruneStyle}</h3>
+              <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:10px">Перетягивайте ползунок «До / После» или нажимайте на этапы:</p>
+              ${crop.pruneSteps.map((st,i)=>`
+                <button class="step-btn ${s===i?'active':''}" onclick="setPrune(${i})">
+                  <div style="font-weight:700;font-size:0.86rem">${i+1}. ${st.t}</div>
+                  ${s===i ? `<div style="font-size:0.8rem;color:var(--ink-secondary);margin-top:4px">${st.d}</div>` : ""}
+                </button>
+              `).join("")}
+              <div class="tip-box"><strong>Совет агронома:</strong> ${crop.pruneSteps[s].tip}</div>
+            </div>
+          </div>`;
+      }
+
+      if (S.studioTab === "planting") {
+        const off = crop.collar;
+        const items = [
+          {k:"mulch", pin:"Мульча", t:"Слой мульчи и поливной валик", d:crop.layers.mulch, l:"21%", top:"42%"},
+          {k:"collar", pin: off>0?`Шейка +${off} см`:off<0?`Заглубить ${Math.abs(off)} см`:"Шейка: 0 см", t: off>0?`Корневая шейка (+${off} см выше грунта)`:off<0?`Заглубление (${Math.abs(off)} см ниже грунта)`:"Корневая шейка вровень с землёй", d:crop.layers.collar, l:"73%", top:"49%"},
+          {k:"mix", pin:`Яма ${crop.pitW}×${crop.pitD} см`, t:`Плодородная заправка ямы (${crop.pitW}×${crop.pitD} см)`, d:crop.layers.mix, l:"74%", top:"68%"},
+          {k:"drain", pin:"Дренаж", t:"Дренажный слой", d:crop.layers.drain, l:"50%", top:"86%"}
+        ];
+        return `
+          <div class="split">
+            <div>
+              <div class="photo-stage">
+                <img src="${getPhoto("planting_pit")}" alt="Разрез посадочной ямы" class="photo-layer" style="z-index:1"/>
+                <svg viewBox="0 0 600 375" class="photo-overlay">
+                  <line x1="0" y1="196" x2="600" y2="196" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-dasharray="6 5"/>
+                  ${S.showWater ? [195,232,265,336,372,405].map((x,i)=>`<path d="M${x} 178 C${x-5} 189,${x+5} 189,${x} 178 Z" fill="rgba(102,198,255,0.92)" class="water-p" style="animation-delay:${i*0.28}s"/>`).join("") : ""}
+                </svg>
+                ${items.map(it=>`<button class="pin ${S.plantLayer===it.k?'active':''}" style="left:${it.l};top:${it.top}" onclick="setPlantL('${it.k}')"><span class="pin-dot"></span>${it.pin}</button>`).join("")}
+                <div class="hud-top"><span class="hud-pill">🪴 Фото-разрез ямы · ${crop.pitW}×${crop.pitD} см</span></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+                <button class="btn btn-sm ${S.showWater?'btn-primary':'btn-secondary'}" onclick="toggleWater()">💧 ${S.showWater?'Полив активен':'Показать полив'}</button>
+                <span style="font-size:0.8rem;color:var(--ink-secondary)">Шаг: <strong>${crop.spacing} см</strong> · Посадка (${reg.short}): <strong style="color:var(--forest)">${sc.plant.map(m=>MONTH_SHORT[m-1]).join(", ")}</strong></span>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size:1.1rem;margin-bottom:4px">Слои посадочной ямы</h3>
+              <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:10px">Кликните по метке на фото или выберите слой:</p>
+              ${items.map(it=>`
+                <button class="step-btn ${S.plantLayer===it.k?'active':''}" onclick="setPlantL('${it.k}')">
+                  <div style="font-weight:700;font-size:0.86rem">${it.t}</div>
+                  <div style="font-size:0.8rem;color:var(--ink-secondary);margin-top:3px">${it.d}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>`;
+      }
+
+      // Media gallery
+      const builtIn = [
+        { title: crop.name, caption: "Основное фото культуры", url: cropCover(crop), type: "image" },
+        ...(crop.extraPhotos || []).map(k => ({
+          title: k==="gif_apple"?"GIF-анимация: 4 сезона яблони":k==="gif_pruning"?"GIF-анимация: обрезка До / После":k==="gif_grape"?"GIF-анимация: цикл винограда":k==="gif_berry"?"GIF-анимация: от цветка до ягоды":k==="spring_blossom"?"Весеннее цветение":k==="summer_fruiting"?"Налив завязей":k==="planting_pit"?"Разрез посадочной ямы":k==="pruning_after"?"Результат обрезки 45°":k==="winter_shelter"?"Зимнее укрытие под снегом":k==="berry_bloom"?"Цветение ягодника":"Весенние побеги на шпалере",
+          caption: k.startsWith("gif_") ? "Реальная фото-GIF-анимация" : "Реальная фотография из атласа",
+          url: getPhoto(k),
+          type: "image"
+        })),
+        ...(crop.userMedia || [])
+      ];
+      return `
+        <div class="media-grid">
+          ${builtIn.map(m => `
+            <div class="media-card">
+              ${m.type === "video" ? `<video src="${m.url}" controls muted loop></video>` : `<img src="${m.url}" alt="${m.title}"/>`}
+              <div style="padding:10px 12px">
+                <div style="font-weight:700;font-size:0.84rem">${m.title}</div>
+                <div style="font-size:0.75rem;color:var(--ink-secondary)">${m.caption || ""}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div style="background:var(--bg-canvas);border:1.5px dashed var(--border-strong);border-radius:12px;padding:16px">
+          <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px">📤 Загрузить своё фото, GIF-анимацию или видео</div>
+          <input type="file" accept="image/*,video/*" onchange="uploadMedia(event, ${crop.id})" style="font-size:0.82rem"/>
+        </div>`;
+    }
+
+    function render() {
+      const reg = getReg();
+      const sel = S.selectedId ? S.crops.find(c => c.id === S.selectedId) : null;
+      let mainHtml = "";
+
+      if (sel) {
+        const sc = resolveSched(sel, reg);
+        mainHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="goHome()">← Вернуться в каталог</button>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="openModal(${sel.id})">✎ Редактировать</button>
+              <button class="btn btn-danger btn-sm" onclick="delCrop(${sel.id})">Удалить</button>
+            </div>
+          </div>
+
+          <section class="detail-hero">
+            <div class="detail-cover"><img src="${cropCover(sel)}" alt="${sel.name}"/></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span class="tag tag-p">${CAT_LABELS[sel.cat]}</span>
+                <span class="tag tag-c">Сложность: ${sel.diff}</span>
+                ${sc.shelter ? `<span class="tag tag-r">🛡 Требуется укрытие на зиму</span>` : ""}
+              </div>
+              <div>
+                <h1 style="font-size:1.85rem;line-height:1.15">${sel.name}</h1>
+                <div style="font-style:italic;color:var(--ink-muted);font-size:0.9rem">${sel.latin || ""}</div>
+              </div>
+              <p style="font-size:0.9rem;color:var(--ink-secondary)">${sel.desc}</p>
+              <div class="spec-grid">
+                <div class="spec-box"><div class="spec-box-l">Освещение</div><div class="spec-box-v">${sel.sun}</div></div>
+                <div class="spec-box"><div class="spec-box-l">Почва pH</div><div class="spec-box-v">${sel.ph}</div></div>
+                <div class="spec-box"><div class="spec-box-l">Зимостойкость</div><div class="spec-box-v">до ${sel.frost} °C</div></div>
+                <div class="spec-box"><div class="spec-box-l">Полив</div><div class="spec-box-v">${sel.water}</div></div>
+                <div class="spec-box"><div class="spec-box-l">Шаг посадки</div><div class="spec-box-v">${sel.spacing} см</div></div>
+                <div class="spec-box"><div class="spec-box-l">Яма Ш×Г</div><div class="spec-box-v">${sel.pitW}×${sel.pitD} см</div></div>
+              </div>
+              <div class="reg-box ${sc.shelter?'shelter':''}">
+                <strong>📍 Региональная справка: ${reg.name}</strong>
+                <div style="margin-top:4px">${sc.notes}</div>
+                ${sc.cultivars ? `<div style="margin-top:5px"><strong>Рекомендуемые сорта:</strong> ${sc.cultivars}</div>` : ""}
+              </div>
+            </div>
+          </section>
+
+          <section class="studio">
+            <div class="studio-tabs">
+              ${[
+                ["season","📅 Сезонный цикл и рост"],
+                ["pruning","✂ Анимация обрезки"],
+                ["planting","🪴 Разрез посадочной ямы"],
+                ["media",`🖼 Фото, GIF и видео (${1 + (sel.extraPhotos?.length||0) + (sel.userMedia?.length||0)})`]
+              ].map(([k,l])=>`<button class="studio-tab ${S.studioTab===k?'active':''}" onclick="setStudio('${k}')">${l}</button>`).join("")}
+            </div>
+            <div class="studio-body">${renderStudio(sel, sc, reg)}</div>
+          </section>
+
+          <h2 style="font-size:1.38rem;margin-bottom:12px">Подробная агротехника (${reg.short})</h2>
+          <div class="guides-grid">
+            ${[
+              ["Посадка и место", sc.plant, sc.plantG, "tag-p"],
+              ["Уход, полив и подкормки", sc.care, sc.careG, "tag-c"],
+              ["Обрезка и формировка", sc.prune, sc.pruneG, "tag-r"],
+              ["Обработки от болезней и вредителей", sc.treat, sc.treatG, "tag-t"]
+            ].map(([title,ms,text,cls])=>`
+              <article class="guide-card">
+                <div class="guide-head">
+                  <h3 style="font-size:1.08rem">${title}</h3>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap">${ms.map(m=>`<span class="tag ${cls}">${MONTH_SHORT[m-1]}</span>`).join("")}</div>
+                </div>
+                <p class="guide-body">${text}</p>
+              </article>
+            `).join("")}
+          </div>`;
+      } else {
+        const bannerTitle = S.tab === "catalog" ? `Садовые культуры — ${reg.short}` : S.tab === "calendar" ? `Сводный календарь работ — ${reg.short}` : "Управление климатическими регионами";
+        const bannerHtml = `
+          <section class="region-banner">
+            <div><h1>${bannerTitle}</h1><p>${reg.notes}</p></div>
+            <div class="metrics">
+              <div class="metric"><div class="metric-l">Климат / Зона</div><div class="metric-v">${reg.zone}</div></div>
+              <div class="metric"><div class="metric-l">Безморозных дн.</div><div class="metric-v">${reg.frostFree} дн.</div></div>
+              <div class="metric"><div class="metric-l">Весной до</div><div class="metric-v">${reg.lastFrost}</div></div>
+              <div class="metric"><div class="metric-l">Зимний мин.</div><div class="metric-v">${reg.winterMin} °C</div></div>
+            </div>
+          </section>`;
+
+        if (S.tab === "catalog") {
+          const q = S.search.trim().toLowerCase();
+          const list = S.crops.filter(c => {
+            if (S.cat !== "all" && c.cat !== S.cat) return false;
+            if (!q) return true;
+            const sc = resolveSched(c, reg);
+            return `${c.name} ${c.latin} ${c.desc} ${sc.cultivars}`.toLowerCase().includes(q);
+          });
+          mainHtml = `
+            ${bannerHtml}
+            <div class="toolbar">
+              <input class="search-input" type="search" value="${S.search}" oninput="setSearch(this.value)" placeholder="Поиск культуры, сорта или латинского названия..."/>
+              <div class="pills">
+                <button class="pill ${S.cat==='all'?'active':''}" onclick="setCat('all')">Все (${S.crops.length})</button>
+                ${Object.entries(CAT_LABELS).map(([k,v])=>`<button class="pill ${S.cat===k?'active':''}" onclick="setCat('${k}')">${v}</button>`).join("")}
+              </div>
+            </div>
+            <div class="grid-cards">
+              ${list.map(c => {
+                const sc = resolveSched(c, reg);
+                return `
+                  <article class="crop-card" onclick="openCrop(${c.id})">
+                    <div class="crop-media">
+                      <img src="${cropCover(c)}" alt="${c.name}"/>
+                      <div class="crop-badges">
+                        <span class="badge-dark">${CAT_LABELS[c.cat]}</span>
+                        ${sc.shelter ? `<span class="badge-warn">🛡 Укрытие</span>` : ""}
+                      </div>
+                    </div>
+                    <div class="crop-body">
+                      <div>
+                        <h2 class="crop-title">${c.name}</h2>
+                        <div class="crop-latin">${c.latin || ""}</div>
+                      </div>
+                      <p class="crop-desc">${c.desc}</p>
+                      <div class="crop-specs">
+                        <div><span>Посадка</span><strong>${sc.plant.map(m=>MONTH_SHORT[m-1]).join(", ")||"—"}</strong></div>
+                        <div><span>Обрезка</span><strong>${sc.prune.map(m=>MONTH_SHORT[m-1]).join(", ")||"—"}</strong></div>
+                        <div><span>Морозост.</span><strong>до ${c.frost} °C</strong></div>
+                      </div>
+                      <div class="mini-tl">
+                        ${MONTH_SHORT.map((ml,i)=>{
+                          const m=i+1;
+                          return `<div class="mini-m"><div class="mini-dots">
+                            ${sc.plant.includes(m)?`<span class="dot dot-p"></span>`:""}
+                            ${sc.prune.includes(m)?`<span class="dot dot-r"></span>`:""}
+                            ${sc.treat.includes(m)?`<span class="dot dot-t"></span>`:""}
+                            ${sc.harvest.includes(m)?`<span class="dot dot-h"></span>`:""}
+                          </div><span class="mini-lbl">${ml[0]}</span></div>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                  </article>`;
+              }).join("")}
+            </div>`;
+        } else if (S.tab === "calendar") {
+          const digest = S.crops.map(c => {
+            const sc = resolveSched(c, reg);
+            const t = [];
+            if (sc.plant.includes(S.calMonth)) t.push(["Посадка","tag-p"]);
+            if (sc.prune.includes(S.calMonth)) t.push(["Обрезка","tag-r"]);
+            if (sc.treat.includes(S.calMonth)) t.push(["Обработка","tag-t"]);
+            if (sc.care.includes(S.calMonth)) t.push(["Уход","tag-c"]);
+            if (sc.harvest.includes(S.calMonth)) t.push(["Урожай","tag-h"]);
+            return { c, t };
+          }).filter(x => x.t.length);
+
+          mainHtml = `
+            ${bannerHtml}
+            <section class="card-box" style="padding:18px 20px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+                <h2 style="font-size:1.3rem">Сводка работ: ${MONTH_FULL[S.calMonth-1]} (${reg.short})</h2>
+                <button class="btn btn-secondary btn-sm" onclick="exportJSON()">⬇ Экспорт JSON</button>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px">
+                ${MONTH_SHORT.map((m,i)=>`<button class="pill ${S.calMonth===i+1?'active':''}" onclick="setCalM(${i+1})">${m}</button>`).join("")}
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
+                ${digest.length ? digest.map(({c,t})=>`
+                  <div onclick="openCrop(${c.id})" style="cursor:pointer;background:var(--bg-canvas);border:1px solid var(--border);border-radius:10px;padding:10px 12px">
+                    <div style="display:flex;align-items:center;gap:9px">
+                      <img src="${cropCover(c)}" alt="${c.name}" style="width:36px;height:36px;border-radius:7px;object-fit:cover"/>
+                      <div><div style="font-weight:700;font-size:0.86rem">${c.name}</div><div style="font-size:0.72rem;color:var(--ink-muted)">${CAT_LABELS[c.cat]}</div></div>
+                    </div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">${t.map(([l,cl])=>`<span class="tag ${cl}">${l}</span>`).join("")}</div>
+                  </div>
+                `).join("") : `<p style="font-size:0.84rem;color:var(--ink-muted)">В этом месяце полевых работ нет — зимний покой.</p>`}
+              </div>
+            </section>
+
+            <section class="card-box">
+              <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <h2 style="font-size:1.25rem">Сводный годовой календарь сада</h2>
+                <div class="pills">
+                  ${[["all","Все работы"],["plant","Посадка"],["prune","Обрезка"],["treat","Обработка"],["care","Уход"],["harvest","Урожай"]].map(([k,l])=>`<button class="pill ${S.calAct===k?'active':''}" onclick="setCalA('${k}')">${l}</button>`).join("")}
+                </div>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="cal-table">
+                  <thead><tr><th>Культура</th>${MONTH_SHORT.map((m,i)=>`<th style="${S.calMonth===i+1?'background:var(--forest-soft);color:var(--forest)':''}">${m}</th>`).join("")}</tr></thead>
+                  <tbody>
+                    ${S.crops.map(c => {
+                      const sc = resolveSched(c, reg);
+                      const A = S.calAct;
+                      return `<tr onclick="openCrop(${c.id})">
+                        <td><div style="display:flex;align-items:center;gap:8px"><img src="${cropCover(c)}" style="width:28px;height:28px;border-radius:6px;object-fit:cover"/><span>${c.name}</span></div></td>
+                        ${Array.from({length:12},(_,i)=>{
+                          const m = i+1;
+                          return `<td style="${S.calMonth===m?'background:rgba(31,61,46,0.04)':''}"><div style="display:flex;flex-direction:column;gap:3px">
+                            ${(A==='all'||A==='plant')&&sc.plant.includes(m)?`<span class="dot dot-p" style="height:6px"></span>`:""}
+                            ${(A==='all'||A==='prune')&&sc.prune.includes(m)?`<span class="dot dot-r" style="height:6px"></span>`:""}
+                            ${(A==='all'||A==='treat')&&sc.treat.includes(m)?`<span class="dot dot-t" style="height:6px"></span>`:""}
+                            ${(A==='all'||A==='care')&&sc.care.includes(m)?`<span class="dot dot-c" style="height:6px"></span>`:""}
+                            ${(A==='all'||A==='harvest')&&sc.harvest.includes(m)?`<span class="dot dot-h" style="height:6px"></span>`:""}
+                          </div></td>`;
+                        }).join("")}
+                      </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </section>`;
+        } else {
+          mainHtml = `
+            ${bannerHtml}
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:20px">
+              ${S.regions.map(r => `
+                <div class="guide-card" style="${r.slug===S.regionSlug?'border-color:var(--forest);box-shadow:0 0 0 2px rgba(31,61,46,0.14)':''}">
+                  <h3 style="font-size:1.05rem;margin-bottom:4px">📍 ${r.name}</h3>
+                  <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:8px">${r.zone} · Безморозных: ${r.frostFree} дн. · Мин: ${r.winterMin} °C · Сдвиг: ${r.shift>=0?'+':''}${r.shift} дн.</div>
+                  <p style="font-size:0.83rem;color:var(--ink-secondary);margin-bottom:12px">${r.notes}</p>
+                  <button class="btn btn-sm ${r.slug===S.regionSlug?'btn-primary':'btn-secondary'}" style="width:100%" onclick="selectReg('${r.slug}', true)">${r.slug===S.regionSlug?'✓ Выбран сейчас':'Переключиться на регион'}</button>
+                </div>
+              `).join("")}
+            </div>
+            <form onsubmit="addReg(event)" class="guide-card">
+              <h3 style="font-size:1.15rem;margin-bottom:10px">Добавить свой климатический регион</h3>
+              <div class="fgrid">
+                <label class="ffield">Название региона *<input class="finput" name="name" required placeholder="Поволжье (Самара)"/></label>
+                <label class="ffield">Сдвиг сроков от ЦФО (дней)<input class="finput" name="shift" type="number" value="0"/></label>
+                <label class="ffield">Зимний минимум (°C)<input class="finput" name="winterMin" type="number" value="-30"/></label>
+                <label class="ffield">Климатические особенности<input class="finput" name="notes" placeholder="Сухое лето, ветра..."/></label>
+              </div>
+              <div style="margin-top:12px"><button class="btn btn-primary btn-sm" type="submit">+ Создать и активировать регион</button></div>
+            </form>`;
+        }
+      }
+
+      const ed = S.editId ? S.crops.find(c => c.id === S.editId) : null;
+      const edSc = ed ? resolveSched(ed, reg) : null;
+
+      document.getElementById("root").innerHTML = `
+        <header class="topbar">
+          <div class="topbar-inner">
+            <button class="brand" onclick="goHome()">
+              <span class="brand-mark">🌿</span>
+              <div><div class="brand-name">Garden-Book</div><div class="brand-sub">Агрономический справочник</div></div>
+            </button>
+            <nav class="nav-tabs">
+              <button class="nav-tab ${!sel&&S.tab==='catalog'?'active':''}" onclick="setTab('catalog')">📖 Каталог (${S.crops.length})</button>
+              <button class="nav-tab ${!sel&&S.tab==='calendar'?'active':''}" onclick="setTab('calendar')">📅 Сводный календарь</button>
+              <button class="nav-tab ${!sel&&S.tab==='regions'?'active':''}" onclick="setTab('regions')">🧭 Регионы (${S.regions.length})</button>
+            </nav>
+            <div class="topbar-controls">
+              <label class="region-picker">📍
+                <select onchange="selectReg(this.value, false)">
+                  ${S.regions.map(r=>`<option value="${r.slug}" ${r.slug===S.regionSlug?'selected':''}>${r.short} (${r.zone})</option>`).join("")}
+                </select>
+              </label>
+              <button class="btn btn-primary btn-sm" onclick="openModal(null)">+ Добавить культуру</button>
+            </div>
+          </div>
+        </header>
+        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span><strong>Garden-Book</strong> — открытый справочник садовых культур (MIT License)</span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        ${S.modalOpen ? `
+          <div class="modal-bg" onclick="closeModal()">
+            <form class="modal" onclick="event.stopPropagation()" onsubmit="saveCrop(event)">
+              <div class="modal-h"><strong>${ed?`Редактировать: ${ed.name}`:"Новая садовая культура"} (${reg.short})</strong><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+              <div class="modal-b">
+                <div class="fgrid">
+                  <label class="ffield">Название культуры *<input class="finput" name="name" required value="${ed?.name||""}" placeholder="Напр. Голубика садовая"/></label>
+                  <label class="ffield">Латинское название<input class="finput" name="latin" value="${ed?.latin||""}" placeholder="Vaccinium corymbosum"/></label>
+                  <label class="ffield">Категория<select class="finput" name="cat">${Object.entries(CAT_LABELS).map(([k,v])=>`<option value="${k}" ${ed?.cat===k?'selected':''}>${v}</option>`).join("")}</select></label>
+                  <label class="ffield">Зимостойкость (°C)<input class="finput" name="frost" type="number" value="${ed?.frost ?? -25}"/></label>
+                  <label class="ffield full">Краткое описание *<input class="finput" name="desc" required value="${ed?.desc||""}"/></label>
+                  <label class="ffield">Посадка<textarea class="finput" name="plantG" rows="2">${edSc?.plantG||"Высадка в дренированную плодородную яму весной или осенью."}</textarea></label>
+                  <label class="ffield">Уход и подкормки<textarea class="finput" name="careG" rows="2">${edSc?.careG||"Полив под корень, мульчирование, сезонные подкормки."}</textarea></label>
+                  <label class="ffield">Обрезка<textarea class="finput" name="pruneG" rows="2">${edSc?.pruneG||"Санитарная и формирующая весенняя обрезка."}</textarea></label>
+                  <label class="ffield">Обработки от болезней и вредителей<textarea class="finput" name="treatG" rows="2">${edSc?.treatG||"Весенняя профилактика медью и летняя биозащита."}</textarea></label>
+                  <label class="ffield full">Рекомендуемые сорта (${reg.short})<input class="finput" name="cultivars" value="${edSc?.cultivars||""}"/></label>
+                </div>
+              </div>
+              <div class="modal-f">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Отмена</button>
+                <button type="submit" class="btn btn-primary btn-sm">Сохранить</button>
+              </div>
+            </form>
+          </div>
+        ` : ""}`;
+    }
+
+    window.goHome = () => { stopTimers(); S.selectedId = null; S.tab = "catalog"; render(); };
+    window.setTab = (t) => { stopTimers(); S.selectedId = null; S.tab = t; render(); };
+    window.selectReg = (slug, goCat) => { S.regionSlug = slug; if (goCat) S.tab = "catalog"; render(); };
+    window.setSearch = (v) => { S.search = v; render(); };
+    window.setCat = (c) => { S.cat = c; render(); };
+    window.openCrop = (id) => {
+      stopTimers(); S.selectedId = id; S.studioTab = "season"; S.pruneStep = 0; S.wipeManual = false;
+      S.seasonTimer = setInterval(() => { S.seasonMonth = (S.seasonMonth % 12) + 1; render(); }, 2500);
+      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.setStudio = (t) => {
+      stopTimers(); S.studioTab = t;
+      if (t === "season") S.seasonTimer = setInterval(() => { S.seasonMonth = (S.seasonMonth % 12) + 1; render(); }, 2500);
+      if (t === "pruning") { S.wipeManual = false; S.pruneTimer = setInterval(() => { S.pruneStep = (S.pruneStep + 1) % 4; render(); }, 2600); }
+      render();
+    };
+    window.setMonth = (m) => { if (S.seasonTimer) { clearInterval(S.seasonTimer); S.seasonTimer = null; } S.seasonMonth = Number(m); render(); };
+    window.toggleSeason = () => {
+      if (S.seasonTimer) { clearInterval(S.seasonTimer); S.seasonTimer = null; }
+      else S.seasonTimer = setInterval(() => { S.seasonMonth = (S.seasonMonth % 12) + 1; render(); }, 2200);
+      render();
+    };
+    window.setPrune = (i) => { if (S.pruneTimer) { clearInterval(S.pruneTimer); S.pruneTimer = null; } S.wipeManual = false; S.pruneStep = i; render(); };
+    window.togglePrune = () => {
+      S.wipeManual = false;
+      if (S.pruneTimer) { clearInterval(S.pruneTimer); S.pruneTimer = null; }
+      else S.pruneTimer = setInterval(() => { S.pruneStep = (S.pruneStep + 1) % 4; render(); }, 2500);
+      render();
+    };
+    window.setWipe = (v) => { if (S.pruneTimer) { clearInterval(S.pruneTimer); S.pruneTimer = null; } S.wipeManual = true; S.wipePct = Number(v); render(); };
+    window.setPlantL = (k) => { S.plantLayer = S.plantLayer === k ? "all" : k; render(); };
+    window.toggleWater = () => { S.showWater = !S.showWater; render(); };
+    window.setCalM = (m) => { S.calMonth = m; render(); };
+    window.setCalA = (a) => { S.calAct = a; render(); };
+    window.openModal = (id) => { S.editId = id; S.modalOpen = true; render(); };
+    window.closeModal = () => { S.modalOpen = false; S.editId = null; render(); };
+
+    window.saveCrop = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const reg = getReg();
+      const scPatch = {
+        plant:[4,9], care:[5,6,7,8], prune:[3,4], treat:[4,5,8], harvest:[7,8], shelter: reg.winterMin < Number(fd.get("frost")),
+        plantG: String(fd.get("plantG")), careG: String(fd.get("careG")), pruneG: String(fd.get("pruneG")), treatG: String(fd.get("treatG")),
+        cultivars: String(fd.get("cultivars")), notes: `Настроено для региона: ${reg.name}`
+      };
+      if (S.editId) {
+        const c = S.crops.find(x => x.id === S.editId);
+        if (c) {
+          c.name = String(fd.get("name")); c.latin = String(fd.get("latin")); c.cat = String(fd.get("cat"));
+          c.frost = Number(fd.get("frost")); c.desc = String(fd.get("desc"));
+          c.schedules[reg.slug] = { ...(c.schedules[reg.slug] || resolveSched(c, reg)), ...scPatch };
+        }
+      } else {
+        const id = Math.max(0, ...S.crops.map(x => x.id)) + 1;
+        S.crops.push({
+          id, slug:"crop-"+id, name:String(fd.get("name")), latin:String(fd.get("latin")), cat:String(fd.get("cat")),
+          diff:"Средний", desc:String(fd.get("desc")), sun:"Полное солнце", ph:"6.0–7.0", soil:"Плодородный суглинок",
+          water:"1 раз в неделю", frost:Number(fd.get("frost")), spacing:120, pitW:60, pitD:55, collar:0,
+          habit:"bush", photoKey:"apple", pruneStyle:"Санитарная и формирующая обрезка",
+          pruneSteps: INIT_CROPS[0].pruneSteps, layers: INIT_CROPS[0].layers,
+          schedules: { central: scPatch, [reg.slug]: scPatch }, extraPhotos:["planting_pit","spring_blossom"]
+        });
+        S.selectedId = id;
+      }
+      saveStore(); S.modalOpen = false; S.editId = null; render();
+    };
+
+    window.delCrop = (id) => { S.crops = S.crops.filter(c => c.id !== id); S.selectedId = null; saveStore(); render(); };
+    window.addReg = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name")).trim();
+      const slug = "reg-" + Date.now();
+      S.regions.push({ slug, name, short: name.split("(")[0].trim(), zone:"Свой регион", frostFree:125, lastFrost:"20 мая", firstFrost:"20 сен", shift:Number(fd.get("shift")||0), winterMin:Number(fd.get("winterMin")||-30), notes:String(fd.get("notes")||"Пользовательский климатический профиль.") });
+      S.regionSlug = slug; S.tab = "catalog"; saveStore(); render();
+    };
+    window.uploadMedia = (e, id) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const c = S.crops.find(x => x.id === id); if (!c) return;
+        c.userMedia = c.userMedia || [];
+        c.userMedia.push({ title: f.name, caption: "Загружено пользователем", type: f.type.startsWith("video/")?"video":"image", url: r.result });
+        saveStore(); render();
+      };
+      r.readAsDataURL(f);
+    };
+    window.exportJSON = () => {
+      const b = new Blob([JSON.stringify({ regions: S.regions, crops: S.crops }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "garden-book-catalog.json"; a.click();
+    };
+
+    render();
+  </script>
+</body>
+</html>
