@@ -2694,6 +2694,13 @@ button {
   margin-top: 10px;
 }
 
+@media (max-width: 960px) {
+  .env-compare-grid,
+  .gh-season-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .gh-season-box {
   background: var(--bg-surface);
   border: 1px solid var(--border);

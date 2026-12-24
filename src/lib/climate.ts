@@ -265,8 +265,7 @@ export function getCropMonthPhoto(
     return `${prefix}/months/${slug}_m${mm}.jpg`;
   }
 
-  const seasonPhotos = getCropSeasonPhotos(slug, coverImage, shelterActive, prefix);
-  return seasonPhotos[getSeasonKey(m)];
+  return coverImage;
 }
 
 export function getCropSeasonPhotos(

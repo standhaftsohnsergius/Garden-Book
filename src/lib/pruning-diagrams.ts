@@ -1073,6 +1073,681 @@ export const PRUNING_DIAGRAMS: Record<string, PruningDiagramData> = {
       ${badge(208, 60, 266, "молодые НЕ резать — цветут след. летом!", "#21573A")}
     `,
   },
+
+  // === 11. ПЕРЕЦ СЛАДКИЙ ===
+  "pepper-sweet-crown": {
+    key: "pepper-sweet-crown",
+    title: "Перец сладкий: коронный цветок и нижняя развилка (теплица)",
+    sceneType: "greenhouse",
+    legendRemove: "Коронный цветок в 1-й развилке, нижние листья и слабые побеги до развилки",
+    legendKeep: "2–3 сильные скелетные ветви и осветлённый штамбик 20–25 см",
+    bg: GREENHOUSE_BG,
+    skeleton: `
+      <line x1="340" y1="68" x2="340" y2="352" stroke="#8C9991" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M335 352 Q337 290 340 232" fill="none" stroke="#4D8040" stroke-width="11" stroke-linecap="round"/>
+      <path d="M340 232 Q298 186 248 112" fill="none" stroke="#538A45" stroke-width="8" stroke-linecap="round"/>
+      <path d="M340 232 Q382 186 432 112" fill="none" stroke="#538A45" stroke-width="8" stroke-linecap="round"/>
+      <path d="M294 176 Q254 152 214 142" fill="none" stroke="#5A934B" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M386 176 Q426 152 466 142" fill="none" stroke="#5A934B" stroke-width="5.5" stroke-linecap="round"/>
+      ${leafCluster(250, 114, 18, "#4E8242")}${leafCluster(430, 114, 18, "#4E8242")}
+      ${leafCluster(216, 144, 15, "#5A924C")}${leafCluster(464, 144, 15, "#5A924C")}
+      ${leafCluster(292, 166, 14, "#4A7D3F")}${leafCluster(388, 166, 14, "#4A7D3F")}
+    `,
+    beforeOnly: `
+      <path d="M338 308 Q296 298 258 312" fill="none" stroke="#5B8F4C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M342 300 Q384 288 422 304" fill="none" stroke="#5B8F4C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M338 274 Q306 254 272 246" fill="none" stroke="#629852" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M342 268 Q374 248 408 242" fill="none" stroke="#629852" stroke-width="4.5" stroke-linecap="round"/>
+      ${leafCluster(264, 308, 16, "#6B9149")}${leafCluster(416, 302, 16, "#6B9149")}
+      ${leafCluster(278, 248, 14, "#618B47")}${leafCluster(402, 244, 14, "#618B47")}
+      <circle cx="340" cy="218" r="10" fill="#FFFDF2" stroke="#C73E2F" stroke-width="2.5"/>
+      <circle cx="340" cy="218" r="4" fill="#E3B22F"/>
+      <path d="M340 232 L340 162" fill="none" stroke="#659B54" stroke-width="4.5" stroke-linecap="round"/>
+      ${leafCluster(340, 158, 14, "#5A8E4A")}
+    `,
+    cutMarkers: `
+      ${cutLine(326, 218, 354, 218)}
+      ${cutLine(318, 306, 336, 306)}
+      ${cutLine(344, 298, 362, 298)}
+      ${cutLine(320, 270, 336, 272)}
+      ${cutLine(344, 266, 360, 266)}
+      ${badge(254, 184, 172, "коронный цветок — убрать!", "#C73E2F")}
+      ${badge(146, 294, 128, "пасынки до развилки", "#C73E2F")}
+      ${badge(410, 286, 128, "нижние листья у земли", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(550, 48, 340, 285, 86)}
+      ${cutCap(340, 224, 0)}${cutCap(332, 306, -15)}${cutCap(348, 298, 15)}${cutCap(332, 270, -10)}${cutCap(348, 266, 10)}
+      <rect x="274" y="168" width="22" height="32" rx="8" fill="#D13B2E" stroke="#FFF" stroke-width="1.3"/>
+      <rect x="384" y="168" width="22" height="32" rx="8" fill="#E8AE1C" stroke="#FFF" stroke-width="1.3"/>
+      <rect x="240" y="128" width="20" height="28" rx="7" fill="#D13B2E" stroke="#FFF" stroke-width="1.2"/>
+      <rect x="420" y="128" width="20" height="28" rx="7" fill="#D13B2E" stroke="#FFF" stroke-width="1.2"/>
+    `,
+    afterBadges: `
+      ${badge(218, 52, 244, "чистый штамбик + крупные плоды ярусами", "#21573A")}
+    `,
+  },
+
+  "pepper-sweet-og": {
+    key: "pepper-sweet-og",
+    title: "Перец сладкий: компактный куст в ОГ и парнике",
+    sceneType: "outdoor",
+    legendRemove: "Листья на земле, внутренние бесплодные побеги, коронный цветок",
+    legendKeep: "Крепкий куст на колышке с 3–4 основными ветвями и мульчей",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <line x1="330" y1="92" x2="330" y2="358" stroke="#7A5A3E" stroke-width="7" stroke-linecap="round"/>
+      <path d="M338 352 L340 250" fill="none" stroke="#4D8040" stroke-width="10" stroke-linecap="round"/>
+      <path d="M340 250 Q302 206 270 154" fill="none" stroke="#538A45" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 250 Q378 206 410 154" fill="none" stroke="#538A45" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 250 Q340 198 342 142" fill="none" stroke="#538A45" stroke-width="6.5" stroke-linecap="round"/>
+      ${leafCluster(272, 152, 18, "#4E8242")}${leafCluster(408, 152, 18, "#4E8242")}${leafCluster(342, 140, 18, "#4E8242")}
+    `,
+    beforeOnly: `
+      <path d="M338 326 Q296 322 254 342" fill="none" stroke="#628C49" stroke-width="5" stroke-linecap="round"/>
+      <path d="M342 326 Q388 322 428 342" fill="none" stroke="#628C49" stroke-width="5" stroke-linecap="round"/>
+      <path d="M300 202 Q340 190 380 202" fill="none" stroke="#61904C" stroke-width="4" stroke-linecap="round"/>
+      ${leafCluster(260, 336, 17, "#648943")}${leafCluster(422, 336, 17, "#648943")}${leafCluster(340, 198, 15, "#5A8644")}
+      <circle cx="340" cy="238" r="8" fill="#FFFDF2" stroke="#C73E2F" stroke-width="2.2"/>
+    `,
+    cutMarkers: `
+      ${cutLine(318, 326, 336, 326)}
+      ${cutLine(344, 326, 362, 326)}
+      ${cutLine(328, 238, 352, 238)}
+      ${badge(142, 304, 128, "листья в земле — гниль", "#C73E2F")}
+      ${badge(256, 206, 168, "коронный цветок (для крупных)", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(332, 326, -15)}${cutCap(348, 326, 15)}${cutCap(340, 240, 0)}
+      <rect x="276" y="198" width="20" height="28" rx="7" fill="#D13B2E" stroke="#FFF" stroke-width="1.2"/>
+      <rect x="382" y="198" width="20" height="28" rx="7" fill="#E8AE1C" stroke="#FFF" stroke-width="1.2"/>
+      <rect x="330" y="182" width="20" height="28" rx="7" fill="#D13B2E" stroke="#FFF" stroke-width="1.2"/>
+    `,
+    afterBadges: `
+      ${badge(220, 56, 240, "куст проветривается и не падает от ветра", "#21573A")}
+    `,
+  },
+
+  // === 12. ПЕРЕЦ ОСТРЫЙ (ЧИЛИ / ХАЛАПЕНЬО) ===
+  "pepper-hot-pinch": {
+    key: "pepper-hot-pinch",
+    title: "Перец острый: прищипка для пышного куста (ОГ / парник)",
+    sceneType: "outdoor",
+    legendRemove: "Лишняя вытянувшаяся верхушка и слабая прикорневая поросль",
+    legendKeep: "4–5 боковых продуктивных веток с десятками стручков",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <path d="M336 354 Q338 294 340 232" fill="none" stroke="#4D8040" stroke-width="10" stroke-linecap="round"/>
+      <path d="M340 236 Q296 196 244 156" fill="none" stroke="#538A45" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 236 Q384 196 436 156" fill="none" stroke="#538A45" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 226 Q312 178 298 118" fill="none" stroke="#5A934B" stroke-width="6" stroke-linecap="round"/>
+      <path d="M340 226 Q368 178 382 118" fill="none" stroke="#5A934B" stroke-width="6" stroke-linecap="round"/>
+      ${leafCluster(244, 152, 16, "#4E8242")}${leafCluster(436, 152, 16, "#4E8242")}
+      ${leafCluster(298, 114, 16, "#4E8242")}${leafCluster(382, 114, 16, "#4E8242")}
+    `,
+    beforeOnly: `
+      <path d="M340 224 Q338 148 340 54" fill="none" stroke="#639652" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M338 318 Q304 316 276 328" fill="none" stroke="#639652" stroke-width="4" stroke-linecap="round"/>
+      <path d="M342 316 Q376 314 404 326" fill="none" stroke="#639652" stroke-width="4" stroke-linecap="round"/>
+      ${leafCluster(340, 58, 15, "#608C4B")}${leafCluster(280, 324, 13, "#608C4B")}${leafCluster(400, 322, 13, "#608C4B")}
+    `,
+    cutMarkers: `
+      ${cutLine(324, 168, 356, 168)}
+      ${cutLine(318, 316, 336, 316)}
+      ${cutLine(344, 314, 362, 314)}
+      ${badge(256, 42, 174, "вытянувшийся хлыст — прищипнуть", "#C73E2F")}
+      ${badge(146, 298, 128, "слабые нижние пасынки", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(340, 214, 0)}${cutCap(332, 316, -15)}${cutCap(348, 314, 15)}
+      <path d="M262 174 Q256 206 250 232" fill="none" stroke="#D12D23" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M294 156 Q290 186 286 212" fill="none" stroke="#C7261C" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M386 156 Q390 186 394 212" fill="none" stroke="#D12D23" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M418 174 Q424 206 430 232" fill="none" stroke="#C7261C" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M322 170 Q320 198 318 220" fill="none" stroke="#3D8A38" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M358 170 Q360 198 362 220" fill="none" stroke="#D12D23" stroke-width="5.5" stroke-linecap="round"/>
+    `,
+    afterBadges: `
+      ${badge(206, 56, 268, "коренастый куст — в 2 раза больше стручков!", "#21573A")}
+    `,
+  },
+
+  "pepper-hot-tall": {
+    key: "pepper-hot-tall",
+    title: "Перец острый: высокорослый чили в теплице (2–3 ветви)",
+    sceneType: "greenhouse",
+    legendRemove: "Внутренние загущающие побеги и нижние листья ниже 25 см",
+    legendKeep: "3 подвязанные вертикальные ветви с открытым низом и августовской прищипкой",
+    bg: GREENHOUSE_BG,
+    skeleton: `
+      <line x1="286" y1="68" x2="286" y2="350" stroke="#8C9991" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <line x1="340" y1="68" x2="340" y2="350" stroke="#8C9991" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <line x1="394" y1="68" x2="394" y2="350" stroke="#8C9991" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <path d="M336 352 L340 248" fill="none" stroke="#4D8040" stroke-width="10" stroke-linecap="round"/>
+      <path d="M340 248 Q298 206 286 96" fill="none" stroke="#538A45" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M340 248 L340 92" fill="none" stroke="#538A45" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M340 248 Q382 206 394 96" fill="none" stroke="#538A45" stroke-width="6.5" stroke-linecap="round"/>
+      ${leafCluster(286, 102, 14, "#4E8242")}${leafCluster(340, 96, 14, "#4E8242")}${leafCluster(394, 102, 14, "#4E8242")}
+      ${leafCluster(282, 168, 13, "#5A924C")}${leafCluster(398, 168, 13, "#5A924C")}
+    `,
+    beforeOnly: `
+      <path d="M292 212 Q326 190 388 186" fill="none" stroke="#629852" stroke-width="4" stroke-linecap="round"/>
+      <path d="M388 214 Q354 192 292 188" fill="none" stroke="#629852" stroke-width="4" stroke-linecap="round"/>
+      <path d="M338 308 Q292 300 248 312" fill="none" stroke="#5B8F4C" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M342 306 Q388 298 432 310" fill="none" stroke="#5B8F4C" stroke-width="4.5" stroke-linecap="round"/>
+      ${leafCluster(340, 192, 18, "#568544")}${leafCluster(254, 308, 15, "#608B46")}${leafCluster(426, 308, 15, "#608B46")}
+    `,
+    cutMarkers: `
+      ${cutLine(308, 198, 326, 186)}
+      ${cutLine(354, 198, 372, 186)}
+      ${cutLine(318, 306, 336, 306)}
+      ${cutLine(344, 304, 362, 304)}
+      ${badge(254, 154, 172, "перекрёстные внутрь куста", "#C73E2F")}
+      ${badge(146, 286, 128, "листья ниже развилки", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(552, 46, 340, 290, 82)}
+      ${cutCap(332, 306, -15)}${cutCap(348, 304, 15)}
+      <path d="M276 138 Q272 168 268 192" fill="none" stroke="#D12D23" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M328 134 Q326 164 324 188" fill="none" stroke="#D12D23" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M352 134 Q354 164 356 188" fill="none" stroke="#3D8A38" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M404 138 Q408 168 412 192" fill="none" stroke="#D12D23" stroke-width="5.5" stroke-linecap="round"/>
+    `,
+    afterBadges: `
+      ${badge(206, 52, 268, "светопроницаемая шпалера (вдали от сладкого!)", "#21573A")}
+    `,
+  },
+
+  // === 13. БАКЛАЖАН ===
+  "eggplant-2stem": {
+    key: "eggplant-2stem",
+    title: "Баклажан: формировка в 2 стебля (теплица)",
+    sceneType: "greenhouse",
+    legendRemove: "Листья и пасынки ниже развилки, загущающие внутренние листья",
+    legendKeep: "2 сильных стебля на шпагате и листья, прикрывающие плоды",
+    bg: GREENHOUSE_BG,
+    skeleton: `
+      <line x1="292" y1="66" x2="292" y2="352" stroke="#8C9991" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <line x1="388" y1="66" x2="388" y2="352" stroke="#8C9991" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <path d="M336 352 Q338 292 340 238" fill="none" stroke="#5E4D6B" stroke-width="13" stroke-linecap="round"/>
+      <path d="M340 238 Q304 188 292 98" fill="none" stroke="#645172" stroke-width="9" stroke-linecap="round"/>
+      <path d="M340 238 Q376 188 388 98" fill="none" stroke="#645172" stroke-width="9" stroke-linecap="round"/>
+      ${leafCluster(264, 152, 22, "#4F7D4A")}${leafCluster(416, 152, 22, "#4F7D4A")}
+      ${leafCluster(292, 98, 20, "#4F7D4A")}${leafCluster(388, 98, 20, "#4F7D4A")}
+      ${leafCluster(308, 198, 16, "#5A8A54")}${leafCluster(372, 198, 16, "#5A8A54")}
+    `,
+    beforeOnly: `
+      <path d="M338 308 Q284 302 228 320" fill="none" stroke="#567C4E" stroke-width="6" stroke-linecap="round"/>
+      <path d="M342 302 Q396 296 452 314" fill="none" stroke="#567C4E" stroke-width="6" stroke-linecap="round"/>
+      <path d="M340 238 L340 144" fill="none" stroke="#6F597C" stroke-width="6" stroke-linecap="round"/>
+      ${leafCluster(234, 316, 20, "#597A4D")}${leafCluster(446, 312, 20, "#597A4D")}${leafCluster(340, 146, 22, "#486E42")}
+    `,
+    cutMarkers: `
+      ${cutLine(326, 224, 354, 224)}
+      ${cutLine(318, 306, 336, 306)}
+      ${cutLine(344, 300, 362, 300)}
+      ${badge(256, 186, 168, "лишний 3-й стебель в центре", "#C73E2F")}
+      ${badge(124, 294, 132, "нижние листья (риск гнили)", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(546, 48, 340, 290, 90)}
+      ${cutCap(340, 232, 0)}${cutCap(332, 306, -15)}${cutCap(348, 300, 15)}
+      <ellipse cx="272" cy="186" rx="14" ry="26" fill="#3B1954" stroke="#FFF" stroke-width="1.3"/>
+      <ellipse cx="408" cy="186" rx="14" ry="26" fill="#3B1954" stroke="#FFF" stroke-width="1.3"/>
+      <ellipse cx="298" cy="138" rx="12" ry="22" fill="#4A2166" stroke="#FFF" stroke-width="1.2"/>
+      <ellipse cx="382" cy="138" rx="12" ry="22" fill="#4A2166" stroke="#FFF" stroke-width="1.2"/>
+    `,
+    afterBadges: `
+      ${badge(216, 52, 248, "глянцевые плоды без перегрева и клеща", "#21573A")}
+    `,
+  },
+
+  "eggplant-og": {
+    key: "eggplant-og",
+    title: "Баклажан: куст в ОГ (подвязка + осветление низа)",
+    sceneType: "outdoor",
+    legendRemove: "Жёлтые и касающиеся почвы нижние листья, слабая прикорневая поросль",
+    legendKeep: "Крепкий куст в 2–3 ветви, подвязанный к колу, с нормировкой плодов",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <line x1="330" y1="88" x2="330" y2="358" stroke="#7A5A3E" stroke-width="7" stroke-linecap="round"/>
+      <path d="M338 352 L340 248" fill="none" stroke="#5E4D6B" stroke-width="12" stroke-linecap="round"/>
+      <path d="M340 248 Q296 202 254 148" fill="none" stroke="#645172" stroke-width="8" stroke-linecap="round"/>
+      <path d="M340 248 Q384 202 426 148" fill="none" stroke="#645172" stroke-width="8" stroke-linecap="round"/>
+      <path d="M340 248 Q340 198 342 136" fill="none" stroke="#645172" stroke-width="7" stroke-linecap="round"/>
+      ${leafCluster(254, 144, 21, "#4F7D4A")}${leafCluster(426, 144, 21, "#4F7D4A")}${leafCluster(342, 132, 20, "#4F7D4A")}
+    `,
+    beforeOnly: `
+      <path d="M338 326 Q286 320 240 342" fill="none" stroke="#858845" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M342 326 Q394 320 440 342" fill="none" stroke="#858845" stroke-width="5.5" stroke-linecap="round"/>
+      ${leafCluster(246, 336, 19, "#949048")}${leafCluster(434, 336, 19, "#949048")}
+    `,
+    cutMarkers: `
+      ${cutLine(318, 326, 336, 326)}
+      ${cutLine(344, 326, 362, 326)}
+      ${badge(128, 300, 140, "жёлтые листья у земли", "#C73E2F")}
+      ${badge(414, 300, 140, "очаг паутинного клеща", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(332, 326, -15)}${cutCap(348, 326, 15)}
+      <ellipse cx="270" cy="196" rx="13" ry="24" fill="#3B1954" stroke="#FFF" stroke-width="1.3"/>
+      <ellipse cx="410" cy="196" rx="13" ry="24" fill="#3B1954" stroke="#FFF" stroke-width="1.3"/>
+      <ellipse cx="342" cy="186" rx="13" ry="24" fill="#4A2166" stroke="#FFF" stroke-width="1.2"/>
+    `,
+    afterBadges: `
+      ${badge(208, 56, 264, "чистый низ + съём в технической спелости!", "#21573A")}
+    `,
+  },
+
+  // === 14. ЛУК РЕПЧАТЫЙ ===
+  "onion-seedling": {
+    key: "onion-seedling",
+    title: "Лук репчатый: прореживание и отгребание почвы от луковиц",
+    sceneType: "outdoor",
+    legendRemove: "Лишние загущённые растения и валик земли на плечиках луковицы",
+    legendKeep: "Шаг 8–10 см, верхняя 1/2 луковицы открыта солнцу и воздуху",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="200" cy="340" rx="28" ry="24" fill="#C97E33" stroke="#8C5320" stroke-width="2"/>
+      <ellipse cx="340" cy="340" rx="30" ry="26" fill="#C97E33" stroke="#8C5320" stroke-width="2"/>
+      <ellipse cx="480" cy="340" rx="28" ry="24" fill="#C97E33" stroke="#8C5320" stroke-width="2"/>
+      <path d="M196 318 Q182 246 168 174 M200 318 L200 154 M204 318 Q218 246 232 178" fill="none" stroke="#4D8E46" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M336 316 Q320 240 304 164 M340 316 L340 142 M344 316 Q360 240 376 168" fill="none" stroke="#4D8E46" stroke-width="7" stroke-linecap="round"/>
+      <path d="M476 318 Q462 246 448 174 M480 318 L480 154 M484 318 Q498 246 512 178" fill="none" stroke="#4D8E46" stroke-width="6.5" stroke-linecap="round"/>
+    `,
+    beforeOnly: `
+      <ellipse cx="270" cy="346" rx="18" ry="16" fill="#B57435"/>
+      <path d="M270 330 Q262 268 258 214 M270 330 Q278 268 282 220" fill="none" stroke="#6E9E52" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="410" cy="346" rx="18" ry="16" fill="#B57435"/>
+      <path d="M410 330 Q402 268 398 214 M410 330 Q418 268 422 220" fill="none" stroke="#6E9E52" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M148 352 Q200 318 252 352 Q340 312 428 352 Q480 318 532 352 Z" fill="#6D4F35" opacity="0.92"/>
+    `,
+    cutMarkers: `
+      ${cutLine(252, 290, 288, 290)}
+      ${cutLine(392, 290, 428, 290)}
+      ${badge(216, 108, 248, "загущено и окучено — луковица не вырастет!", "#C73E2F")}
+      ${badge(146, 368, 388, "отгрести почву на 1/2 высоты в июле (защита от гнили!)", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(560, 42, 340, 326, 130)}
+    `,
+    afterBadges: `
+      ${badge(200, 62, 280, "солнце прогревает чешую — крупная сухая репка!", "#21573A")}
+    `,
+  },
+
+  "onion-harvest": {
+    key: "onion-harvest",
+    title: "Лук репчатый: естественное полегание пера и уборка (не ломать!)",
+    sceneType: "outdoor",
+    legendRemove: "Насильное обламывание зелёного пера (открывает вход шейковой гнили)",
+    legendKeep: "Естественное усыхание шейки и просушка под навесом 10–14 дней",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="220" cy="336" rx="34" ry="28" fill="#C97E33" stroke="#8C5320" stroke-width="2.2"/>
+      <ellipse cx="460" cy="336" rx="34" ry="28" fill="#C97E33" stroke="#8C5320" stroke-width="2.2"/>
+    `,
+    beforeOnly: `
+      <path d="M220 310 L220 220" fill="none" stroke="#4D8E46" stroke-width="7" stroke-linecap="round"/>
+      <path d="M220 220 Q254 226 286 278" fill="none" stroke="#C73E2F" stroke-width="7" stroke-linecap="round"/>
+      <path d="M460 310 L460 218" fill="none" stroke="#4D8E46" stroke-width="7" stroke-linecap="round"/>
+      <path d="M460 218 Q426 226 394 278" fill="none" stroke="#C73E2F" stroke-width="7" stroke-linecap="round"/>
+      ${badge(170, 148, 340, "НЕ ЗАЛАМЫВАТЬ зелёное перо — пойдёт шейковая гниль!", "#C73E2F")}
+    `,
+    cutMarkers: `
+      ${cutLine(204, 224, 236, 214)}
+      ${cutLine(444, 214, 476, 224)}
+    `,
+    afterOnly: `
+      <path d="M220 310 Q242 292 318 336" fill="none" stroke="#C6B463" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M220 310 Q256 306 322 346" fill="none" stroke="#B6A354" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M460 310 Q438 292 362 336" fill="none" stroke="#C6B463" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M460 310 Q424 306 358 346" fill="none" stroke="#B6A354" stroke-width="4.5" stroke-linecap="round"/>
+      ${sunBeam(552, 42, 340, 324, 140)}
+    `,
+    afterBadges: `
+      ${badge(176, 62, 328, "стоп-полив за 2–3 нед. → шейка тонкая, перо легло само", "#21573A")}
+    `,
+  },
+
+  // === 15. ЧЕСНОК ===
+  "garlic-scape": {
+    key: "garlic-scape",
+    title: "Озимый чеснок: выломка стрелки в 1 виток (+ маячки)",
+    sceneType: "outdoor",
+    legendRemove: "Цветочная стрелка на основной грядке (забирает до 30% веса головки!)",
+    legendKeep: "2–3 контрольных растения со стрелкой (выпрямилась и лопнула — пора копать!)",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="210" cy="350" rx="28" ry="20" fill="#E8E1E8" stroke="#8C6D8E" stroke-width="2"/>
+      <ellipse cx="340" cy="350" rx="28" ry="20" fill="#E8E1E8" stroke="#8C6D8E" stroke-width="2"/>
+      <ellipse cx="470" cy="350" rx="28" ry="20" fill="#E8E1E8" stroke="#8C6D8E" stroke-width="2"/>
+      <path d="M210 330 L210 218 M210 290 L166 238 M210 284 L254 236 M210 250 L172 198 M210 246 L248 196" fill="none" stroke="#4D8A5A" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M340 330 L340 218 M340 290 L296 238 M340 284 L384 236 M340 250 L302 198 M340 246 L378 196" fill="none" stroke="#4D8A5A" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M470 330 L470 218 M470 290 L426 238 M470 284 L514 236 M470 250 L432 198 M470 246 L508 196" fill="none" stroke="#4D8A5A" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M470 218 Q470 154 470 118" fill="none" stroke="#5A9A68" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="470,92 460,122 480,122" fill="#DCE4D2" stroke="#4D7A56" stroke-width="1.6"/>
+    `,
+    beforeOnly: `
+      <path d="M210 218 C210 152, 260 144, 250 182 C240 214, 182 190, 200 130" fill="none" stroke="#5D9E6A" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="200,110 192,134 209,134" fill="#DCE4D2" stroke="#4D7A56" stroke-width="1.4"/>
+      <path d="M340 218 C340 152, 390 144, 380 182 C370 214, 312 190, 330 130" fill="none" stroke="#5D9E6A" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="330,110 322,134 339,134" fill="#DCE4D2" stroke="#4D7A56" stroke-width="1.4"/>
+    `,
+    cutMarkers: `
+      ${cutLine(196, 208, 224, 208)}
+      ${cutLine(326, 208, 354, 208)}
+      ${badge(162, 72, 212, "убрать в фазе 1 витка (не тянуть!)", "#C73E2F")}
+      ${badge(410, 52, 130, "маячок — оставить!", "#3B6B8A")}
+    `,
+    afterOnly: `
+      ${cutCap(210, 212, 0)}${cutCap(340, 212, 0)}
+      <ellipse cx="210" cy="350" rx="34" ry="23" fill="#EAE2EC" stroke="#8C6D8E" stroke-width="2.2"/>
+      <ellipse cx="340" cy="350" rx="34" ry="23" fill="#EAE2EC" stroke="#8C6D8E" stroke-width="2.2"/>
+    `,
+    afterBadges: `
+      ${badge(124, 64, 260, "+25–30% к весу головки!", "#21573A")}
+      ${badge(404, 52, 148, "маячок выпрямился → копать", "#3B6B8A")}
+    `,
+  },
+
+  "garlic-spring": {
+    key: "garlic-spring",
+    title: "Яровой чеснок (нестрелкующийся): питание пера и уборка",
+    sceneType: "outdoor",
+    legendRemove: "Раннее вырывание до пожелтения нижних листьев (плохо хранится)",
+    legendKeep: "Целая розетка листьев без стрелки, стоп-полив за 2 нед. до уборки",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="260" cy="350" rx="26" ry="18" fill="#F4F1EA" stroke="#A69984" stroke-width="2"/>
+      <ellipse cx="420" cy="350" rx="26" ry="18" fill="#F4F1EA" stroke="#A69984" stroke-width="2"/>
+    `,
+    beforeOnly: `
+      <path d="M260 332 L260 220 M260 294 L222 246 M260 292 L298 246" fill="none" stroke="#53935E" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M420 332 L420 220 M420 294 L382 246 M420 292 L458 246" fill="none" stroke="#53935E" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M200 206 L320 206" stroke="#C73E2F" stroke-width="3" stroke-dasharray="5 3"/>
+      <path d="M360 206 L480 206" stroke="#C73E2F" stroke-width="3" stroke-dasharray="5 3"/>
+      ${badge(170, 128, 340, "НЕ обрезать зелёные листья и НЕ ждать стрелку!", "#C73E2F")}
+    `,
+    cutMarkers: `
+      ${badge(190, 368, 300, "при активном росте — не прекращать полив рано!", "#C73E2F")}
+    `,
+    afterOnly: `
+      <path d="M260 332 Q256 268 238 220 M260 300 Q216 286 184 316 M260 296 Q304 282 332 316" fill="none" stroke="#D2BA5B" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M420 332 Q424 268 442 220 M420 300 Q376 286 344 316 M420 296 Q464 282 492 316" fill="none" stroke="#D2BA5B" stroke-width="5.5" stroke-linecap="round"/>
+      ${sunBeam(552, 42, 340, 330, 130)}
+    `,
+    afterBadges: `
+      ${badge(184, 62, 312, "нижние листья пожелтели, шейка мягкая → копать!", "#21573A")}
+    `,
+  },
+
+  // === 16. ПЕТРУШКА ===
+  "parsley-cut": {
+    key: "parsley-cut",
+    title: "Петрушка: правильная срезка внешних черешков (сохраняем сердечко!)",
+    sceneType: "outdoor",
+    legendRemove: "Внешние взрослые черешки (по 1/3 розетки за один раз)",
+    legendKeep: "Центральная точка роста (сердечко) и молодые внутренние листочки",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <path d="M340 350 L340 396" stroke="#EAE1C8" stroke-width="14" stroke-linecap="round"/>
+      <path d="M340 348 Q332 308 324 276 M340 348 L340 264 M340 348 Q348 308 356 276" fill="none" stroke="#4F9B46" stroke-width="5.5" stroke-linecap="round"/>
+      ${leafCluster(324, 272, 12, "#59AD4E")}${leafCluster(340, 260, 12, "#59AD4E")}${leafCluster(356, 272, 12, "#59AD4E")}
+    `,
+    beforeOnly: `
+      <path d="M336 348 Q286 306 232 236 M336 348 Q266 320 198 286" fill="none" stroke="#397834" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M344 348 Q394 306 448 236 M344 348 Q414 320 482 286" fill="none" stroke="#397834" stroke-width="6.5" stroke-linecap="round"/>
+      ${leafCluster(232, 232, 18, "#3B7E35")}${leafCluster(198, 282, 17, "#3B7E35")}${leafCluster(448, 232, 18, "#3B7E35")}${leafCluster(482, 282, 17, "#3B7E35")}
+    `,
+    cutMarkers: `
+      ${cutLine(294, 318, 322, 342)}
+      ${cutLine(358, 342, 386, 318)}
+      ${badge(126, 200, 150, "срезать внешние у земли", "#C73E2F")}
+      ${badge(404, 200, 150, "НЕ «брить» под корень!", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(312, 332, -25)}${cutCap(368, 332, 25)}
+      ${sunBeam(552, 42, 340, 285, 90)}
+    `,
+    afterBadges: `
+      ${badge(194, 62, 292, "сердечко цело — новая зелень через 2 недели!", "#21573A")}
+    `,
+  },
+
+  "parsley-year2": {
+    key: "parsley-year2",
+    title: "Двулетняя петрушка 2-го года: цветонос vs весенняя зелень",
+    sceneType: "outdoor",
+    legendRemove: "Жёсткие цветоносы после майской срезки (если не нужны семена)",
+    legendKeep: "Ультраранняя весенняя розетка до стрелкования (апрель–май)",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <path d="M340 350 L340 398" stroke="#E5D9BB" stroke-width="18" stroke-linecap="round"/>
+      <path d="M336 346 Q292 312 248 268 M344 346 Q388 312 432 268" fill="none" stroke="#42863C" stroke-width="6" stroke-linecap="round"/>
+      ${leafCluster(248, 266, 17, "#458C3E")}${leafCluster(432, 266, 17, "#458C3E")}
+    `,
+    beforeOnly: `
+      <path d="M340 344 L340 108 M340 198 L286 142 M340 198 L394 142" fill="none" stroke="#6B8E4E" stroke-width="7.5" stroke-linecap="round"/>
+      <ellipse cx="340" cy="100" rx="28" ry="12" fill="#D4D268"/>
+      <ellipse cx="282" cy="136" rx="22" ry="9" fill="#D4D268"/>
+      <ellipse cx="398" cy="136" rx="22" ry="9" fill="#D4D268"/>
+    `,
+    cutMarkers: `
+      ${cutLine(322, 314, 358, 314)}
+      ${badge(226, 62, 228, "стрелка грубеет → горечь в листьях!", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(340, 318, 0)}
+      <path d="M340 346 Q328 308 320 278 M340 346 Q352 308 360 278" fill="none" stroke="#539D4A" stroke-width="5" stroke-linecap="round"/>
+      ${leafCluster(320, 274, 13, "#59AD4E")}${leafCluster(360, 274, 13, "#59AD4E")}
+    `,
+    afterBadges: `
+      ${badge(190, 62, 300, "срезайте цветоносы — или пересевайте каждый год!", "#21573A")}
+    `,
+  },
+
+  // === 17. УКРОП ===
+  "dill-bush": {
+    key: "dill-bush",
+    title: "Укроп кустовой: прореживание и срезка на зелень",
+    sceneType: "outdoor",
+    legendRemove: "Загущающие слабые ростки (при тесноте краснеет и уходит в зонтик!)",
+    legendKeep: "Пышный куст с шагом 15–20 см и мягкой перистой зеленью",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <path d="M340 352 Q338 300 338 250 M340 320 Q296 270 258 228 M340 320 Q384 270 422 228 M340 296 Q304 242 288 188 M340 296 Q376 242 392 188" fill="none" stroke="#4D964B" stroke-width="5" stroke-linecap="round"/>
+      ${leafCluster(258, 224, 18, "#62B356")}${leafCluster(422, 224, 18, "#62B356")}
+      ${leafCluster(288, 184, 17, "#62B356")}${leafCluster(392, 184, 17, "#62B356")}
+      ${leafCluster(338, 246, 20, "#55A64E")}
+    `,
+    beforeOnly: `
+      <path d="M220 352 L220 264 M260 352 L260 256 M420 352 L420 256 M460 352 L460 264" fill="none" stroke="#9B6E44" stroke-width="4" stroke-linecap="round"/>
+      ${leafCluster(220, 260, 12, "#B06D4D")}${leafCluster(260, 252, 12, "#B06D4D")}${leafCluster(420, 252, 12, "#B06D4D")}${leafCluster(460, 260, 12, "#B06D4D")}
+    `,
+    cutMarkers: `
+      ${cutLine(206, 336, 274, 336)}
+      ${cutLine(406, 336, 474, 336)}
+      ${badge(172, 118, 336, "теснота + кислая почва → красный жёсткий укроп!", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(552, 42, 340, 270, 110)}
+    `,
+    afterBadges: `
+      ${badge(194, 62, 292, "кустовой сорт + шаг 15–20 см = нежная зелень!", "#21573A")}
+    `,
+  },
+
+  "dill-umbel": {
+    key: "dill-umbel",
+    title: "Укроп зонтичный (для засолки): формирование и сбор зонтиков",
+    sceneType: "outdoor",
+    legendRemove: "Ранние слабые нижние побеги или пересохшие бурые семена (если не на рассев)",
+    legendKeep: "Крепкий стебель с крупным жёлто-зелёным зонтиком в молочной спелости",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <path d="M340 354 L340 128 M340 286 L284 226 M340 286 L396 226 M340 220 L292 162 M340 220 L388 162" fill="none" stroke="#4D8C48" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M340 128 L302 96 M340 128 L320 92 M340 128 L340 88 M340 128 L360 92 M340 128 L378 96" fill="none" stroke="#70A854" stroke-width="2.5"/>
+      <ellipse cx="340" cy="90" rx="52" ry="12" fill="#D4CA4C" opacity="0.92"/>
+      ${leafCluster(284, 224, 15, "#599E50")}${leafCluster(396, 224, 15, "#599E50")}
+    `,
+    beforeOnly: `
+      <ellipse cx="288" cy="156" rx="22" ry="7" fill="#A07D42"/>
+      <ellipse cx="392" cy="156" rx="22" ry="7" fill="#A07D42"/>
+      <path d="M340 340 L234 328 M340 340 L446 328" fill="none" stroke="#78854C" stroke-width="4" stroke-linecap="round"/>
+    `,
+    cutMarkers: `
+      ${cutLine(280, 174, 306, 174)}
+      ${cutLine(374, 174, 400, 174)}
+      ${badge(148, 128, 134, "бурые = перезрели", "#C73E2F")}
+      ${badge(400, 128, 134, "убрать сухие ветки", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(300, 172, -20)}${cutCap(380, 172, 20)}
+      ${sunBeam(552, 42, 340, 190, 90)}
+    `,
+    afterBadges: `
+      ${badge(186, 52, 308, "зонтик молочной спелости — максимум аромата!", "#21573A")}
+    `,
+  },
+
+  // === 18. САЛАТ И РУКОЛА ===
+  "lettuce-cut": {
+    key: "lettuce-cut",
+    title: "Листовой салат и рукола: срезка «на отрастание» (cut-and-come-again)",
+    sceneType: "outdoor",
+    legendRemove: "Внешние спелые листья на высоте 2–3 см от почвы (или цветонос)",
+    legendKeep: "Точка роста в центре — даёт 3–4 волны урожая за сезон",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="340" cy="348" rx="40" ry="12" fill="#8C6D4D" opacity="0.45"/>
+      <path d="M340 344 Q326 306 312 276 M340 344 L340 260 M340 344 Q354 306 368 276" fill="none" stroke="#6FBF59" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="340" cy="272" r="14" fill="#82D16B"/>
+    `,
+    beforeOnly: `
+      <path d="M332 342 Q264 304 202 224 Q248 228 292 272 Z" fill="#4E9644"/>
+      <path d="M348 342 Q416 304 478 224 Q432 228 388 272 Z" fill="#4E9644"/>
+      <path d="M326 348 Q242 328 182 288 Q232 282 286 312 Z" fill="#59A54E"/>
+      <path d="M354 348 Q438 328 498 288 Q448 282 394 312 Z" fill="#59A54E"/>
+    `,
+    cutMarkers: `
+      ${cutLine(276, 318, 316, 342)}
+      ${cutLine(364, 342, 404, 318)}
+      ${badge(146, 186, 160, "рвать/срезать внешние", "#C73E2F")}
+      ${badge(376, 186, 160, "НЕ резать точку роста!", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(552, 42, 340, 290, 96)}
+      ${cutCap(308, 336, -20)}${cutCap(372, 336, 20)}
+    `,
+    afterBadges: `
+      ${badge(194, 62, 292, "2–3 см от земли — и снова отрастают нежные листья!", "#21573A")}
+    `,
+  },
+
+  "lettuce-head": {
+    key: "lettuce-head",
+    title: "Кочанный салат: прореживание до 25–30 см (защита от гнили)",
+    sceneType: "outdoor",
+    legendRemove: "Лишние соседние розетки в ряду (загущение даёт стрелку и гниль)",
+    legendKeep: "1 просторный кочан в 25–30 см от соседа, срезка утром у самой земли",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <circle cx="340" cy="296" r="56" fill="#6BB554"/>
+      <circle cx="340" cy="290" r="40" fill="#82CC68"/>
+      <circle cx="340" cy="286" r="24" fill="#9DE082"/>
+      <path d="M294 334 Q340 356 386 334" fill="none" stroke="#4D8E3E" stroke-width="5"/>
+    `,
+    beforeOnly: `
+      <circle cx="242" cy="306" r="42" fill="#599E44" opacity="0.92"/>
+      <circle cx="438" cy="306" r="42" fill="#599E44" opacity="0.92"/>
+    `,
+    cutMarkers: `
+      ${cutLine(218, 286, 266, 326)}
+      ${cutLine(414, 326, 462, 286)}
+      ${badge(160, 212, 130, "выщипнуть в салат", "#C73E2F")}
+      ${badge(390, 212, 130, "выщипнуть в салат", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(552, 42, 340, 290, 120)}
+    `,
+    afterBadges: `
+      ${badge(194, 62, 292, "свободный кочан — хрустит и не горчит!", "#21573A")}
+    `,
+  },
+
+  // === 19. ПРЯНАЯ ЗЕЛЕНЬ: БАЗИЛИК, КИНЗА, ШПИНАТ, ЩАВЕЛЬ ===
+  "herbs-basil": {
+    key: "herbs-basil",
+    title: "Базилик: прищипка над 5–6 листом для пышного куста (теплица/ОГ)",
+    sceneType: "greenhouse",
+    legendRemove: "Верхушка с соцветием (цветущий базилик теряет аромат и грубеет!)",
+    legendKeep: "Пары боковых пазушных побегов — куст становится шарообразным",
+    bg: GREENHOUSE_BG,
+    skeleton: `
+      <path d="M340 352 L340 218" fill="none" stroke="#4D8040" stroke-width="9" stroke-linecap="round"/>
+      <path d="M340 302 Q296 286 254 276 M340 302 Q384 286 426 276" fill="none" stroke="#538A45" stroke-width="6" stroke-linecap="round"/>
+      <path d="M340 258 Q294 238 250 222 M340 258 Q386 238 430 222" fill="none" stroke="#538A45" stroke-width="6" stroke-linecap="round"/>
+      ${leafCluster(254, 272, 15, "#4E8D43")}${leafCluster(426, 272, 15, "#4E8D43")}
+      ${leafCluster(250, 218, 16, "#4E8D43")}${leafCluster(430, 218, 16, "#4E8D43")}
+    `,
+    beforeOnly: `
+      <path d="M340 218 L340 104" fill="none" stroke="#5E8E4A" stroke-width="6.5" stroke-linecap="round"/>
+      ${leafCluster(340, 158, 15, "#5A8E4A")}
+      <circle cx="340" cy="108" r="7" fill="#E8D8EE" stroke="#9B6FB0" stroke-width="1.5"/>
+      <circle cx="340" cy="94" r="6" fill="#E8D8EE" stroke="#9B6FB0" stroke-width="1.5"/>
+      <circle cx="340" cy="122" r="6" fill="#E8D8EE" stroke="#9B6FB0" stroke-width="1.5"/>
+    `,
+    cutMarkers: `
+      ${cutLine(320, 216, 360, 216)}
+      ${badge(242, 56, 196, "бутоны + макушка → прищипнуть!", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(340, 218, 0)}
+      <path d="M336 228 Q298 186 268 144 M344 228 Q382 186 412 144" fill="none" stroke="#5CA650" stroke-width="5.5" stroke-linecap="round"/>
+      ${leafCluster(268, 140, 17, "#5DB050")}${leafCluster(412, 140, 17, "#5DB050")}
+      ${sunBeam(552, 48, 340, 250, 92)}
+    `,
+    afterBadges: `
+      ${badge(194, 52, 292, "в 3 раза больше ароматных листьев до сентября!", "#21573A")}
+    `,
+  },
+
+  "herbs-sorrel": {
+    key: "herbs-sorrel",
+    title: "Щавель многолетний: вырезка цветоносов и омоложение куста",
+    sceneType: "outdoor",
+    legendRemove: "Жёсткие цветоносы (вытягивают силы и портят вкус нежной листвы)",
+    legendKeep: "Широкие светло-зелёные листья у основания (обновлять куст раз в 3–4 года)",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <path d="M336 350 Q282 310 228 262 M336 350 Q262 326 196 312" fill="none" stroke="#589E44" stroke-width="7" stroke-linecap="round"/>
+      <path d="M344 350 Q398 310 452 262 M344 350 Q418 326 484 312" fill="none" stroke="#589E44" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="228" cy="252" rx="22" ry="34" transform="rotate(-35 228 252)" fill="#63B04E"/>
+      <ellipse cx="452" cy="252" rx="22" ry="34" transform="rotate(35 452 252)" fill="#63B04E"/>
+      <ellipse cx="196" cy="306" rx="18" ry="28" transform="rotate(-62 196 306)" fill="#5AA846"/>
+      <ellipse cx="484" cy="306" rx="18" ry="28" transform="rotate(62 484 306)" fill="#5AA846"/>
+    `,
+    beforeOnly: `
+      <path d="M336 346 L312 104 M344 346 L368 104" fill="none" stroke="#859252" stroke-width="6.5" stroke-linecap="round"/>
+      <ellipse cx="310" cy="112" rx="14" ry="28" fill="#B67956"/>
+      <ellipse cx="370" cy="112" rx="14" ry="28" fill="#B67956"/>
+    `,
+    cutMarkers: `
+      ${cutLine(308, 294, 340, 294)}
+      ${cutLine(340, 294, 372, 294)}
+      ${badge(240, 56, 200, "цветоносы — вырезать у земли!", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(332, 304, 0)}${cutCap(348, 304, 0)}
+      <ellipse cx="322" cy="264" rx="16" ry="26" transform="rotate(-12 322 264)" fill="#73C45B"/>
+      <ellipse cx="358" cy="264" rx="16" ry="26" transform="rotate(12 358 264)" fill="#73C45B"/>
+      ${sunBeam(552, 42, 340, 285, 100)}
+    `,
+    afterBadges: `
+      ${badge(194, 62, 292, "новая нежная волна кисленьких листьев!", "#21573A")}
+    `,
+  },
 };
 
 export function getPruningDiagram(key: string): PruningDiagramData {

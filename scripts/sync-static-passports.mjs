@@ -23,6 +23,15 @@ const SEED_CATEGORY_MAP = {
   tomato: "vegetables",
   cucumber: "vegetables",
   rose: "ornamentals",
+  "pepper-sweet": "vegetables",
+  "pepper-hot": "vegetables",
+  eggplant: "vegetables",
+  onion: "vegetables",
+  garlic: "vegetables",
+  parsley: "vegetables",
+  dill: "vegetables",
+  "lettuce-arugula": "vegetables",
+  "herbs-greens": "vegetables",
 };
 
 function checkInlineScripts(filePath) {
@@ -123,8 +132,9 @@ try {
     }
   }
   const diagramKeys = Object.keys(PRUNING_DIAGRAMS);
+  const expectedNuances = Object.keys(SEED_CATEGORY_MAP).length * ARCHETYPES.length;
   console.log(`=== Pruning Diagrams: ${diagramKeys.length} defined, ${variantCount} referenced ===`);
-  console.log(`=== Regional Nuances: ${nuanceCount}/50 validated ===`);
+  console.log(`=== Regional Nuances: ${nuanceCount}/${expectedNuances} validated ===`);
 
   const manureCount = COMPOST_ORGANICS_DATA?.animalManures?.length || 0;
   const plantCount = COMPOST_ORGANICS_DATA?.plantDiyFertilizers?.length || 0;
@@ -141,9 +151,9 @@ try {
     failed = true;
   }
 
-  if (failed || nuanceCount !== 50) {
+  if (failed || nuanceCount !== expectedNuances) {
     process.exitCode = 1;
-    throw new Error("Validation failed: passport completeness, pruning diagrams, 50 regional nuances, or compost/organics incomplete.");
+    throw new Error(`Validation failed: passport completeness, pruning diagrams, ${expectedNuances} regional nuances, or compost/organics incomplete.`);
   }
 
   // Inject into docs/index.html
@@ -213,9 +223,36 @@ try {
     if (!photosMatch) {
       throw new Error(`Could not extract embedded PHOTOS map from ${STANDALONE_HTML}`);
     }
+    const docsPhotosMatch = updatedDocs.match(/const PHOTOS = (\{[\s\S]*?\});/);
+    const mergedPhotos = JSON.parse(photosMatch[1]);
+    const isLegacySeasonKey = (k) => /_(spring|autumn|winter|winter_shelter)$/.test(k);
+    for (const k of Object.keys(mergedPhotos)) {
+      if (isLegacySeasonKey(k)) delete mergedPhotos[k];
+    }
+    let newlyEncoded = 0;
+    if (docsPhotosMatch) {
+      const docsPhotos = JSON.parse(docsPhotosMatch[1]);
+      for (const [k, v] of Object.entries(docsPhotos)) {
+        if (isLegacySeasonKey(k) || mergedPhotos[k]) continue;
+        if (typeof v === "string" && v.startsWith("./")) {
+          const absImg = path.join(ROOT, "docs", v.slice(2));
+          if (!fs.existsSync(absImg)) {
+            throw new Error(`Missing image referenced in docs/index.html PHOTOS.${k}: ${absImg}`);
+          }
+          const ext = path.extname(absImg).toLowerCase();
+          const mime = ext === ".png" ? "image/png" : ext === ".gif" ? "image/gif" : "image/jpeg";
+          const b64 = fs.readFileSync(absImg).toString("base64");
+          mergedPhotos[k] = `data:${mime};base64,${b64}`;
+          newlyEncoded += 1;
+        } else {
+          mergedPhotos[k] = v;
+        }
+      }
+    }
+    const mergedPhotosStr = JSON.stringify(mergedPhotos);
     const standalone = updatedDocs
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
-      .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${photosMatch[1]};`);
+      .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${mergedPhotosStr};`);
 
     if (/fonts\.(?:googleapis|gstatic)\.com/i.test(standalone)) {
       throw new Error("Google Fonts reference remained in standalone Garden-Book.html!");
@@ -227,7 +264,7 @@ try {
     if (mb >= 12) {
       throw new Error(`Standalone artifact too large: ${mb.toFixed(2)} MB (limit 12 MB)`);
     }
-    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, 0 Google Fonts refs, JS syntax OK)`);
+    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} embedded photos, 0 Google Fonts refs, JS syntax OK)`);
   } else {
     console.log(`Skipped standalone artifact (not found at ${STANDALONE_HTML})`);
   }

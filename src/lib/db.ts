@@ -39,6 +39,7 @@ function getDb(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   initSchema(db);
   seedIfEmpty(db);
+  syncMissingSeedCrops(db);
   backfillSeedPassports(db);
   globalThis.__sadAtlasDb = db;
   return db;
@@ -244,6 +245,92 @@ function seedIfEmpty(db: DatabaseSync) {
     if (found) {
       insertMedia.run(found.id, title, caption, type, url, stage, 5);
     }
+  }
+}
+
+function syncMissingSeedCrops(db: DatabaseSync) {
+  const existingRows = db.prepare("SELECT slug FROM crops").all() as Array<{ slug: string }>;
+  const existingSlugs = new Set(existingRows.map((r) => r.slug));
+
+  const missing = SEED_CROPS.filter((c) => !existingSlugs.has(c.slug));
+  if (!missing.length) return;
+
+  const regionRows = db.prepare("SELECT id, slug FROM regions").all() as Array<{
+    id: number;
+    slug: string;
+  }>;
+  const regionIdBySlug = new Map(regionRows.map((r) => [r.slug, Number(r.id)]));
+
+  const insertCrop = db.prepare(`
+    INSERT INTO crops (
+      slug, name, latin_name, category, short_desc, difficulty, sun_requirement,
+      soil_ph, soil_type, watering_freq, frost_hardiness_c, spacing_cm,
+      planting_depth_cm, pit_width_cm, pit_depth_cm, root_collar_offset_cm,
+      cover_image, visual_profile, passport
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const insertSchedule = db.prepare(`
+    INSERT INTO crop_regional_data (
+      crop_id, region_id, planting_months, planting_guide, care_months, care_guide,
+      pruning_months, pruning_guide, treatment_months, treatment_guide,
+      harvest_months, regional_notes, recommended_cultivars, winter_shelter_required
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const insertMedia = db.prepare(`
+    INSERT INTO crop_media (crop_id, title, caption, media_type, url, stage, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const c of missing) {
+    const passport = getSeedPassport(c.slug, c.category, c.name);
+    const cropRes = insertCrop.run(
+      c.slug,
+      c.name,
+      c.latin_name,
+      c.category,
+      c.short_desc,
+      c.difficulty,
+      c.sun_requirement,
+      c.soil_ph,
+      c.soil_type,
+      c.watering_freq,
+      c.frost_hardiness_c,
+      c.spacing_cm,
+      c.planting_depth_cm,
+      c.pit_width_cm,
+      c.pit_depth_cm,
+      c.root_collar_offset_cm,
+      c.cover_image,
+      JSON.stringify(c.visual_profile),
+      JSON.stringify(passport)
+    );
+    const cropId = Number(cropRes.lastInsertRowid);
+
+    for (const s of c.schedules) {
+      const regionId = s.region_slug ? (regionIdBySlug.get(s.region_slug) ?? null) : null;
+      insertSchedule.run(
+        cropId,
+        regionId,
+        JSON.stringify(s.planting_months),
+        s.planting_guide,
+        JSON.stringify(s.care_months),
+        s.care_guide,
+        JSON.stringify(s.pruning_months),
+        s.pruning_guide,
+        JSON.stringify(s.treatment_months),
+        s.treatment_guide,
+        JSON.stringify(s.harvest_months),
+        s.regional_notes,
+        s.recommended_cultivars,
+        s.winter_shelter_required ? 1 : 0
+      );
+    }
+
+    c.media.forEach((m, idx) => {
+      insertMedia.run(cropId, m.title, m.caption, m.media_type, m.url, m.stage, idx);
+    });
   }
 }
 
