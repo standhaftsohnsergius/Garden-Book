@@ -21,14 +21,16 @@ import {
   CATEGORY_LABELS,
   CropCategory,
   CropWithRegion,
+  MONTH_FULL,
   MONTH_SHORT,
   Region,
 } from "@/lib/types";
 import {
-  getCropSeasonPhotos,
+  getCropMonthPhoto,
   getRegionMonthTemp,
   getRussianDateInfo,
   getSeasonAlmanac,
+  getWinterShelterFilter,
   SeasonKey,
 } from "@/lib/climate";
 import CropDetailView from "./CropDetailView";
@@ -51,7 +53,8 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const [tab, setTab] = useState<MainTab>("catalog");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<CropCategory | "all">("all");
-  const [catalogSeason, setCatalogSeason] = useState<SeasonKey>(dateInfo.seasonKey);
+  const [catalogMonth, setCatalogMonth] = useState<number>(dateInfo.month);
+  const [catalogShelterMode, setCatalogShelterMode] = useState<"auto" | "off">("auto");
   const [selectedCrop, setSelectedCrop] = useState<CropWithRegion | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCrop, setEditingCrop] = useState<CropWithRegion | null>(null);
@@ -164,13 +167,14 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     }
   }
 
-  function getSeasonCardPhoto(crop: CropWithRegion): string {
-    const photos = getCropSeasonPhotos(
-      crop.slug,
-      crop.cover_image,
-      crop.schedule.winter_shelter_required
-    );
-    return photos[catalogSeason];
+  const isCatalogWinter = catalogMonth === 12 || catalogMonth <= 2;
+
+  function getMonthCardVisual(crop: CropWithRegion): { src: string; filter?: string; sheltered: boolean } {
+    const sheltered =
+      isCatalogWinter && catalogShelterMode === "auto" && crop.schedule.winter_shelter_required;
+    const src = getCropMonthPhoto(crop.slug, crop.cover_image, catalogMonth, sheltered);
+    const filter = sheltered ? getWinterShelterFilter(catalogMonth) : undefined;
+    return { src, filter, sheltered };
   }
 
   function renderSeasonIcon(season: SeasonKey) {
@@ -286,6 +290,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           <CropDetailView
             crop={selectedCrop}
             region={activeRegion}
+            initialMonth={catalogMonth}
             onBack={() => setSelectedCrop(null)}
             onEdit={(c) => {
               setEditingCrop(c);
@@ -390,26 +395,43 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                     />
                   </div>
 
-                  {/* Season Photo Switcher across the entire garden */}
-                  <div className="season-view-switch" role="group" aria-label="Сезон фото в каталоге">
-                    {(
-                      [
-                        ["winter", "Зима"],
-                        ["spring", "Весна"],
-                        ["summer", "Лето / Урожай"],
-                        ["autumn", "Осень"],
-                      ] as [SeasonKey, string][]
-                    ).map(([sk, label]) => (
+                  {/* 12-Month Photo Switcher across the entire garden */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <div className="season-view-switch" role="group" aria-label="Месяц фото в каталоге">
+                      {MONTH_SHORT.map((mLabel, idx) => {
+                        const mNum = idx + 1;
+                        const isNow = mNum === dateInfo.month;
+                        return (
+                          <button
+                            key={mLabel}
+                            type="button"
+                            className={`season-view-btn ${catalogMonth === mNum ? "active" : ""} ${isNow ? "is-now" : ""}`}
+                            onClick={() => setCatalogMonth(mNum)}
+                            title={
+                              isNow
+                                ? `${MONTH_FULL[idx]} (текущий месяц)`
+                                : `Показать сад в месяце ${MONTH_FULL[idx]}`
+                            }
+                          >
+                            {mLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {isCatalogWinter && (
                       <button
-                        key={sk}
                         type="button"
-                        className={`season-view-btn ${catalogSeason === sk ? "active" : ""}`}
-                        onClick={() => setCatalogSeason(sk)}
+                        className={`shelter-mini-toggle ${catalogShelterMode === "auto" ? "active" : ""}`}
+                        onClick={() =>
+                          setCatalogShelterMode((prev) => (prev === "auto" ? "off" : "auto"))
+                        }
+                        title="Переключить показ зимних укрытий для теплолюбивых культур"
                       >
-                        {label}
-                        {sk === dateInfo.seasonKey ? " •" : ""}
+                        <ShieldAlert size={13} />
+                        {catalogShelterMode === "auto" ? "Укрытия: по региону" : "Без укрытий"}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
 
@@ -468,7 +490,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                   <div className="crops-grid">
                     {filteredCrops.map((crop) => {
                       const s = crop.schedule;
-                      const cardPhoto = getSeasonCardPhoto(crop);
+                      const cardVisual = getMonthCardVisual(crop);
                       return (
                         <article
                           key={crop.id}
@@ -482,13 +504,20 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                           id={`crop-card-${crop.slug}`}
                         >
                           <div className="crop-card-media">
-                            <img src={cardPhoto} alt={`${crop.name} — ${catalogSeason}`} loading="lazy" />
+                            <img
+                              src={cardVisual.src}
+                              alt={`${crop.name} — ${MONTH_FULL[catalogMonth - 1]}`}
+                              loading="lazy"
+                              style={cardVisual.filter ? { filter: cardVisual.filter } : undefined}
+                            />
                             <div className="crop-card-badges">
-                              <span className="badge-glass">{CATEGORY_LABELS[crop.category]}</span>
+                              <span className="badge-glass">
+                                {CATEGORY_LABELS[crop.category]} · {MONTH_SHORT[catalogMonth - 1]}
+                              </span>
                               {s.winter_shelter_required && (
                                 <span className="badge-shelter">
                                   <ShieldAlert size={12} />{" "}
-                                  {catalogSeason === "winter" ? "Под укрытием" : "Укрытие"}
+                                  {cardVisual.sheltered ? "Под укрытием" : "Укрытие"}
                                 </span>
                               )}
                             </div>
@@ -541,6 +570,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                             <div className="mini-timeline" aria-label="Годовой график работ">
                               {MONTH_SHORT.map((mLabel, idx) => {
                                 const m = idx + 1;
+                                const isSelected = m === catalogMonth;
                                 const isNow = m === dateInfo.month;
                                 return (
                                   <div key={mLabel} className="mini-month">
@@ -561,8 +591,14 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                                     <span
                                       className="mini-month-label"
                                       style={
-                                        isNow
-                                          ? { color: "var(--forest)", fontWeight: 900, textDecoration: "underline" }
+                                        isSelected
+                                          ? {
+                                              color: "var(--forest)",
+                                              fontWeight: 900,
+                                              textDecoration: isNow ? "underline" : "none",
+                                            }
+                                          : isNow
+                                          ? { textDecoration: "underline", fontWeight: 700 }
                                           : undefined
                                       }
                                     >

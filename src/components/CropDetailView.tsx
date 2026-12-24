@@ -27,6 +27,7 @@ import MediaGallery from "./visuals/MediaGallery";
 interface Props {
   crop: CropWithRegion;
   region: Region;
+  initialMonth?: number;
   onBack: () => void;
   onEdit: (crop: CropWithRegion) => void;
   onDelete: (cropId: number) => void;
@@ -38,6 +39,7 @@ type StudioTab = "season" | "pruning" | "planting" | "media";
 export default function CropDetailView({
   crop,
   region,
+  initialMonth,
   onBack,
   onEdit,
   onDelete,
@@ -244,7 +246,7 @@ export default function CropDetailView({
 
         <div className="studio-body">
           {studioTab === "season" && (
-            <SeasonCycleSlider crop={crop} region={region} />
+            <SeasonCycleSlider crop={crop} region={region} initialMonth={initialMonth} />
           )}
           {studioTab === "pruning" && (
             <PruningAnimator crop={crop} regionName={region.short_name} />

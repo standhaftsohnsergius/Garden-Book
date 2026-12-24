@@ -214,6 +214,55 @@ export function getSeasonAlmanac(
   };
 }
 
+export const MONTH_VISUAL_HINTS: Record<number, string> = {
+  1: "Глубокая зима: плотный снежный покров, иней и морозный покой",
+  2: "Поздняя зима: яркое февральское солнце, синие тени на насте",
+  3: "Ранняя весна: таяние снега, проталины и набухание первых почек",
+  4: "Апрель: прогрев почвы, распускание листьев и первые бутоны",
+  5: "Май: пик весеннего цветения и активный старт вегетации",
+  6: "Июнь: завязывание и налив зелёных плодов, густая листва",
+  7: "Июль: начало созревания и разгар летнего роста",
+  8: "Август: пик спелого урожая и летнего изобилия",
+  9: "Сентябрь: бархатный сезон, дозревание и первые золотые листья",
+  10: "Октябрь: золотая осень, листопад и подготовка к покою",
+  11: "Ноябрь: предзимье, оголённые ветви и первый утренний иней",
+  12: "Декабрь: первый пушистый снег и тихое пасмурное начало зимы",
+};
+
+export function getWinterShelterFilter(month1to12: number): string | undefined {
+  if (month1to12 === 12) {
+    return "brightness(0.86) contrast(0.95) saturate(0.82) hue-rotate(6deg)";
+  }
+  if (month1to12 === 2) {
+    return "brightness(1.09) contrast(1.07) saturate(1.12) sepia(0.06)";
+  }
+  return undefined;
+}
+
+export function getCropMonthPhoto(
+  slug: string,
+  coverImage: string,
+  month1to12: number,
+  winterShelterRequired: boolean,
+  prefix = "/images"
+): string {
+  const m = Math.max(1, Math.min(12, Math.round(month1to12)));
+  const isWinter = m === 12 || m <= 2;
+
+  if (CROPS_WITH_SAME_SPOT_SEASONS.has(slug)) {
+    if (isWinter && winterShelterRequired) {
+      return CROPS_WITH_SHELTER_PHOTO.has(slug)
+        ? `${prefix}/seasons/${slug}_winter_shelter.jpg`
+        : `${prefix}/real/winter_shelter.jpg`;
+    }
+    const mm = String(m).padStart(2, "0");
+    return `${prefix}/months/${slug}_m${mm}.jpg`;
+  }
+
+  const seasonPhotos = getCropSeasonPhotos(slug, coverImage, winterShelterRequired, prefix);
+  return seasonPhotos[getSeasonKey(m)];
+}
+
 export function getCropSeasonPhotos(
   slug: string,
   coverImage: string,

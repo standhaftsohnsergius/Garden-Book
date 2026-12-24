@@ -3,16 +3,24 @@
 import React, { useEffect, useState } from "react";
 import { Pause, Play, ShieldAlert, ShieldCheck, Sparkles, Thermometer } from "lucide-react";
 import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
-import { getCropSeasonPhotos, getRegionMonthTemp } from "@/lib/climate";
+import {
+  getCropMonthPhoto,
+  getRegionMonthTemp,
+  getWinterShelterFilter,
+  MONTH_VISUAL_HINTS,
+} from "@/lib/climate";
 
 interface Props {
   crop: CropWithRegion;
   region: Region;
+  initialMonth?: number;
 }
 
-export default function SeasonCycleSlider({ crop, region }: Props) {
+const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+export default function SeasonCycleSlider({ crop, region, initialMonth }: Props) {
   const currentMonth = new Date().getMonth() + 1;
-  const [month, setMonth] = useState<number>(currentMonth);
+  const [month, setMonth] = useState<number>(initialMonth ?? currentMonth);
   const [playing, setPlaying] = useState(false);
   const [shelterOverride, setShelterOverride] = useState<boolean | null>(null);
 
@@ -28,7 +36,7 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
     if (!playing) return;
     const t = setInterval(() => {
       setMonth((m) => (m % 12) + 1);
-    }, 2200);
+    }, 2000);
     return () => clearInterval(t);
   }, [playing]);
 
@@ -39,29 +47,11 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
     vp.stages.find((s) => month >= s.monthRange[0] && month <= s.monthRange[1]) ||
     vp.stages[0];
 
-  const visualState = activeStage?.visualState || "budding";
-  const isWinter = month === 12 || month <= 2 || visualState === "dormant";
-  const isSpring = month >= 3 && month <= 5;
-  const isAutumn = (month >= 9 && month <= 11 && !sched.harvest_months.includes(month)) || month >= 10;
+  const isWinter = month === 12 || month <= 2;
+  const isSpring = month >= 4 && month <= 5;
+  const isAutumn = month >= 9 && month <= 11;
 
-  const photos = getCropSeasonPhotos(crop.slug, crop.cover_image, effectiveShelter);
   const monthTemp = getRegionMonthTemp(region, month);
-
-  type PhotoKey = "winter" | "spring" | "summer" | "autumn";
-  const activeKey: PhotoKey = isWinter
-    ? "winter"
-    : isSpring
-    ? "spring"
-    : isAutumn
-    ? "autumn"
-    : "summer";
-
-  const photoLayers: { key: PhotoKey; src: string; alt: string }[] = [
-    { key: "winter", src: photos.winter, alt: `${crop.name} зимой (${effectiveShelter ? "с укрытием" : "без укрытия"})` },
-    { key: "spring", src: photos.spring, alt: `${crop.name} весной` },
-    { key: "summer", src: photos.summer, alt: `${crop.name} летом / урожай` },
-    { key: "autumn", src: photos.autumn, alt: `${crop.name} осенью` },
-  ];
 
   // Regional activities occurring in this exact month
   const monthTasks: { label: string; cls: string; hint: string }[] = [];
@@ -104,20 +94,33 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
   return (
     <div className="diagram-split">
       <div>
-        {/* Same-Spot Photorealistic Seasonal Timelapse Stage */}
+        {/* Same-Spot Photorealistic 12-Month Timelapse Stage */}
         <div className="photo-stage">
-          {photoLayers.map((layer) => (
-            <img
-              key={`${layer.key}-${layer.src}`}
-              src={layer.src}
-              alt={layer.alt}
-              className="photo-layer ken-burns"
-              style={{
-                opacity: activeKey === layer.key ? 1 : 0,
-                zIndex: activeKey === layer.key ? 2 : 1,
-              }}
-            />
-          ))}
+          {ALL_MONTHS.map((m) => {
+            const mWinter = m === 12 || m <= 2;
+            const src = getCropMonthPhoto(crop.slug, crop.cover_image, m, effectiveShelter);
+            const filter = mWinter && effectiveShelter ? getWinterShelterFilter(m) : undefined;
+            const isActive = month === m;
+            const isNeighbor =
+              Math.abs(m - month) <= 1 ||
+              (month === 12 && m === 1) ||
+              (month === 1 && m === 12);
+
+            return (
+              <img
+                key={`${m}-${src}`}
+                src={src}
+                alt={`${crop.name} — ${MONTH_FULL[m - 1]}${mWinter ? (effectiveShelter ? " (с укрытием)" : " (без укрытия)") : ""}`}
+                loading={isNeighbor ? "eager" : "lazy"}
+                className="photo-layer ken-burns"
+                style={{
+                  opacity: isActive ? 1 : 0,
+                  zIndex: isActive ? 2 : 1,
+                  filter,
+                }}
+              />
+            );
+          })}
 
           {!isWinter && <div className="sun-shimmer" />}
 
@@ -129,12 +132,12 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
                   key={idx}
                   cx={x}
                   cy={-10 + (idx % 4) * 20}
-                  r={idx % 2 === 0 ? 3.5 : 2.2}
-                  fill="rgba(255,255,255,0.9)"
+                  r={month === 1 ? (idx % 2 === 0 ? 3.8 : 2.5) : idx % 2 === 0 ? 2.8 : 1.8}
+                  fill={month === 2 ? "rgba(255,252,240,0.75)" : "rgba(255,255,255,0.88)"}
                   className="svg-snow"
                   style={{
                     animationDelay: `${idx * 0.38}s`,
-                    animationDuration: `${3.2 + (idx % 3) * 0.8}s`,
+                    animationDuration: `${(month === 1 ? 2.8 : 3.6) + (idx % 3) * 0.8}s`,
                   }}
                 />
               ))}
@@ -178,8 +181,8 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
             style={{
               position: "absolute",
               inset: "auto 0 0 0",
-              height: "34%",
-              background: "linear-gradient(180deg, transparent, rgba(16, 26, 20, 0.68))",
+              height: "36%",
+              background: "linear-gradient(180deg, transparent, rgba(16, 26, 20, 0.72))",
               zIndex: 4,
               pointerEvents: "none",
             }}
@@ -233,10 +236,8 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
             }}
           >
             {isWinter
-              ? effectiveShelter
-                ? `${crop.name} зимой под защитным укрытием (${region.short_name}, ${monthTemp.label})`
-                : `${crop.name} зимой без укрытия (${region.short_name}, ${monthTemp.label})`
-              : activeStage?.description}
+              ? `${MONTH_VISUAL_HINTS[month]} · ${effectiveShelter ? "под защитным укрытием" : "открытая зимовка"} (${region.short_name}, ${monthTemp.label})`
+              : `${MONTH_VISUAL_HINTS[month]} — ${activeStage?.description}`}
           </div>
         </div>
 
@@ -261,7 +262,7 @@ export default function SeasonCycleSlider({ crop, region }: Props) {
             }}
           >
             <strong style={{ fontSize: "0.9rem" }}>
-              Одно место в 4 сезона: {MONTH_FULL[month - 1]} ({monthTemp.label})
+              Одно место — 12 месяцев: {MONTH_FULL[month - 1]} ({monthTemp.label})
             </strong>
             <div style={{ display: "flex", gap: 6 }}>
               {month !== currentMonth && (

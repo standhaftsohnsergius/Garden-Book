@@ -296,9 +296,12 @@
     .almanac-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .almanac-chip { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.8); border: 1px solid rgba(31,61,46,0.14); font-size: 0.75rem; font-weight: 600; }
     .almanac-aside { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    .sview-sw { display: inline-flex; gap: 3px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
-    .sview-btn { border: none; background: transparent; color: var(--ink-secondary); padding: 5px 11px; border-radius: 999px; font-size: 0.77rem; font-weight: 600; }
-    .sview-btn.active { background: var(--bg-surface); color: var(--forest); box-shadow: var(--shadow-sm); }
+    .sview-sw { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 3px; }
+    .sview-btn { border: none; background: transparent; color: var(--ink-secondary); padding: 5px 8px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .sview-btn.is-now { text-decoration: underline; text-underline-offset: 2px; }
+    .sview-btn.active { background: var(--bg-surface); color: var(--forest); box-shadow: var(--shadow-sm); font-weight: 800; }
+    .shelter-mini { border: 1px solid var(--border); background: var(--bg-surface); color: var(--ink-secondary); padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .shelter-mini.active { background: rgba(181,88,39,0.12); border-color: rgba(181,88,39,0.35); color: var(--terracotta); }
     .mode-sw { pointer-events: auto; display: inline-flex; background: rgba(20,34,26,0.8); backdrop-filter: blur(8px); border-radius: 999px; padding: 3px; border: 1px solid rgba(255,255,255,0.16); }
     .mode-btn { border: none; background: transparent; color: rgba(255,255,255,0.8); font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
     .mode-btn.active { background: #faf7f0; color: var(--forest); }
@@ -320,6 +323,21 @@
       northwest: [[-9,-4],[-9,-3],[-4,2],[1,9],[7,16],[11,21],[14,23],[13,21],[8,15],[3,8],[-2,2],[-6,-2]]
     };
     const GEN_MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+    const MONTH_HINTS = {
+      1: "Глубокая зима: плотный снежный покров, иней и морозный покой",
+      2: "Поздняя зима: яркое февральское солнце, синие тени на насте",
+      3: "Ранняя весна: таяние снега, проталины и набухание первых почек",
+      4: "Апрель: прогрев почвы, распускание листьев и первые бутоны",
+      5: "Май: пик весеннего цветения и активный старт вегетации",
+      6: "Июнь: завязывание и налив зелёных плодов, густая листва",
+      7: "Июль: начало созревания и разгар летнего роста",
+      8: "Август: пик спелого урожая и летнего изобилия",
+      9: "Сентябрь: бархатный сезон, дозревание и первые золотые листья",
+      10: "Октябрь: золотая осень, листопад и подготовка к покою",
+      11: "Ноябрь: предзимье, оголённые ветви и первый утренний иней",
+      12: "Декабрь: первый пушистый снег и тихое пасмурное начало зимы"
+    };
+    const SAME_SPOT_SLUGS = new Set(["apple","cherry","pear","raspberry","currant","strawberry","grape","tomato","cucumber","rose"]);
     const NOW = new Date();
     const CUR_MONTH = NOW.getMonth() + 1;
     const CUR_DAY = NOW.getDate();
@@ -349,6 +367,24 @@
       }
       if (sk === "summer") return { sk, icon:"☀️", label:"Лето", h:"Разгар сезона — поливайте, пасынкуйте, защищайте и собирайте урожай", p:"Равномерный полив под корень, проветривание кустов, биозащита от вредителей и калийные подкормки для сладости плодов.", acts:["Полив и мульчирование","Пасынкование и прищипка","Биозащита и сбор урожая"] };
       return { sk, icon:"🍂", label:"Осень", h:"Осенняя подготовка — собирайте урожай, вносите калий и укрывайте сад", p:"Посадка зимостойких культур, осенняя обрезка смородины и винограда, влагозарядковый полив, побелка и установка сухих укрытий.", acts:["Влагозарядка и побелка","Обрезка винограда и смородины","Установка укрытий при -5 °C"] };
+    }
+    function winterShelterFilter(m) {
+      if (m === 12) return "brightness(0.86) contrast(0.95) saturate(0.82) hue-rotate(6deg)";
+      if (m === 2) return "brightness(1.09) contrast(1.07) saturate(1.12) sepia(0.06)";
+      return "";
+    }
+    function cropMonthPhoto(crop, month1to12, shelterReq) {
+      const m = Math.max(1, Math.min(12, Math.round(month1to12)));
+      const k = crop.photoKey || crop.slug;
+      const isWinter = m === 12 || m <= 2;
+      if (!crop.customCover && SAME_SPOT_SLUGS.has(k)) {
+        if (isWinter && shelterReq) {
+          return PHOTOS[k + "_winter_shelter"] || getPhoto("winter_shelter");
+        }
+        const mm = String(m).padStart(2, "0");
+        return PHOTOS[k + "_m" + mm] || `./images/months/${k}_m${mm}.jpg`;
+      }
+      return cropSeasonPhoto(crop, getSeasonKey(m), shelterReq);
     }
     function cropSeasonPhoto(crop, seasonKey, shelterReq) {
       const k = crop.photoKey || crop.slug;
@@ -678,7 +714,8 @@
       selectedId: null,
       studioTab: "season",
       seasonMonth: CUR_MONTH,
-      catalogSeason: CUR_SEASON,
+      catalogMonth: CUR_MONTH,
+      catalogShelterMode: "auto",
       shelterOverride: null,
       seasonTimer: null,
       pruneStep: 0,
@@ -727,22 +764,14 @@
         const m = S.seasonMonth;
         const isWinter = m === 12 || m <= 2;
         const isBud = m === 3 || m === 4;
-        const isBloom = m === 5;
+        const isBloom = m === 4 || m === 5;
         const isHarv = sc.harvest.includes(m);
-        const isAut = (m === 10 || m === 11) && !isHarv;
-        const stageName = isWinter ? "Зимний покой" : isBud ? "Пробуждение и обрезка" : isBloom ? "Цветение и опыление" : isHarv ? "Созревание и сбор урожая" : isAut ? "Листопад и подготовка к зиме" : "Рост и налив плодов";
-        const activeKey = isWinter ? "winter" : isHarv ? "harvest" : isAut ? "autumn" : isBloom ? "bloom" : isBud ? "bud" : "summer";
+        const isAut = (m >= 9 && m <= 11);
+        const stageName = isWinter ? "Зимний покой" : isBud ? "Пробуждение и обрезка" : m === 5 ? "Цветение и опыление" : isHarv ? "Созревание и сбор урожая" : isAut ? "Листопад и подготовка к зиме" : "Рост и налив плодов";
 
         const effShelter = S.shelterOverride !== null ? S.shelterOverride : sc.shelter;
         const mTemp = getTemp(reg, m);
-        const layers = [
-          ["winter", cropSeasonPhoto(crop, "winter", effShelter)],
-          ["bud", cropSeasonPhoto(crop, "spring", false)],
-          ["bloom", cropSeasonPhoto(crop, "spring", false)],
-          ["summer", cropSeasonPhoto(crop, "summer", false)],
-          ["harvest", cropSeasonPhoto(crop, "summer", false)],
-          ["autumn", cropSeasonPhoto(crop, "autumn", false)]
-        ];
+        const monthNums = [1,2,3,4,5,6,7,8,9,10,11,12];
 
         const tasks = [];
         if (sc.plant.includes(m)) tasks.push(["Посадка","tag-p","Оптимальное окно посадки или высадки рассады"]);
@@ -755,13 +784,20 @@
           <div class="split">
             <div>
               <div class="photo-stage">
-                ${layers.map(([k,src]) => `<img src="${src}" alt="${crop.name}" class="photo-layer" style="opacity:${activeKey===k?1:0};z-index:${activeKey===k?2:1}"/>`).join("")}
+                ${monthNums.map(mn => {
+                  const mnWinter = mn === 12 || mn <= 2;
+                  const src = cropMonthPhoto(crop, mn, effShelter);
+                  const flt = mnWinter && effShelter ? winterShelterFilter(mn) : "";
+                  const isNear = Math.abs(mn - m) <= 1 || (m===12 && mn===1) || (m===1 && mn===12);
+                  return `<img src="${src}" alt="${crop.name} — ${MONTH_FULL[mn-1]}" loading="${isNear?'eager':'lazy'}" class="photo-layer" style="opacity:${m===mn?1:0};z-index:${m===mn?2:1}${flt?`;filter:${flt}`:''}"/>`;
+                }).join("")}
                 ${!isWinter ? `<div class="sun-shimmer"></div>` : ""}
                 <svg viewBox="0 0 600 375" class="photo-overlay">
-                  ${isWinter ? [48,118,192,265,342,418,488,552,92,310].map((x,i)=>`<circle cx="${x}" cy="${-10+(i%4)*18}" r="${i%2?2.3:3.5}" fill="rgba(255,255,255,0.9)" class="snow-p" style="animation-delay:${i*0.36}s"/>`).join("") : ""}
+                  ${isWinter ? [48,118,192,265,342,418,488,552,92,310].map((x,i)=>`<circle cx="${x}" cy="${-10+(i%4)*18}" r="${m===1?(i%2?2.5:3.8):(i%2?1.9:2.8)}" fill="${m===2?'rgba(255,252,240,0.75)':'rgba(255,255,255,0.88)'}" class="snow-p" style="animation-delay:${i*0.36}s;animation-duration:${(m===1?2.8:3.6)+(i%3)*0.7}s"/>`).join("") : ""}
                   ${isBloom ? [70,165,255,345,435,515].map((x,i)=>`<ellipse cx="${x}" cy="-8" rx="6" ry="3.5" fill="rgba(255,236,242,0.92)" class="petal-p" style="animation-delay:${i*0.7}s"/>`).join("") : ""}
                   ${isAut ? [85,195,305,420,515].map((x,i)=>`<ellipse cx="${x}" cy="8" rx="7.5" ry="4" fill="rgba(218,134,48,0.88)" class="petal-p" style="animation-delay:${i*0.8}s"/>`).join("") : ""}
                 </svg>
+                <div style="position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(180deg,transparent,rgba(16,26,20,0.72));z-index:4;pointer-events:none"></div>
                 <div class="hud-top">
                   <div style="display:flex;gap:6px;flex-wrap:wrap">
                     <span class="hud-pill">✨ ${MONTH_FULL[m-1]}${m===CUR_MONTH?' (сейчас)':''} · ${stageName}</span>
@@ -769,28 +805,34 @@
                   </div>
                   ${isWinter ? `<div class="mode-sw"><button class="mode-btn ${!effShelter?'active':''}" onclick="setShelter(false)">Без укрытия</button><button class="mode-btn ${effShelter?'active':''}" onclick="setShelter(true)">С укрытием</button></div>` : ""}
                 </div>
+                <div style="position:absolute;bottom:10px;left:12px;right:12px;z-index:6;color:#faf7f0;font-size:0.79rem;text-shadow:0 1px 4px rgba(0,0,0,0.6)">
+                  ${MONTH_HINTS[m]}${isWinter ? ` · ${effShelter ? "под защитным укрытием" : "открытая зимовка"}` : ""}
+                </div>
               </div>
               <div style="margin-top:12px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:12px;padding:12px 14px">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                  <strong style="font-size:0.86rem">Фото-таймлапс года: ${MONTH_FULL[m-1]}</strong>
-                  <button class="btn btn-primary btn-sm" onclick="toggleSeason()">${S.seasonTimer ? "⏸ Пауза" : "▶ Проиграть год"}</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">
+                  <strong style="font-size:0.86rem">Одно место — 12 месяцев: ${MONTH_FULL[m-1]} (${mTemp})</strong>
+                  <div style="display:flex;gap:6px">
+                    ${m !== CUR_MONTH ? `<button class="btn btn-secondary btn-sm" onclick="setMonth(${CUR_MONTH})">Сегодня</button>` : ""}
+                    <button class="btn btn-primary btn-sm" onclick="toggleSeason()">${S.seasonTimer ? "⏸ Пауза" : "▶ Проиграть год"}</button>
+                  </div>
                 </div>
                 <input type="range" min="1" max="12" value="${m}" oninput="setMonth(this.value)" class="season-slider"/>
                 <div style="display:grid;grid-template-columns:repeat(12,1fr);margin-top:6px;text-align:center;font-size:0.7rem">
-                  ${MONTH_SHORT.map((ml,i)=>`<button onclick="setMonth(${i+1})" style="border:none;background:none;font-weight:${m===i+1?800:600};color:${m===i+1?'var(--forest)':'var(--ink-muted)'}">${ml}</button>`).join("")}
+                  ${MONTH_SHORT.map((ml,i)=>`<button onclick="setMonth(${i+1})" style="border:none;background:none;font-weight:${m===i+1||CUR_MONTH===i+1?800:600};color:${m===i+1?'var(--forest)':'var(--ink-muted)'};text-decoration:${CUR_MONTH===i+1?'underline':'none'}">${ml}</button>`).join("")}
                 </div>
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:12px">
               <div>
                 <h3 style="font-size:1.14rem;margin-bottom:4px">${MONTH_FULL[m-1]} — ${stageName}</h3>
-                <p style="font-size:0.84rem;color:var(--ink-secondary)">Реальные фотографии автоматически сменяются по фазам года и подстраиваются под климат региона.</p>
+                <p style="font-size:0.84rem;color:var(--ink-secondary)">Типичные температуры для «${reg.short}»: <strong>${mTemp}</strong>. ${MONTH_HINTS[m]}.</p>
               </div>
               <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:12px;padding:14px">
                 <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px">Работы в регионе «${reg.short}»</div>
-                ${tasks.length ? tasks.map(([l,c,h])=>`<div style="margin-bottom:8px"><span class="tag ${c}">${l}</span><div style="font-size:0.8rem;color:var(--ink-secondary);margin-top:2px">${h}</div></div>`).join("") : `<p style="font-size:0.82rem;color:var(--ink-muted)">Период покоя. Активных полевых работ нет.</p>`}
+                ${tasks.length ? tasks.map(([l,c,h])=>`<div style="margin-bottom:8px"><span class="tag ${c}">${l}</span><div style="font-size:0.8rem;color:var(--ink-secondary);margin-top:2px">${h}</div></div>`).join("") : `<p style="font-size:0.82rem;color:var(--ink-muted)">Период покоя. Контролируйте снежный покров, укрытия и защиту штамбов.</p>`}
               </div>
-              ${sc.shelter ? `<div class="reg-box shelter"><strong>🛡 Требуется зимнее укрытие</strong><div style="font-size:0.8rem;margin-top:3px">Переключите ползунок на Декабрь–Февраль, чтобы увидеть фото туннельного укрытия под снегом.</div></div>` : ""}
+              <div class="reg-box ${sc.shelter?'shelter':''}"><strong>${sc.shelter ? "🛡 Рекомендуется зимнее укрытие" : "✓ Зимует без укрытия"}</strong><div style="font-size:0.8rem;margin-top:3px">В зимние месяцы (Дек / Янв / Фев) можно сравнить три разных зимних кадра и переключить «Без укрытия / С укрытием» прямо на фото.</div></div>
             </div>
           </div>`;
       }
@@ -1024,13 +1066,17 @@
                 <button class="btn btn-primary btn-sm" onclick="setTab('calendar')">План на ${MONTH_FULL[CUR_MONTH-1].toLowerCase()} →</button>
               </div>
             </section>`;
+          const isCatWinter = S.catalogMonth === 12 || S.catalogMonth <= 2;
           mainHtml = `
             ${almanacHtml}
             ${bannerHtml}
             <div class="toolbar">
               <input class="search-input" type="search" value="${S.search}" oninput="setSearch(this.value)" placeholder="Поиск культуры, сорта или латинского названия..."/>
-              <div class="sview-sw">
-                ${[["winter","Зима"],["spring","Весна"],["summer","Лето / Урожай"],["autumn","Осень"]].map(([k,l])=>`<button class="sview-btn ${S.catalogSeason===k?'active':''}" onclick="setCatSeason('${k}')">${l}${k===CUR_SEASON?' •':''}</button>`).join("")}
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div class="sview-sw" role="group" aria-label="Месяц фото в каталоге">
+                  ${MONTH_SHORT.map((ml,i)=>`<button class="sview-btn ${S.catalogMonth===i+1?'active':''} ${CUR_MONTH===i+1?'is-now':''}" onclick="setCatMonth(${i+1})" title="${MONTH_FULL[i]}${CUR_MONTH===i+1?' (сейчас)':''}">${ml}</button>`).join("")}
+                </div>
+                ${isCatWinter ? `<button class="shelter-mini ${S.catalogShelterMode==='auto'?'active':''}" onclick="toggleCatShelter()">🛡 ${S.catalogShelterMode==='auto'?'Укрытия: по региону':'Без укрытий'}</button>` : ""}
               </div>
             </div>
             <div class="pills" style="margin-bottom:18px">
@@ -1040,13 +1086,15 @@
             <div class="grid-cards">
               ${list.map(c => {
                 const sc = resolveSched(c, reg);
+                const sheltered = isCatWinter && S.catalogShelterMode === "auto" && sc.shelter;
+                const flt = sheltered ? winterShelterFilter(S.catalogMonth) : "";
                 return `
                   <article class="crop-card" onclick="openCrop(${c.id})">
                     <div class="crop-media">
-                      <img src="${cropSeasonPhoto(c, S.catalogSeason, sc.shelter)}" alt="${c.name}"/>
+                      <img src="${cropMonthPhoto(c, S.catalogMonth, sheltered)}" alt="${c.name} — ${MONTH_FULL[S.catalogMonth-1]}" loading="lazy"${flt?` style="filter:${flt}"`:""}/>
                       <div class="crop-badges">
-                        <span class="badge-dark">${CAT_LABELS[c.cat]}</span>
-                        ${sc.shelter ? `<span class="badge-warn">🛡 ${S.catalogSeason==="winter"?"Под укрытием":"Укрытие"}</span>` : ""}
+                        <span class="badge-dark">${CAT_LABELS[c.cat]} · ${MONTH_SHORT[S.catalogMonth-1]}</span>
+                        ${sc.shelter ? `<span class="badge-warn">🛡 ${sheltered?"Под укрытием":"Укрытие"}</span>` : ""}
                       </div>
                     </div>
                     <div class="crop-body">
@@ -1063,12 +1111,14 @@
                       <div class="mini-tl">
                         ${MONTH_SHORT.map((ml,i)=>{
                           const m=i+1;
+                          const isSelM = m === S.catalogMonth;
+                          const isNowM = m === CUR_MONTH;
                           return `<div class="mini-m"><div class="mini-dots">
                             ${sc.plant.includes(m)?`<span class="dot dot-p"></span>`:""}
                             ${sc.prune.includes(m)?`<span class="dot dot-r"></span>`:""}
                             ${sc.treat.includes(m)?`<span class="dot dot-t"></span>`:""}
                             ${sc.harvest.includes(m)?`<span class="dot dot-h"></span>`:""}
-                          </div><span class="mini-lbl">${ml[0]}</span></div>`;
+                          </div><span class="mini-lbl" style="${isSelM?`color:var(--forest);font-weight:900;${isNowM?'text-decoration:underline':''}`:(isNowM?'text-decoration:underline;font-weight:700':'')}">${ml[0]}</span></div>`;
                         }).join("")}
                       </div>
                     </div>
@@ -1225,12 +1275,13 @@
     window.goHome = () => { stopTimers(); S.selectedId = null; S.tab = "catalog"; render(); };
     window.setTab = (t) => { stopTimers(); S.selectedId = null; S.tab = t; render(); };
     window.selectReg = (slug, goCat) => { S.regionSlug = slug; S.shelterOverride = null; if (goCat) S.tab = "catalog"; render(); };
-    window.setCatSeason = (sk) => { S.catalogSeason = sk; render(); };
+    window.setCatMonth = (m) => { S.catalogMonth = Number(m); render(); };
+    window.toggleCatShelter = () => { S.catalogShelterMode = S.catalogShelterMode === "auto" ? "off" : "auto"; render(); };
     window.setShelter = (val) => { S.shelterOverride = val; render(); };
     window.setSearch = (v) => { S.search = v; render(); };
     window.setCat = (c) => { S.cat = c; render(); };
     window.openCrop = (id) => {
-      stopTimers(); S.selectedId = id; S.studioTab = "season"; S.seasonMonth = CUR_MONTH; S.shelterOverride = null; S.pruneStep = 0; S.wipeManual = false;
+      stopTimers(); S.selectedId = id; S.studioTab = "season"; S.seasonMonth = S.catalogMonth; S.shelterOverride = null; S.pruneStep = 0; S.wipeManual = false;
       render(); window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.setStudio = (t) => {
