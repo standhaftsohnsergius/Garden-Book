@@ -325,17 +325,7 @@ export default function SeasonCycleSlider({
             aria-label="Выбор месяца сезонного цикла"
             id="season-month-slider"
           />
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(12, 1fr)",
-              marginTop: 8,
-              textAlign: "center",
-              fontSize: "0.72rem",
-              fontWeight: 600,
-              color: "var(--ink-muted)",
-            }}
-          >
+          <div className="month-axis-grid">
             {MONTH_SHORT.map((m, idx) => {
               const num = idx + 1;
               const isNow = num === currentMonth;

@@ -1037,6 +1037,7 @@ export default function CropPassportView({
                   />
                 </div>
               </div>
+              <div className="mobile-scroll-hint">← Свайпайте таблицу влево/вправо →</div>
               <div className="table-scroll">
                 <table className="diag-table">
                   <thead>

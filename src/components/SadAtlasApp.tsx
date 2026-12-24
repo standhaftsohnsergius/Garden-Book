@@ -728,6 +728,62 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         </div>
       </footer>
 
+      {/* Mobile Bottom Navigation Bar (visible <= 768px) */}
+      <nav className="mobile-bottom-nav" aria-label="Мобильная навигация">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${!selectedCrop && tab === "catalog" ? "active" : ""}`}
+          onClick={() => {
+            setSelectedCrop(null);
+            setTab("catalog");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          id="mnav-catalog"
+        >
+          <BookOpen size={19} />
+          <span>Каталог</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${!selectedCrop && tab === "calendar" ? "active" : ""}`}
+          onClick={() => {
+            setSelectedCrop(null);
+            setTab("calendar");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          id="mnav-calendar"
+        >
+          <CalendarRange size={19} />
+          <span>Календарь</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${!selectedCrop && tab === "compost" ? "active" : ""}`}
+          onClick={() => {
+            setSelectedCrop(null);
+            setTab("compost");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          id="mnav-compost"
+        >
+          <Recycle size={19} />
+          <span>Компост</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${!selectedCrop && tab === "regions" ? "active" : ""}`}
+          onClick={() => {
+            setSelectedCrop(null);
+            setTab("regions");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          id="mnav-regions"
+        >
+          <Compass size={19} />
+          <span>Регионы</span>
+        </button>
+      </nav>
+
       {modalOpen && activeRegion && (
         <CropFormModal
           editingCrop={editingCrop}

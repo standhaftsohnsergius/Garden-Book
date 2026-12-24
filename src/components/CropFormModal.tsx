@@ -892,7 +892,7 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                   </div>
                 </div>
                 {passport.trainingAndPruning.trainingVariants?.length > 0 && (
-                  <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                  <div className="form-inline-2" style={{ marginTop: 10 }}>
                     {passport.trainingAndPruning.trainingVariants.slice(0, 2).map((v, vIdx) => (
                       <div key={v.id} className="form-sub-card">
                         <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--forest)", marginBottom: 4 }}>
@@ -1111,7 +1111,7 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {passport.beginnerMistakes.map((m, idx) => (
                     <div key={idx} className="form-sub-card">
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: 6, alignItems: "center" }}>
+                      <div className="form-inline-4">
                         <input className="form-input" placeholder="Ошибка" value={m.mistake} onChange={(e) => updateMistake(idx, { mistake: e.target.value })} />
                         <input className="form-input" placeholder="Последствие" value={m.consequence} onChange={(e) => updateMistake(idx, { consequence: e.target.value })} />
                         <input className="form-input" placeholder="Как правильно" value={m.fix} onChange={(e) => updateMistake(idx, { fix: e.target.value })} />
@@ -1160,7 +1160,7 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {passport.diagnostics.map((d, idx) => (
                     <div key={idx} className="form-sub-card">
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr auto", gap: 6, alignItems: "center" }}>
+                      <div className="form-inline-5">
                         <input className="form-input" placeholder="Симптом" value={d.symptom} onChange={(e) => updateDiagnostic(idx, { symptom: e.target.value })} />
                         <input className="form-input" placeholder="Причина" value={d.cause} onChange={(e) => updateDiagnostic(idx, { cause: e.target.value })} />
                         <input className="form-input" placeholder="Что проверить" value={d.checkFirst} onChange={(e) => updateDiagnostic(idx, { checkFirst: e.target.value })} />
@@ -1273,7 +1273,7 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {passport.monthlyCalendar.map((row) => (
                     <div key={row.month} className="form-sub-card">
-                      <div style={{ display: "grid", gridTemplateColumns: "92px 1fr 1fr 1fr", gap: 6, alignItems: "center" }}>
+                      <div className="form-inline-cal">
                         <strong style={{ fontSize: "0.8rem" }}>{MONTH_FULL[row.month - 1]}</strong>
                         <input className="form-input" placeholder="Что делать" value={row.tasks} onChange={(e) => updateCalendarRow(row.month, { tasks: e.target.value })} />
                         <input className="form-input" placeholder="На что смотреть" value={row.attention} onChange={(e) => updateCalendarRow(row.month, { attention: e.target.value })} />
@@ -1309,14 +1309,14 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                 </div>
                 <div className="form-field">
                   <label>Зимостойкость (°C) / Шаг (см)</label>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <div className="form-inline-2">
                     <input type="number" className="form-input" value={frostC} onChange={(e) => setFrostC(Number(e.target.value))} />
                     <input type="number" className="form-input" value={spacingCm} onChange={(e) => setSpacingCm(Number(e.target.value))} />
                   </div>
                 </div>
                 <div className="form-field">
                   <label>Яма Ш×Г (см) / Шейка (см)</label>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                  <div className="form-inline-3">
                     <input type="number" className="form-input" value={pitWidthCm} onChange={(e) => setPitWidthCm(Number(e.target.value))} />
                     <input type="number" className="form-input" value={pitDepthCm} onChange={(e) => setPitDepthCm(Number(e.target.value))} />
                     <input type="number" className="form-input" value={collarOffset} onChange={(e) => setCollarOffset(Number(e.target.value))} />

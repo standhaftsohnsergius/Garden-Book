@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Lora, Manrope } from "next/font/google";
 import "./globals.css";
 
@@ -16,10 +16,22 @@ const manrope = Manrope({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#1F3D2E",
+};
+
 export const metadata: Metadata = {
   title: "Garden-Book — Справочник садовых культур и календарь работ по регионам",
   description:
     "Пополняемый атлас садовых культур: посадка, обрезка, уход, обработки от болезней и вредителей с учётом климатического региона, реальными фото-анимациями и медиагалереей.",
+  appleWebApp: {
+    capable: true,
+    title: "Garden-Book",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({

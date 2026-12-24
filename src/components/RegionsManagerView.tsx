@@ -206,7 +206,7 @@ export default function RegionsManagerView({
           </div>
           <div className="form-field">
             <label>Климатическая зона / Безморозных дней</label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div className="form-inline-2">
               <input
                 className="form-input"
                 value={climateZone}
@@ -222,7 +222,7 @@ export default function RegionsManagerView({
           </div>
           <div className="form-field">
             <label>Сдвиг сроков от Средней полосы (дней) / Зимний мин. (°C)</label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div className="form-inline-2">
               <input
                 type="number"
                 className="form-input"

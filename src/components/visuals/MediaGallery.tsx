@@ -197,7 +197,7 @@ export default function MediaGallery({ cropId, media, onMediaChanged }: Props) {
 
           <div className="form-field">
             <label>Тип медиа и этап</label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div className="form-inline-2">
               <select
                 value={mediaType}
                 onChange={(e) => setMediaType(e.target.value as MediaType)}

@@ -206,6 +206,7 @@ export default function SummaryCalendarView({ crops, region, onSelectCrop }: Pro
           </span>
         </div>
 
+        <div className="mobile-scroll-hint">← Свайпайте таблицу влево/вправо →</div>
         <div className="matrix-scroll">
           <table className="calendar-table">
             <thead>

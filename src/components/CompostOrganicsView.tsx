@@ -188,6 +188,7 @@ export default function CompostOrganicsView({
                 </button>
               </div>
             </div>
+            <div className="mobile-scroll-hint">← Свайпайте схему влево/вправо →</div>
             <div
               className="compost-svg-wrap"
               dangerouslySetInnerHTML={{ __html: svgMarkup }}
@@ -501,6 +502,7 @@ export default function CompostOrganicsView({
               Частая ошибка новичков — насыпать золу прямо в навоз, мочевину или суперфосфат «чтобы было богаче».
               Из-за щёлочи азот улетучивается в воздух, а фосфор переходит в нерастворимый осадок. Пользуйтесь правилом <strong>интервала 2–3 недели</strong>.
             </p>
+            <div className="mobile-scroll-hint">← Свайпайте таблицу влево/вправо →</div>
             <div className="compost-table-wrap">
               <table className="compost-table is-compat">
                 <thead>

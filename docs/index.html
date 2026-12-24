@@ -2,7 +2,10 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F3D2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Garden-Book" />
   <title>Garden-Book — Справочник садовых культур по регионам</title>
   <meta name="description" content="Garden-Book — открытый справочник садовых культур по климатическим регионам: посадка, обрезка, уход, обработки, фото-таймлапсы и сводный календарь." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -487,6 +490,77 @@
     .compost-season-card { padding: 9px 11px; border-radius: 10px; background: var(--bg-canvas); border: 1px solid var(--border); font-size: 0.8rem; line-height: 1.42; }
     .compost-season-card.is-now { background: var(--forest-soft); border-color: var(--forest); }
     @media (max-width: 900px) { .feeding-compare-grid, .compost-now-grid, .compost-grid-3, .compost-grid-2, .compost-grid-4 { grid-template-columns: 1fr; } }
+    /* v1.8.0: MOBILE ADAPTATION */
+    html, body { max-width: 100%; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+    .mobile-bottom-nav { display: none; }
+    .mobile-scroll-hint { display: none; font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); text-align: center; margin-bottom: 6px; }
+    .month-axis-grid { display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 6px; text-align: center; font-size: 0.7rem; gap: 2px; }
+    .month-axis-grid button { min-height: 28px; border-radius: 6px; }
+    .grid-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+    .media-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+    .compost-svg-wrap, .table-scroll { -webkit-overflow-scrolling: touch; }
+    @media (max-width: 768px) {
+      .topbar { position: static; }
+      .topbar-inner { padding: 10px 14px; gap: 10px; }
+      .nav-tabs { display: none; }
+      .topbar-controls { width: 100%; gap: 8px; justify-content: space-between; }
+      .region-picker { flex: 1 1 170px; min-width: 0; }
+      .region-picker select { width: 100%; max-width: 100%; }
+      .main { padding: 14px 12px 26px; }
+      footer { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+        background: rgba(252,250,245,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-strong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 18px rgba(24,42,32,0.08);
+      }
+      .mobile-nav-btn {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        min-height: 50px; padding: 4px 2px; border: none; border-radius: 12px; background: transparent;
+        color: var(--ink-muted); font-size: 0.68rem; font-weight: 700; line-height: 1.1;
+      }
+      .mobile-nav-btn .m-ico { font-size: 1.05rem; line-height: 1; }
+      .mobile-nav-btn.active { background: var(--forest-soft); color: var(--forest); }
+      .region-banner, .compost-hero { padding: 16px 14px; border-radius: 14px; }
+      .detail-hero, .studio-body, .p-card { padding: 14px; min-width: 0; max-width: 100%; }
+      .p-grid { min-width: 0; max-width: 100%; }
+      .p-card-h .btn { white-space: normal; text-align: left; max-width: 100%; line-height: 1.28; }
+      .p-card-h h3 { min-width: 0; overflow-wrap: anywhere; }
+    }
+    @media (max-width: 640px) {
+      .search-input, .finput, .region-picker select { font-size: 16px !important; }
+      .search-input { max-width: 100%; }
+      .btn, .pill, .studio-tab, .compost-tab, .pruning-variant-pill { min-height: 40px; }
+      .pills, .studio-tabs, .compost-tabs, .pruning-variant-pills, .p-tabs, .season-tabs, .gh-season-tabs {
+        flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; max-width: 100%;
+      }
+      .pills::-webkit-scrollbar, .studio-tabs::-webkit-scrollbar, .compost-tabs::-webkit-scrollbar,
+      .pruning-variant-pills::-webkit-scrollbar, .p-tabs::-webkit-scrollbar { display: none; }
+      .pill, .studio-tab, .compost-tab, .pruning-variant-pill { flex-shrink: 0; white-space: nowrap; scroll-snap-align: start; }
+      .mobile-scroll-hint { display: block; }
+      .compost-svg-wrap svg { min-width: 560px; }
+      .season-slider::-webkit-slider-thumb { width: 26px; height: 26px; }
+      .wipe-knob { width: 40px; height: 40px; }
+      .cal-table th:first-child, .cal-table td:first-child { min-width: 132px; max-width: 155px; padding-left: 10px; font-size: 0.78rem; }
+      .modal-bg { padding: 0; align-items: flex-end; }
+      .modal { max-width: 100% !important; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+      .modal-h { padding: 12px 14px; }
+      .modal-b { padding: 14px; flex: 1; }
+      .modal-f { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 520px) {
+      .grid-cards, .media-grid { grid-template-columns: 1fr; }
+      .brand-name { font-size: 1.15rem; }
+      .brand-sub { display: none; }
+      .temp-chip { font-size: 0.74rem; padding: 5px 8px; }
+      .photo-stage { aspect-ratio: 4/3; }
+      .hud-top { top: 8px; left: 8px; right: 8px; gap: 5px; }
+      .hud-pill, .mode-btn, .pin { font-size: 0.66rem; padding: 4px 8px; white-space: nowrap; }
+      .month-axis-grid { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+      .month-axis-grid button { min-height: 32px; background: var(--bg-surface); border: 1px solid var(--border); }
+    }
   </style>
 </head>
 <body>
@@ -1334,7 +1408,7 @@
                   </div>
                 </div>
                 <input type="range" min="1" max="12" value="${m}" oninput="setMonth(this.value)" class="season-slider"/>
-                <div style="display:grid;grid-template-columns:repeat(12,1fr);margin-top:6px;text-align:center;font-size:0.7rem">
+                <div class="month-axis-grid">
                   ${MONTH_SHORT.map((ml,i)=>`<button onclick="setMonth(${i+1})" style="border:none;background:none;font-weight:${m===i+1||CUR_MONTH===i+1?800:600};color:${m===i+1?'var(--forest)':'var(--ink-muted)'};text-decoration:${CUR_MONTH===i+1?'underline':'none'}">${ml}</button>`).join("")}
                 </div>
               </div>
@@ -1843,6 +1917,7 @@
                 <button class="compost-mode-btn ${mode==='pit'?'active':''}" onclick="setCompostMode('pit')">Компостная яма (Юг)</button>
               </div>
             </div>
+            <div class="mobile-scroll-hint">← Свайпайте схему влево/вправо →</div>
             <div class="compost-svg-wrap">${svg}</div>
             <div class="compost-cn"><strong>Золотое правило баланса C:N:</strong> ${cg.cnRatioNote}</div>
           </article>
@@ -2261,7 +2336,13 @@
             </div>
           </div>
         </header>
-        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.7.0" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.7.0</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.8.0" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.8.0</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
+          <button class="mobile-nav-btn ${!sel&&S.tab==='catalog'?'active':''}" onclick="setTab('catalog')"><span class="m-ico">📖</span><span>Каталог</span></button>
+          <button class="mobile-nav-btn ${!sel&&S.tab==='calendar'?'active':''}" onclick="setTab('calendar')"><span class="m-ico">📅</span><span>Календарь</span></button>
+          <button class="mobile-nav-btn ${!sel&&S.tab==='compost'?'active':''}" onclick="setTab('compost')"><span class="m-ico">♻</span><span>Компост</span></button>
+          <button class="mobile-nav-btn ${!sel&&S.tab==='regions'?'active':''}" onclick="setTab('regions')"><span class="m-ico">🧭</span><span>Регионы</span></button>
+        </nav>
         ${S.modalOpen ? (() => {
           const ep = ed?.passport || buildDefaultPassportJS(ed?.cat || "berry_bushes", ed || {});
           const eck = evalChecklistJS(ed?.cat || "berry_bushes", ep);
