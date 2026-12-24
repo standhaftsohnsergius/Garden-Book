@@ -10,7 +10,7 @@ export async function GET() {
       {
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          "Content-Disposition": 'attachment; filename="sad-atlas-catalog.json"',
+          "Content-Disposition": 'attachment; filename="garden-book-catalog.json"',
         },
       }
     );

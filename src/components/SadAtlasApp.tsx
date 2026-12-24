@@ -148,7 +148,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
               <Leaf size={20} />
             </span>
             <div>
-              <div className="brand-name">СадАтлас</div>
+              <div className="brand-name">Garden-Book</div>
               <div className="brand-sub">Агрономический справочник</div>
             </div>
           </button>
@@ -472,10 +472,10 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
       <footer className="app-footer">
         <div className="app-footer-inner">
           <span>
-            <strong>СадАтлас</strong> — пополняемая база садовых культур (SQLite + Next.js API).
+            <strong>Garden-Book</strong> — пополняемая база садовых культур (SQLite + Next.js API).
           </span>
           <span>
-            Интерактивные схемы обрезки, посадки, сезонного цикла и медиагалерея с привязкой к климату.
+            Фото-таймлапсы сезонов, анимация обрезки, разрез посадочной ямы и медиагалерея с привязкой к климату.
           </span>
         </div>
       </footer>
