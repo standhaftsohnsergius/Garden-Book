@@ -103,11 +103,15 @@ export type {
   CropCompletenessReport,
   CropPassport,
   CropStandardGroup,
+  CultivationEnvironments,
+  CultivationModeSpec,
   DiagnosticRow,
+  GreenhouseSeasonBlock,
   MonthlyCalendarRow,
   PassportSectionMeta,
   PassportTabKey,
   SeasonalCareBlock,
+  TrainingVariant,
 } from "./crop-standard";
 
 export interface CropBase {

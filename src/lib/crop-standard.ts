@@ -45,6 +45,43 @@ export interface MonthlyCalendarRow {
   criticalRisks: string;
 }
 
+export interface TrainingVariant {
+  id: string;
+  name: string;
+  diagramKey: string;
+  bestFor: string;
+  heightOrScale: string;
+  summary: string;
+  steps: string[];
+  pros: string;
+  cons: string;
+  beforeLabel: string;
+  afterLabel: string;
+}
+
+export interface CultivationModeSpec {
+  timing: string;
+  varieties: string;
+  microclimate: string;
+  wateringAndFeeding: string;
+  training: string;
+  risks: string;
+}
+
+export interface GreenhouseSeasonBlock {
+  season: string;
+  washing: string;
+  disinfection: string;
+  soilWork: string;
+  structureCheck: string;
+}
+
+export interface CultivationEnvironments {
+  openGroundAndTunnel: CultivationModeSpec;
+  greenhouse: CultivationModeSpec;
+  greenhouseSeasonalCare: GreenhouseSeasonBlock[];
+}
+
 export interface CropPassport {
   /** 1. Краткий профиль культуры */
   profile: {
@@ -109,6 +146,9 @@ export interface CropPassport {
     mustRemove: string;
     mustNotRemove: string;
     timingAndSafety: string;
+    generalPrinciples: string;
+    varietyNuances: string;
+    trainingVariants: TrainingVariant[];
   };
   /** 9. Цветение, опыление, завязь и плодоношение */
   pollinationAndFruiting?: {
@@ -161,6 +201,8 @@ export interface CropPassport {
     skipFirstYear: string[];
     simpleScenario: string;
   };
+  /** 18. Открытый грунт / парник vs Теплица и сезонный уход за теплицей (обязательно для овощей) */
+  cultivationEnvironments?: CultivationEnvironments;
   _userEdited?: boolean;
 }
 
@@ -174,7 +216,7 @@ export interface PassportSectionMeta {
 }
 
 export const STANDARD_GROUP_LABELS: Record<CropStandardGroup, string> = {
-  vegetable: "Овощная культура (15 разделов)",
+  vegetable: "Овощная культура (16 разделов · ОГ + теплица)",
   fruit_tree: "Плодовое дерево (17 разделов)",
   berry: "Ягодная культура (16 разделов)",
   vine: "Виноград / лиана (17 разделов)",
@@ -352,6 +394,13 @@ export const CROP_STANDARD_SECTIONS: PassportSectionMeta[] = [
     tab: "plan",
     requiredFor: ["vegetable", "fruit_tree", "berry", "vine", "ornamental"],
   },
+  {
+    id: "cultivationEnvironments",
+    number: 18,
+    title: "Открытый грунт / парник vs Теплица и уход за теплицей",
+    tab: "basics",
+    requiredFor: ["vegetable"],
+  },
 ];
 
 export function getSectionTitle(
@@ -503,10 +552,22 @@ export function evaluateCropCompleteness(
           "mustRemove",
           "mustNotRemove",
           "timingAndSafety",
+          "generalPrinciples",
+          "varietyNuances",
         ];
         const c = countFilled(p?.trainingAndPruning as unknown as Record<string, unknown>, keys);
-        filled = c === keys.length;
-        detail = `${c}/${keys.length} полей`;
+        const variants = (p?.trainingAndPruning?.trainingVariants || []).filter(
+          (v) =>
+            nonEmpty(v.name) &&
+            nonEmpty(v.diagramKey) &&
+            nonEmpty(v.summary) &&
+            nonEmpty(v.pros) &&
+            nonEmpty(v.cons) &&
+            Array.isArray(v.steps) &&
+            v.steps.filter(nonEmpty).length >= 2
+        ).length;
+        filled = c === keys.length && variants >= 2;
+        detail = `${c}/${keys.length} полей + ${variants} схем`;
         break;
       }
       case "pollinationAndFruiting": {
@@ -604,6 +665,34 @@ export function evaluateCropCompleteness(
         filled = okMust && okNice && okSkip && okScen;
         const parts = [okMust, okNice, okSkip, okScen].filter(Boolean).length;
         detail = `${parts}/4 блока`;
+        break;
+      }
+      case "cultivationEnvironments": {
+        const ce = p?.cultivationEnvironments;
+        const modeKeys = [
+          "timing",
+          "varieties",
+          "microclimate",
+          "wateringAndFeeding",
+          "training",
+          "risks",
+        ];
+        const ogOk =
+          countFilled(ce?.openGroundAndTunnel as unknown as Record<string, unknown>, modeKeys) ===
+          modeKeys.length;
+        const ghOk =
+          countFilled(ce?.greenhouse as unknown as Record<string, unknown>, modeKeys) ===
+          modeKeys.length;
+        const ghSeasons = (ce?.greenhouseSeasonalCare || []).filter(
+          (b) =>
+            nonEmpty(b.season) &&
+            nonEmpty(b.washing) &&
+            nonEmpty(b.disinfection) &&
+            nonEmpty(b.soilWork) &&
+            nonEmpty(b.structureCheck)
+        ).length;
+        filled = ogOk && ghOk && ghSeasons >= 4;
+        detail = `${ogOk ? "ОГ ✓" : "ОГ !"} · ${ghOk ? "Теплица ✓" : "Теплица !"} · ${ghSeasons}/4 сез.${required ? "" : " (опц.)"}`;
         break;
       }
     }
@@ -858,6 +947,195 @@ export function buildDefaultPassport(
       mustRemove: "Сухие, больные, поломанные, перекрещивающиеся и загущающие центр ветви/побеги.",
       mustNotRemove: "Молодые здоровые плодовые образования без понимания типа плодоношения культуры.",
       timingAndSafety: "Используйте чистый острый секатор; крупные срезы обрабатывайте садовым варом/бальзамом.",
+      generalPrinciples:
+        "Сначала убедитесь, на каких побегах формируется урожай. Режьте на кольцо без пенька или на наружную почку под 45°, дезинфицируйте инструмент и не удаляйте за один раз более 20–25% живой массы.",
+      varietyNuances:
+        "Учитывайте группу и силу роста сорта: компактные, кустовые и штамбовые формы обрезают минимально, а сильнорослые и лианы требуют системной формировки и опоры.",
+      trainingVariants:
+        group === "fruit_tree"
+          ? [
+              {
+                id: "default-tiered",
+                name: "Разреженно-ярусная крона",
+                diagramKey: "apple-tiered",
+                bestFor: "Сильнорослые и среднерослые сорта",
+                heightOrScale: "3,5–4,5 м",
+                summary: "Классическая устойчивая крона с центральным проводником и 2–3 ярусами ветвей под углом 45–60°.",
+                steps: [
+                  "Уберите больные, сухие и растущие внутрь кроны ветви.",
+                  "Вырежьте острые развилки (<35°) и вертикальные волчки на кольцо.",
+                  "Оставьте 3–4 скелетные ветви в нижнем ярусе и переведите верхушку на слабую боковую ветвь.",
+                ],
+                pros: "Долговечный прочный скелет, выдерживает тяжёлый урожай.",
+                cons: "Занимает больше места, требует контроля высоты.",
+                beforeLabel: "Загущённая крона с волчками и острыми углами",
+                afterLabel: "Светлые ярусы с углами 45–60°",
+              },
+              {
+                id: "default-bowl",
+                name: "Чашеобразная (без проводника)",
+                diagramKey: "apple-bowl",
+                bestFor: "Низкий удобный сбор в небольшом саду",
+                heightOrScale: "2,2–3,0 м",
+                summary: "Раскрытая «чаша» из 3–4 равноценных ветвей с полностью осветлённой серединой.",
+                steps: [
+                  "Удалите центральный проводник над 3–4 сильными боковыми ветвями.",
+                  "Вычистите побеги, растущие внутрь чаши.",
+                  "Ежегодно сдерживайте рост переводом на внешнее разветвление.",
+                ],
+                pros: "Максимум солнца, удобно собирать урожай и обрабатывать.",
+                cons: "При сильном урожае/снегопаде требует страховки от разлома.",
+                beforeLabel: "Центр перекрыт проводником и побегами",
+                afterLabel: "Раскрытая светлая чаша",
+              },
+            ]
+          : group === "vine"
+          ? [
+              {
+                id: "default-fan",
+                name: "Бесштамбовый веер (укрывной)",
+                diagramKey: "grape-fan",
+                bestFor: "Большинство укрывных участков Средней полосы",
+                heightOrScale: "4 рукава на шпалере",
+                summary: "Гибкие многолетние рукава, которые легко пригнуть к земле и укрыть на зиму.",
+                steps: [
+                  "Осенью после листопада оставьте на каждом рукаве плодовое звено.",
+                  "Нижнюю лозу обрежьте на сучок замещения (2–3 глазка), верхнюю — на плодовую стрелку (6–8 глазков).",
+                  "Вырежьте отплодоносившую стрелку текущего года и невызревшие зелёные концы.",
+                ],
+                pros: "Простая замена старых рукавов и удобное укрытие.",
+                cons: "Нужно ежегодно различать сучок замещения и стрелку.",
+                beforeLabel: "Перегруженный куст с невызревшими побегами",
+                afterLabel: "Чёткий веер: сучки 2–3 гл. и стрелки 6–8 гл.",
+              },
+              {
+                id: "default-cordon",
+                name: "Наклонный укрывной кордон",
+                diagramKey: "grape-cordon",
+                bestFor: "Стабильная нагрузка и ровная шпалера",
+                heightOrScale: "1–2 плеча по проволоке",
+                summary: "Постоянное горизонтальное плечо с равномерными рожками через 25–30 см.",
+                steps: [
+                  "Закрепите плечо на нижней проволоке с плавным наклоном от корня.",
+                  "Поддерживайте рожки с сучками замещения и плодовыми лозами.",
+                  "Удаляйте лишние побеги и поросль ниже нижней проволоки.",
+                ],
+                pros: "Равномерное проветривание и крупные грозди.",
+                cons: "Требует чуть больше времени на закладку в первые 3 года.",
+                beforeLabel: "Заросшие вертикальные побеги на кордоне",
+                afterLabel: "Упорядоченные рожки на горизонтальном плече",
+              },
+            ]
+          : group === "vegetable"
+          ? [
+              {
+                id: "default-gh-1",
+                name: "Тепличная формировка на шпалере",
+                diagramKey: "tomato-indet-1",
+                bestFor: "Высокая теплица (поликарбонат / стекло)",
+                heightOrScale: "1 стебель на шпагате",
+                summary: "Вертикальная подвязка с регулярным удалением лишних пасынков и нижних листьев.",
+                steps: [
+                  "Подвяжите главный стебель к шпалере и регулярно обкручивайте вокруг шпагата.",
+                  "Удаляйте лишние пасынки длиной 3–5 см острым чистым инструментом.",
+                  "Постепенно убирайте нижние листья у земли для проветривания.",
+                ],
+                pros: "Высокий урожай с м², сухое проветривание, лёгкий сбор.",
+                cons: "Требует еженедельного контроля пасынков и шпалеры.",
+                beforeLabel: "Загущённый куст с пасынками",
+                afterLabel: "Проветриваемый куст на вертикальной опоре",
+              },
+              {
+                id: "default-og",
+                name: "Открытый грунт / парник",
+                diagramKey: "tomato-det",
+                bestFor: "Низкие грядки и дуги со спанбондом",
+                heightOrScale: "Компактный куст в 2–3 стебля",
+                summary: "Более щадящая формировка для раннего урожая в короткое лето.",
+                steps: [
+                  "Убирайте нижние листья, касающиеся земли и мульчи.",
+                  "Нормируйте только сильно загущающие внутренние побеги.",
+                  "В конце лета прищипните точки роста для ускоренного налива.",
+                ],
+                pros: "Меньше трудозатрат и устойчивее к ветру.",
+                cons: "Сильнее зависит от погоды и холодных рос.",
+                beforeLabel: "Густая масса побегов у земли",
+                afterLabel: "Аккуратный куст на опоре с чистым низом",
+              },
+            ]
+          : group === "ornamental"
+          ? [
+              {
+                id: "default-shrub",
+                name: "Кустовая весенняя обрезка",
+                diagramKey: "rose-hybrid-tea",
+                bestFor: "Кустовые, чайно-гибридные и флорибунда",
+                heightOrScale: "3–5 почек на побеге",
+                summary: "Санитарная вырезка подмёрзшего и укорачивание здоровых побегов на наружную почку.",
+                steps: [
+                  "Вырежьте чёрные, сухие, сломанные и тонкие слепые побеги до здоровой ткани.",
+                  "Удалите дикую поросль от самого основания ниже прививки.",
+                  "Укоротите здоровые стебли под 45° над наружной почкой.",
+                ],
+                pros: "Пышное и крупное цветение на побегах текущего года.",
+                cons: "Нужно различать привитую группу и дичок.",
+                beforeLabel: "Куст с тёмными зимними и тонкими побегами",
+                afterLabel: "Компактный каркас со срезами на наружную почку",
+              },
+              {
+                id: "default-climber",
+                name: "Сохранение плетей на опоре",
+                diagramKey: "rose-climber",
+                bestFor: "Плетистые сорта и шрабы",
+                heightOrScale: "Горизонтальный / веерный каркас",
+                summary: "Сохранение основных здоровых плетей с укорачиванием боковых цветоносных веточек.",
+                steps: [
+                  "Разведите главные плети веером или наклонно для пробуждения боковых почек.",
+                  "Вырежьте старые отплодоносившие побеги старше 3–4 лет.",
+                  "Укоротите боковые приросты (у повторноцветущих клаймберов) на 3–5 почек.",
+                ],
+                pros: "Обильное цветение по всей длине арки или опоры.",
+                cons: "Требует бережного пригибания и укрытия на зиму.",
+                beforeLabel: "Спутанные старые и молодые плети",
+                afterLabel: "Разведённый веер на опоре",
+              },
+            ]
+          : [
+              {
+                id: "default-berry-renew",
+                name: "Омоложение по возрасту веток",
+                diagramKey: "currant-black",
+                bestFor: "Ежегодное поддержание урожая кустарника",
+                heightOrScale: "Сбалансированный разновозрастной куст",
+                summary: "Вырезка старых, лежачих и загущающих ветвей у самой земли с сохранением молодых сильных побегов.",
+                steps: [
+                  "Удалите старые тёмные ветки с ослабленным приростом под ноль.",
+                  "Вырежьте больные, поломанные и лежащие на земле побеги.",
+                  "Оставьте крепкие молодые побеги замещения, равномерно распределяя их по кругу.",
+                ],
+                pros: "Крупные ягоды и хорошее проветривание куста.",
+                cons: "Нужно ежегодно обновлять часть веток.",
+                beforeLabel: "Загущённый куст со старыми ветвями",
+                afterLabel: "Светлый разновозрастной куст",
+              },
+              {
+                id: "default-berry-trellis",
+                name: "Разреженная шпалера / прореживание",
+                diagramKey: "raspberry-summer",
+                bestFor: "Побеги, склонные к полеганию и загущению",
+                heightOrScale: "Ряд на опоре с шагом 15–20 см",
+                summary: "Чёткое разделение отплодоносивших и молодых побегов с подвязкой для сухой проветриваемой листвы.",
+                steps: [
+                  "Сразу после плодоношения вырежьте старые отплодоносившие побеги без пеньков.",
+                  "Оставьте только самые сильные здоровые побеги замещения.",
+                  "Подвяжите к шпалере веером, не допуская тесноты.",
+                ],
+                pros: "Минимум гнилей, чистые ягоды и удобный сбор.",
+                cons: "Требует простой шпалеры из 2 рядов проволоки.",
+                beforeLabel: "Смесь старых и молодых побегов в загущении",
+                afterLabel: "Аккуратный проветриваемый ряд на шпалере",
+              },
+            ],
     },
     pollinationAndFruiting: {
       pollinators: "Уточните, является ли сорт самоплодным или требуется второй сорт-опылитель рядом.",
@@ -920,6 +1198,58 @@ export function buildDefaultPassport(
       simpleScenario:
         "Выберите 1–2 надёжных сорта для Средней полосы, посадите на солнце в рыхлый грунт, замульчируйте, поливайте под корень, подкормите весной азотом и в середине лета фосфором-калием, а осенью уберите остатки.",
     },
+    ...(isVeg
+      ? {
+          cultivationEnvironments: {
+            openGroundAndTunnel: {
+              timing: "Высадка в южной МО после угрозы заморозков (конец мая — начало июня); под дугами со спанбондом — на 10–14 дней раньше.",
+              varieties: "Выбирайте ранние, компактные и устойчивые к похолоданиям сорта/гибриды.",
+              microclimate: "Днём торцы парника открывать для проветривания; при ночных похолоданиях закрывать спанбондом-42…60.",
+              wateringAndFeeding: "Полив тёплой водой под корень с поправкой на дожди; мульча 5–7 см обязательна.",
+              training: "Компактная формировка без оголения куста от лишнего удаления листьев.",
+              risks: "Возвратные заморозки, ветер, холодные августовские росы и грибковые вспышки.",
+            },
+            greenhouse: {
+              timing: "Высадка в поликарбонатную теплицу на юге МО на 2–3 недели раньше ОГ (при прогреве почвы от +14…+16 °C).",
+              varieties: "Высокорослые или партенокарпические гибриды F1 с устойчивостью к тепличным болезням.",
+              microclimate: "Регулярное проветривание форточками и дверями, чтобы не допускать перегрева выше +28…+30 °C и конденсата.",
+              wateringAndFeeding: "Дождевые осадки не попадают — полив строго контролируемый (удобен капельный), регулярные подкормки по фазам.",
+              training: "Строгая вертикальная формировка на шпалере с учётом типа роста/опыления.",
+              risks: "Перегрев, конденсат, паутинный клещ, белокрылка и накопление спор в бессменном грунте.",
+            },
+            greenhouseSeasonalCare: [
+              {
+                season: "Весна (до посадки)",
+                washing: "Промыть поликарбонат/стекло мягкой губкой тёплой водой с зелёным или хозяйственным мылом; абразивы и хлор запрещены.",
+                disinfection: "При прошлых болезнях — безопасная обработка стен и каркаса «Фармайодом», раствором перекиси или надуксусной кислотой. ВАЖНО: серную шашку НЕЛЬЗЯ в оцинкованной металлической теплице с поликарбонатом (вызывает коррозию цинка и помутнение листов)!",
+                soilWork: "Убрать осенние остатки, заделать перезревшие сидераты, внести компост/золу и пролить тёплой «Триходермой» при t грунта выше +12 °C.",
+                structureCheck: "Проверить саморезы, уплотнители, двери и вернуть термоцилиндры автофорточек. Прогреть землю под плёнкой 7–10 дней.",
+              },
+              {
+                season: "Лето (вегетация)",
+                washing: "При сильном перегреве притенить сеткой 35–45% или слегка прибелить мелом снаружи; регулярно удалять зелёный налёт в стыках.",
+                disinfection: "Вместо жёсткой химии — профилактика сквозным проветриванием, удаление больных листьев и биопрепараты («Фитоспорин», «Фитоверм» по сроку ожидания).",
+                soilWork: "Держать мульчу 5–7 см, не пересушивать и не заливать проходы, контролировать влажность почвы на глубине 10–15 см.",
+                structureCheck: "Ежедневно проверять работу автофорточек и не допускать застоя конденсата к вечеру; осматривать подвязки и шпалеру.",
+              },
+              {
+                season: "Осень (после уборки)",
+                washing: "Тщательно снять все старые верёвки, шпагат, колышки и мульчу; вымыть внутренние стены и борта грядок тёплым мыльным раствором.",
+                disinfection: "Безопасное обеззараживание «Фармайодом»/надуксусной кислотой по инструкции. Не жечь серную шашку на оцинкованном каркасе (серная кислота разрушает цинк и мутит поликарбонат); табачная шашка помогает только от части вредителей, но не от грибков.",
+                soilWork: "Больную ботву вывезти/сжечь (не в компост!). Посеять сидераты (горчица, фацелия, рожь) или раз в 3–4 года заменить верхние 5–10 см грунта.",
+                structureCheck: "Смазать петли, проверить целостность торцевых лент поликарбоната, убрать/подготовить капельный полив на хранение.",
+              },
+              {
+                season: "Зима",
+                washing: "Внутренняя мойка не требуется; при сильном налипании мокрого снега аккуратно сдвигать его мягкой щёткой без острых скребков.",
+                disinfection: "Химия на морозе не работает — лучшая помощь зимой: проветривание в оттепель и естественное промораживание почвы.",
+                soilWork: "На сухих лёгких почвах можно накидать 20–30 см снега внутрь (равномерно), но на сырых тяжёлых суглинках с высоким УГВ — не переувлажнять.",
+                structureCheck: "Обязательно поставить деревянные Т-образные подпорки под конёк/дуги и снять термоцилиндры автофорточек по инструкции производителя.",
+              },
+            ],
+          },
+        }
+      : {}),
   };
 }
 
@@ -930,6 +1260,40 @@ export function mergePassportWithDefaults(
 ): CropPassport {
   const def = buildDefaultPassport(category, hints);
   if (!partial || typeof partial !== "object") return def;
+
+  const mergedTraining = {
+    ...def.trainingAndPruning,
+    ...(partial.trainingAndPruning || {}),
+    generalPrinciples:
+      partial.trainingAndPruning?.generalPrinciples?.trim() ||
+      def.trainingAndPruning.generalPrinciples,
+    varietyNuances:
+      partial.trainingAndPruning?.varietyNuances?.trim() ||
+      def.trainingAndPruning.varietyNuances,
+    trainingVariants:
+      Array.isArray(partial.trainingAndPruning?.trainingVariants) &&
+      partial.trainingAndPruning.trainingVariants.length > 0
+        ? partial.trainingAndPruning.trainingVariants
+        : def.trainingAndPruning.trainingVariants,
+  };
+
+  const mergedCultivationEnvironments = def.cultivationEnvironments
+    ? {
+        openGroundAndTunnel: {
+          ...def.cultivationEnvironments.openGroundAndTunnel,
+          ...(partial.cultivationEnvironments?.openGroundAndTunnel || {}),
+        },
+        greenhouse: {
+          ...def.cultivationEnvironments.greenhouse,
+          ...(partial.cultivationEnvironments?.greenhouse || {}),
+        },
+        greenhouseSeasonalCare:
+          Array.isArray(partial.cultivationEnvironments?.greenhouseSeasonalCare) &&
+          partial.cultivationEnvironments.greenhouseSeasonalCare.length >= 4
+            ? partial.cultivationEnvironments.greenhouseSeasonalCare
+            : def.cultivationEnvironments.greenhouseSeasonalCare,
+      }
+    : partial.cultivationEnvironments;
 
   return {
     profile: { ...def.profile, ...(partial.profile || {}) },
@@ -942,7 +1306,7 @@ export function mergePassportWithDefaults(
         : def.seasonalCare,
     watering: { ...def.watering, ...(partial.watering || {}) },
     feeding: { ...def.feeding, ...(partial.feeding || {}) },
-    trainingAndPruning: { ...def.trainingAndPruning, ...(partial.trainingAndPruning || {}) },
+    trainingAndPruning: mergedTraining,
     pollinationAndFruiting: partial.pollinationAndFruiting
       ? { ...def.pollinationAndFruiting!, ...partial.pollinationAndFruiting }
       : def.pollinationAndFruiting,
@@ -980,6 +1344,9 @@ export function mergePassportWithDefaults(
       simpleScenario:
         partial.beginnerPlan?.simpleScenario?.trim() || def.beginnerPlan.simpleScenario,
     },
+    ...(mergedCultivationEnvironments
+      ? { cultivationEnvironments: mergedCultivationEnvironments }
+      : {}),
     ...(partial._userEdited ? { _userEdited: true } : {}),
   };
 }

@@ -29,6 +29,7 @@ import {
   PASSPORT_TAB_LABELS,
   type PassportTabKey,
 } from "@/lib/crop-standard";
+import { buildPruningSplitCardSvg, getPruningDiagram } from "@/lib/pruning-diagrams";
 import { getRegionMonthTemp } from "@/lib/climate";
 import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
 
@@ -36,13 +37,20 @@ interface Props {
   crop: CropWithRegion;
   region: Region;
   onEdit: () => void;
+  onOpenPruningVariant?: (variantId: string) => void;
 }
 
-export default function CropPassportView({ crop, region, onEdit }: Props) {
+export default function CropPassportView({
+  crop,
+  region,
+  onEdit,
+  onOpenPruningVariant,
+}: Props) {
   const [activeTab, setActiveTab] = useState<PassportTabKey>("basics");
   const [showAll, setShowAll] = useState(false);
   const [showChecklist, setShowChecklist] = useState(false);
   const [seasonIdx, setSeasonIdx] = useState(0);
+  const [ghSeasonIdx, setGhSeasonIdx] = useState(0);
   const [diagQuery, setDiagQuery] = useState("");
 
   const p = crop.passport;
@@ -336,6 +344,99 @@ export default function CropPassportView({ crop, region, onEdit }: Props) {
                 </dl>
               </article>
             </div>
+
+            {/* 18. Open Ground / Tunnel vs Greenhouse & Seasonal Greenhouse Care (Vegetables) */}
+            {p.cultivationEnvironments && (() => {
+              const ce = p.cultivationEnvironments;
+              const safeGhIdx = Math.min(
+                ghSeasonIdx,
+                Math.max(0, ce.greenhouseSeasonalCare.length - 1)
+              );
+              const activeGh = ce.greenhouseSeasonalCare[safeGhIdx];
+              const renderModeRows = (m: typeof ce.greenhouse) => (
+                <dl className="passport-dl">
+                  <div><dt>Сроки посева и высадки</dt><dd>{m.timing}</dd></div>
+                  <div><dt>Подходящие сорта / гибриды</dt><dd>{m.varieties}</dd></div>
+                  <div><dt>Микроклимат и укрытие / проветривание</dt><dd>{m.microclimate}</dd></div>
+                  <div><dt>Полив и подкормки</dt><dd>{m.wateringAndFeeding}</dd></div>
+                  <div><dt>Формировка</dt><dd>{m.training}</dd></div>
+                  <div className="passport-warn-row"><dt>Главные риски</dt><dd>{m.risks}</dd></div>
+                </dl>
+              );
+              return (
+                <article className="passport-card" style={{ marginTop: 16 }}>
+                  <div className="passport-card-head">
+                    <h3>
+                      <Sun size={16} /> {sectionTitle("cultivationEnvironments")}
+                    </h3>
+                    <span className="passport-pill">ОГ / парник + Теплица</span>
+                  </div>
+
+                  <div className="env-compare-grid">
+                    <div className="env-col og">
+                      <h4>🌤 Открытый грунт и парник (дуги)</h4>
+                      {renderModeRows(ce.openGroundAndTunnel)}
+                    </div>
+                    <div className="env-col gh">
+                      <h4>🏡 Теплица (поликарбонат / стекло)</h4>
+                      {renderModeRows(ce.greenhouse)}
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--border)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                      <strong style={{ fontSize: "0.96rem" }}>
+                        Сезонный уход за теплицей (мойка, обработка, грунт, конструкция)
+                      </strong>
+                      <span style={{ fontSize: "0.78rem", color: "#B03026", fontWeight: 700 }}>
+                        ⚠ Серную шашку нельзя в оцинкованной теплице с поликарбонатом!
+                      </span>
+                    </div>
+
+                    {!showAll ? (
+                      <>
+                        <div className="season-pills" role="tablist">
+                          {ce.greenhouseSeasonalCare.map((b, idx) => (
+                            <button
+                              key={b.season}
+                              type="button"
+                              role="tab"
+                              aria-selected={safeGhIdx === idx}
+                              className={`season-pill ${safeGhIdx === idx ? "active" : ""}`}
+                              onClick={() => setGhSeasonIdx(idx)}
+                            >
+                              {b.season}
+                            </button>
+                          ))}
+                        </div>
+                        {activeGh && (
+                          <div className="gh-season-grid">
+                            <div className="gh-season-box"><strong>Мойка покрытия</strong>{activeGh.washing}</div>
+                            <div className="gh-season-box warn"><strong>Обработка и дезинфекция</strong>{activeGh.disinfection}</div>
+                            <div className="gh-season-box"><strong>Почва, ботва и сидераты</strong>{activeGh.soilWork}</div>
+                            <div className="gh-season-box"><strong>Конструкция и микроклимат</strong>{activeGh.structureCheck}</div>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                        {ce.greenhouseSeasonalCare.map((b) => (
+                          <div key={b.season} style={{ background: "var(--bg-canvas)", border: "1px solid var(--border)", borderRadius: 12, padding: 12 }}>
+                            <strong style={{ fontSize: "0.9rem" }}>{b.season}</strong>
+                            <div className="gh-season-grid">
+                              <div className="gh-season-box"><strong>Мойка покрытия</strong>{b.washing}</div>
+                              <div className="gh-season-box warn"><strong>Обработка и дезинфекция</strong>{b.disinfection}</div>
+                              <div className="gh-season-box"><strong>Почва, ботва и сидераты</strong>{b.soilWork}</div>
+                              <div className="gh-season-box"><strong>Конструкция и микроклимат</strong>{b.structureCheck}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })()}
           </div>
         )}
 
@@ -514,8 +615,8 @@ export default function CropPassportView({ crop, region, onEdit }: Props) {
         {showSectionTab("care") && (
           <div className="passport-tab-panel">
             <div className="passport-grid-2">
-              {/* 8. Training & Pruning */}
-              <article className="passport-card">
+              {/* 8. Training & Pruning (Full-width with visual Before/After variant cards) */}
+              <article className="passport-card" style={{ gridColumn: "1 / -1" }}>
                 <div className="passport-card-head">
                   <h3>
                     <Scissors size={16} /> {sectionTitle("trainingAndPruning")}
@@ -525,6 +626,22 @@ export default function CropPassportView({ crop, region, onEdit }: Props) {
                 <div className="passport-regional-guide">
                   <strong>Региональная обрезка ({region.short_name}):</strong> {s.pruning_guide}
                 </div>
+
+                <div className="compare-pair" style={{ marginTop: 10, marginBottom: 12 }}>
+                  <div className="passport-highlight" style={{ margin: 0 }}>
+                    <strong style={{ display: "block", fontSize: "0.75rem", textTransform: "uppercase", color: "var(--forest)", marginBottom: 4 }}>
+                      Общие принципы обрезки
+                    </strong>
+                    <span style={{ fontSize: "0.86rem" }}>{p.trainingAndPruning.generalPrinciples}</span>
+                  </div>
+                  <div className="passport-warn-row" style={{ margin: 0, borderRadius: 10, padding: "10px 12px" }}>
+                    <strong style={{ display: "block", fontSize: "0.75rem", textTransform: "uppercase", marginBottom: 4 }}>
+                      Тонкости сортов и групп
+                    </strong>
+                    <span style={{ fontSize: "0.86rem" }}>{p.trainingAndPruning.varietyNuances}</span>
+                  </div>
+                </div>
+
                 <dl className="passport-dl">
                   <div>
                     <dt>Форма / опора</dt>
@@ -553,6 +670,71 @@ export default function CropPassportView({ crop, region, onEdit }: Props) {
                     <dd>{p.trainingAndPruning.timingAndSafety}</dd>
                   </div>
                 </dl>
+
+                {/* Visual Split Cards for Every Training Variant */}
+                {p.trainingAndPruning.trainingVariants?.length > 0 && (
+                  <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--border)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                      <strong style={{ fontSize: "0.96rem" }}>
+                        Наглядные варианты формировки ({p.trainingAndPruning.trainingVariants.length})
+                      </strong>
+                      <span style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>
+                        Нажмите кнопку на карточке, чтобы двигать ползунок «До / После» на этом же растении
+                      </span>
+                    </div>
+                    <div className="training-variants-grid">
+                      {p.trainingAndPruning.trainingVariants.map((v, idx) => {
+                        const diag = getPruningDiagram(v.diagramKey);
+                        const splitSvg = buildPruningSplitCardSvg(diag, `p${crop.id}_${idx}`);
+                        return (
+                          <div key={v.id} className="training-variant-card">
+                            <div
+                              className="training-card-preview"
+                              dangerouslySetInnerHTML={{ __html: splitSvg }}
+                            />
+                            <div className="training-card-body">
+                              <div className="training-card-head">
+                                <strong style={{ fontSize: "0.98rem" }}>{v.name}</strong>
+                                <span className="passport-pill">{v.heightOrScale}</span>
+                              </div>
+                              <div style={{ fontSize: "0.78rem", color: "var(--ink-muted)" }}>
+                                <strong>Кому подходит:</strong> {v.bestFor}
+                              </div>
+                              <p style={{ fontSize: "0.83rem", color: "var(--ink-secondary)", margin: 0 }}>
+                                {v.summary}
+                              </p>
+                              <ol className="pruning-steps-ol" style={{ fontSize: "0.8rem" }}>
+                                {v.steps.map((st, sIdx) => (
+                                  <li key={sIdx}>{st}</li>
+                                ))}
+                              </ol>
+                              <div className="compare-pair" style={{ fontSize: "0.78rem" }}>
+                                <div className="compare-good">
+                                  <strong>Плюсы</strong>
+                                  <span>{v.pros}</span>
+                                </div>
+                                <div className="compare-bad">
+                                  <strong>Ограничения</strong>
+                                  <span>{v.cons}</span>
+                                </div>
+                              </div>
+                              {onOpenPruningVariant && (
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  style={{ marginTop: "auto", width: "100%" }}
+                                  onClick={() => onOpenPruningVariant(v.id)}
+                                >
+                                  ⇆ Двигать ползунок До / После ↑
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </article>
 
               {/* 10. Pests & Diseases */}

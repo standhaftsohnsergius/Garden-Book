@@ -59,15 +59,18 @@ try {
       "--esModuleInterop",
       "--skipLibCheck",
       "src/lib/crop-standard.ts",
+      "src/lib/pruning-diagrams.ts",
       "src/lib/passports/index.ts",
     ],
     { cwd: ROOT, stdio: "inherit" },
   );
 
   const { evaluateCropCompleteness } = require(path.join(BUILD_DIR, "crop-standard.js"));
+  const { PRUNING_DIAGRAMS } = require(path.join(BUILD_DIR, "pruning-diagrams.js"));
   const { SEED_CROP_PASSPORTS } = require(path.join(BUILD_DIR, "passports", "index.js"));
 
   let failed = false;
+  let variantCount = 0;
   console.log("=== Crop Passport Completeness Check ===");
   for (const [slug, category] of Object.entries(SEED_CATEGORY_MAP)) {
     const passport = SEED_CROP_PASSPORTS[slug];
@@ -78,16 +81,30 @@ try {
     }
     const res = evaluateCropCompleteness(category, passport);
     const missing = res.items.filter((i) => i.required && !i.filled).map((i) => `${i.number}.${i.id} (${i.detail})`);
+    const variants = passport.trainingAndPruning?.trainingVariants || [];
+    const badKeys = [];
+    for (const v of variants) {
+      variantCount += 1;
+      if (!v.diagramKey || !PRUNING_DIAGRAMS[v.diagramKey]) {
+        badKeys.push(`${v.id || v.name}:${v.diagramKey || "empty"}`);
+      }
+    }
+    if (badKeys.length) {
+      failed = true;
+    }
+    const ok = res.percent === 100 && badKeys.length === 0;
     console.log(
-      `${res.percent === 100 ? "PASS" : "FAIL"} ${slug.padEnd(12)} [${category.padEnd(12)}] ${res.completed}/${res.total} (${res.percent}%)${missing.length ? " missing: " + missing.join(", ") : ""}`,
+      `${ok ? "PASS" : "FAIL"} ${slug.padEnd(12)} [${category.padEnd(12)}] ${res.completed}/${res.total} (${res.percent}%) variants=${variants.length}${missing.length ? " missing: " + missing.join(", ") : ""}${badKeys.length ? " badDiagramKeys: " + badKeys.join(", ") : ""}`,
     );
     if (res.percent < 100) {
       failed = true;
     }
   }
+  const diagramKeys = Object.keys(PRUNING_DIAGRAMS);
+  console.log(`=== Pruning Diagrams: ${diagramKeys.length} defined, ${variantCount} referenced ===`);
   if (failed) {
     process.exitCode = 1;
-    throw new Error("One or more crop passports are below 100% completeness.");
+    throw new Error("One or more crop passports are below 100% completeness or reference missing pruning diagrams.");
   }
 
   // Inject into docs/index.html
@@ -100,14 +117,29 @@ try {
     throw new Error("Could not find PASSPORTS_START / PASSPORTS_END markers in docs/index.html");
   }
   const safeJson = JSON.stringify(SEED_CROP_PASSPORTS).replace(/<\//g, "<\\/");
-  const updatedDocs =
+  let updatedDocs =
     docsHtml.slice(0, sIdx) +
     `${startMarker}\n    const PASSPORTS = ${safeJson};\n    ${endMarker}` +
     docsHtml.slice(eIdx + endMarker.length);
 
+  const dStartMarker = "/* PRUNING_DIAGRAMS_START */";
+  const dEndMarker = "/* PRUNING_DIAGRAMS_END */";
+  const dsIdx = updatedDocs.indexOf(dStartMarker);
+  const deIdx = updatedDocs.indexOf(dEndMarker);
+  if (dsIdx === -1 || deIdx === -1 || deIdx <= dsIdx) {
+    throw new Error("Could not find PRUNING_DIAGRAMS_START / PRUNING_DIAGRAMS_END markers in docs/index.html");
+  }
+  const safeDiagJson = JSON.stringify(PRUNING_DIAGRAMS).replace(/<\//g, "<\\/");
+  updatedDocs =
+    updatedDocs.slice(0, dsIdx) +
+    `${dStartMarker}\n    const PRUNING_DIAGRAMS = ${safeDiagJson};\n    ${dEndMarker}` +
+    updatedDocs.slice(deIdx + dEndMarker.length);
+
   fs.writeFileSync(DOCS_HTML, updatedDocs, "utf8");
   checkInlineScripts(DOCS_HTML);
-  console.log(`Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports JSON, JS syntax OK)`);
+  console.log(
+    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports JSON, ${(safeDiagJson.length / 1024).toFixed(1)} KB pruning diagrams JSON, JS syntax OK)`,
+  );
 
   // Rebuild standalone artifact if present
   if (fs.existsSync(STANDALONE_HTML)) {
@@ -116,14 +148,21 @@ try {
     if (!photosMatch) {
       throw new Error(`Could not extract embedded PHOTOS map from ${STANDALONE_HTML}`);
     }
-    let standalone = updatedDocs
+    const standalone = updatedDocs
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${photosMatch[1]};`);
+
+    if (/fonts\.(?:googleapis|gstatic)\.com/i.test(standalone)) {
+      throw new Error("Google Fonts reference remained in standalone Garden-Book.html!");
+    }
 
     fs.writeFileSync(STANDALONE_HTML, standalone, "utf8");
     checkInlineScripts(STANDALONE_HTML);
     const mb = fs.statSync(STANDALONE_HTML).size / (1024 * 1024);
-    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, JS syntax OK)`);
+    if (mb >= 12) {
+      throw new Error(`Standalone artifact too large: ${mb.toFixed(2)} MB (limit 12 MB)`);
+    }
+    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, 0 Google Fonts refs, JS syntax OK)`);
   } else {
     console.log(`Skipped standalone artifact (not found at ${STANDALONE_HTML})`);
   }

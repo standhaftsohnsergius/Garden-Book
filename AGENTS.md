@@ -18,14 +18,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Garden-Book: Обязательный стандарт карточки культуры
 
-Каждая садовая культура в **Garden-Book** (существующая и любая новая, добавляемая в код или через UI/API) должна соответствовать единому стандарту и чеклисту **15–17 разделов**, зафиксированному в:
+Каждая садовая культура в **Garden-Book** (существующая и любая новая, добавляемая в код или через UI/API) должна соответствовать единому стандарту и чеклисту **16–17 разделов**, зафиксированному в:
 
-- `docs/CROP_CARD_STANDARD.md` — полные редакционные требования, таблица разделов по категориям и чеклист из 17 пунктов.
-- `src/lib/crop-standard.ts` — TypeScript-схема `CropPassport`, декларация `CROP_STANDARD_SECTIONS`, валидатор `evaluateCropCompleteness()` и генератор шаблонов `buildDefaultPassport()` / `mergePassportWithDefaults()`.
-- `src/lib/passports/` — полные практические паспорта встроенных культур (100% по чеклисту).
-- `scripts/sync-static-passports.mjs` — обязательная проверка полноты (100% у каждой seed-культуры) и синхронизация паспортов в `docs/index.html` и автономный артефакт `Garden-Book.html`.
+- `docs/CROP_CARD_STANDARD.md` — полные редакционные требования, матрица из 18 разделов (овощи — **16/16** с разделом 18 ОГ/парник vs Теплица + 4 сезона ухода за теплицей; ягодные/декоративные — **16/16**; плодовые деревья и виноград — **17/17**) и список запрещённых агрономических мифов.
+- `src/lib/crop-standard.ts` — TypeScript-схема `CropPassport`, `TrainingVariant`, `CultivationEnvironments`, декларация `CROP_STANDARD_SECTIONS`, валидатор `evaluateCropCompleteness()` и генератор шаблонов `buildDefaultPassport()` / `mergePassportWithDefaults()`.
+- `src/lib/pruning-diagrams.ts` — библиотека ботанических SVG-диаграмм «До / После» (строго один и тот же фон и скелет в обоих слоях, уникальные префиксы ID градиентов и `<clipPath>`).
+- `src/lib/passports/` — полные проверенные паспорта встроенных культур (100% по чеклисту).
+- `scripts/sync-static-passports.mjs` — обязательная проверка полноты (100% у каждой seed-культуры + существование каждого `diagramKey` в `PRUNING_DIAGRAMS`) и синхронизация в `docs/index.html` и автономный `Garden-Book.html`.
 
-При добавлении или изменении культур всегда проверяйте:
-1. `node scripts/sync-static-passports.mjs` (0 культур ниже 100% по чеклисту, `JS syntax OK`).
+При добавлении или изменении культур проверяйте агрономические факты (никакой серной шашки в оцинкованной поликарбонатной теплице; не стричь концы однолетних у кустовидной вишни и верхушки красной смородины; при ослеплении огурца 1–4 узлов оставлять листья, а пчёлоопыляемые в ОГ не ослеплять; виноград резать осенью после листопада; клубнику НСД не скашивать под корень) и всегда запускайте:
+1. `node scripts/sync-static-passports.mjs` (0 культур ниже 100%, все `diagramKey` валидны, `JS syntax OK`).
 2. `npx tsc --noEmit && npm run build`.
 

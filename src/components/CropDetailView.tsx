@@ -45,6 +45,9 @@ export default function CropDetailView({
 }: Props) {
   const [studioTab, setStudioTab] = useState<StudioTab>("season");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(
+    crop.passport.trainingAndPruning.trainingVariants?.[0]?.id || ""
+  );
 
   const s = crop.schedule;
 
@@ -187,7 +190,7 @@ export default function CropDetailView({
       </section>
 
       {/* Interactive Dynamic Visuals & Media Studio */}
-      <section className="visual-studio" aria-label="Интерактивные схемы и медиа">
+      <section className="visual-studio" id="visual-studio" aria-label="Интерактивные схемы и медиа">
         <div className="studio-tabs" role="tablist">
           <button
             type="button"
@@ -207,7 +210,7 @@ export default function CropDetailView({
             onClick={() => setStudioTab("pruning")}
             id="tab-pruning"
           >
-            <Scissors size={16} /> Анимация обрезки
+            <Scissors size={16} /> Обрезка До / После
           </button>
           <button
             type="button"
@@ -236,7 +239,12 @@ export default function CropDetailView({
             <SeasonCycleSlider crop={crop} region={region} initialMonth={initialMonth} />
           )}
           {studioTab === "pruning" && (
-            <PruningAnimator crop={crop} regionName={region.short_name} />
+            <PruningAnimator
+              crop={crop}
+              regionName={region.short_name}
+              selectedVariantId={selectedVariantId}
+              onSelectVariant={setSelectedVariantId}
+            />
           )}
           {studioTab === "planting" && (
             <PlantingCrossSection crop={crop} regionName={region.short_name} />
@@ -251,8 +259,17 @@ export default function CropDetailView({
         </div>
       </section>
 
-      {/* Full 15–17 Section Agronomic Passport */}
-      <CropPassportView crop={crop} region={region} onEdit={() => onEdit(crop)} />
+      {/* Full 16–17 Section Agronomic Passport */}
+      <CropPassportView
+        crop={crop}
+        region={region}
+        onEdit={() => onEdit(crop)}
+        onOpenPruningVariant={(variantId) => {
+          setSelectedVariantId(variantId);
+          setStudioTab("pruning");
+          document.getElementById("visual-studio")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
     </div>
   );
 }

@@ -552,6 +552,139 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                   </div>
                 </div>
               </div>
+
+              {category === "vegetables" && passport.cultivationEnvironments && (
+                <div className="form-section-box">
+                  <strong className="form-section-title">
+                    18. Открытый грунт / парник vs Теплица (обязательно для овощей)
+                  </strong>
+                  <p style={{ fontSize: "0.78rem", color: "var(--ink-muted)", marginBottom: 8 }}>
+                    4-сезонный график мойки, обработки (без серной шашки в оцинкованных теплицах!), грунта и зимних подпорок заполняется автоматически по шаблону категории.
+                  </p>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label>ОГ / парник: сроки</label>
+                      <input
+                        className="form-input"
+                        value={passport.cultivationEnvironments.openGroundAndTunnel.timing}
+                        onChange={(e) => {
+                          setPassportDirty(true);
+                          setPassport((prev) => ({
+                            ...prev,
+                            cultivationEnvironments: {
+                              ...prev.cultivationEnvironments!,
+                              openGroundAndTunnel: {
+                                ...prev.cultivationEnvironments!.openGroundAndTunnel,
+                                timing: e.target.value,
+                              },
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Теплица: сроки</label>
+                      <input
+                        className="form-input"
+                        value={passport.cultivationEnvironments.greenhouse.timing}
+                        onChange={(e) => {
+                          setPassportDirty(true);
+                          setPassport((prev) => ({
+                            ...prev,
+                            cultivationEnvironments: {
+                              ...prev.cultivationEnvironments!,
+                              greenhouse: {
+                                ...prev.cultivationEnvironments!.greenhouse,
+                                timing: e.target.value,
+                              },
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>ОГ / парник: сорта и гибриды</label>
+                      <input
+                        className="form-input"
+                        value={passport.cultivationEnvironments.openGroundAndTunnel.varieties}
+                        onChange={(e) => {
+                          setPassportDirty(true);
+                          setPassport((prev) => ({
+                            ...prev,
+                            cultivationEnvironments: {
+                              ...prev.cultivationEnvironments!,
+                              openGroundAndTunnel: {
+                                ...prev.cultivationEnvironments!.openGroundAndTunnel,
+                                varieties: e.target.value,
+                              },
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Теплица: сорта и гибриды</label>
+                      <input
+                        className="form-input"
+                        value={passport.cultivationEnvironments.greenhouse.varieties}
+                        onChange={(e) => {
+                          setPassportDirty(true);
+                          setPassport((prev) => ({
+                            ...prev,
+                            cultivationEnvironments: {
+                              ...prev.cultivationEnvironments!,
+                              greenhouse: {
+                                ...prev.cultivationEnvironments!.greenhouse,
+                                varieties: e.target.value,
+                              },
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>ОГ / парник: главные риски</label>
+                      <input
+                        className="form-input"
+                        value={passport.cultivationEnvironments.openGroundAndTunnel.risks}
+                        onChange={(e) => {
+                          setPassportDirty(true);
+                          setPassport((prev) => ({
+                            ...prev,
+                            cultivationEnvironments: {
+                              ...prev.cultivationEnvironments!,
+                              openGroundAndTunnel: {
+                                ...prev.cultivationEnvironments!.openGroundAndTunnel,
+                                risks: e.target.value,
+                              },
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Теплица: главные риски</label>
+                      <input
+                        className="form-input"
+                        value={passport.cultivationEnvironments.greenhouse.risks}
+                        onChange={(e) => {
+                          setPassportDirty(true);
+                          setPassport((prev) => ({
+                            ...prev,
+                            cultivationEnvironments: {
+                              ...prev.cultivationEnvironments!,
+                              greenhouse: {
+                                ...prev.cultivationEnvironments!.greenhouse,
+                                risks: e.target.value,
+                              },
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -737,7 +870,48 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                     <label>Нельзя удалять без понимания</label>
                     <input className="form-input" value={passport.trainingAndPruning.mustNotRemove} onChange={(e) => patchGroup("trainingAndPruning", { mustNotRemove: e.target.value })} />
                   </div>
+                  <div className="form-field full">
+                    <label>Общие принципы обрезки</label>
+                    <textarea className="form-textarea" style={{ minHeight: 54 }} value={passport.trainingAndPruning.generalPrinciples} onChange={(e) => patchGroup("trainingAndPruning", { generalPrinciples: e.target.value })} />
+                  </div>
+                  <div className="form-field full">
+                    <label>Тонкости сортов и групп</label>
+                    <textarea className="form-textarea" style={{ minHeight: 54 }} value={passport.trainingAndPruning.varietyNuances} onChange={(e) => patchGroup("trainingAndPruning", { varietyNuances: e.target.value })} />
+                  </div>
                 </div>
+                {passport.trainingAndPruning.trainingVariants?.length > 0 && (
+                  <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    {passport.trainingAndPruning.trainingVariants.slice(0, 2).map((v, vIdx) => (
+                      <div key={v.id} className="form-sub-card">
+                        <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--forest)", marginBottom: 4 }}>
+                          Вариант формировки #{vIdx + 1} (схема: {v.diagramKey})
+                        </div>
+                        <input
+                          className="form-input"
+                          style={{ marginBottom: 6 }}
+                          value={v.name}
+                          onChange={(e) => {
+                            const next = passport.trainingAndPruning.trainingVariants.map((item, i) =>
+                              i === vIdx ? { ...item, name: e.target.value } : item
+                            );
+                            patchGroup("trainingAndPruning", { trainingVariants: next });
+                          }}
+                        />
+                        <textarea
+                          className="form-textarea"
+                          style={{ minHeight: 48 }}
+                          value={v.summary}
+                          onChange={(e) => {
+                            const next = passport.trainingAndPruning.trainingVariants.map((item, i) =>
+                              i === vIdx ? { ...item, summary: e.target.value } : item
+                            );
+                            patchGroup("trainingAndPruning", { trainingVariants: next });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="form-section-box">
