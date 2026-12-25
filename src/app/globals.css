@@ -2701,6 +2701,95 @@ button {
   }
 }
 
+.group-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.group-guide-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  line-height: 1.48;
+}
+
+.group-guide-card h3 {
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--forest);
+}
+
+.group-crop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.group-crop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.group-crop-chip:hover {
+  background: var(--forest-soft);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.beginner-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
+  background: rgba(31, 61, 46, 0.03);
+}
+
+.beginner-rule-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 0.82rem;
+  line-height: 1.44;
+}
+
+.beginner-rule-card strong {
+  display: block;
+  color: var(--forest);
+  margin-bottom: 4px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 960px) {
+  .group-guide-grid,
+  .beginner-rules-grid {
+    grid-template-columns: 1fr;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
 .gh-season-box {
   background: var(--bg-surface);
   border: 1px solid var(--border);

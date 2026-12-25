@@ -33,6 +33,17 @@ const SEED_CATEGORY_MAP = {
   dill: "vegetables",
   "lettuce-arugula": "vegetables",
   "herbs-greens": "vegetables",
+  "duke-cherry": "fruit_trees",
+  "sweet-cherry": "fruit_trees",
+  plum: "fruit_trees",
+  "cherry-plum": "fruit_trees",
+  apricot: "fruit_trees",
+  peach: "fruit_trees",
+  mulberry: "fruit_trees",
+  "red-currant": "berry_bushes",
+  gooseberry: "berry_bushes",
+  honeysuckle: "berry_bushes",
+  "sea-buckthorn": "berry_bushes",
 };
 
 function checkInlineScripts(filePath) {
@@ -54,6 +65,64 @@ function checkInlineScripts(filePath) {
   });
 }
 
+function optimizeStandalonePhotos(photosMap) {
+  const tmpJsonIn = path.join(os.tmpdir(), "gb-standalone-photos-in.json");
+  const tmpJsonOut = path.join(os.tmpdir(), "gb-standalone-photos-out.json");
+  fs.writeFileSync(tmpJsonIn, JSON.stringify(photosMap), "utf8");
+  const py = `
+import base64, io, json
+from PIL import Image, ImageSequence
+
+with open(${JSON.stringify(tmpJsonIn)}, "r", encoding="utf-8") as f:
+    photos = json.load(f)
+
+reencoded_covers = 0
+reencoded_gifs = 0
+
+for k, uri in list(photos.items()):
+    if not isinstance(uri, str) or not uri.startswith("data:image/"):
+        continue
+    header, b64 = uri.split(",", 1)
+    if k.startswith("gif_") and len(uri) > 450 * 1024:
+        raw = base64.b64decode(b64)
+        im = Image.open(io.BytesIO(raw))
+        frames = [fr.convert("RGB").resize((360, 270), Image.Resampling.LANCZOS) for i, fr in enumerate(ImageSequence.Iterator(im)) if i % 2 == 0][:12]
+        if not frames:
+            continue
+        pal_frames = [fr.quantize(colors=96, method=Image.Quantize.MEDIANCUT) for fr in frames]
+        dur = max(120, int(im.info.get("duration", 150)) * 2)
+        out = io.BytesIO()
+        pal_frames[0].save(out, format="GIF", save_all=True, append_images=pal_frames[1:], loop=0, duration=dur, optimize=True, disposal=2)
+        new_uri = "data:image/gif;base64," + base64.b64encode(out.getvalue()).decode("ascii")
+        if len(new_uri) < len(uri):
+            photos[k] = new_uri
+            reencoded_gifs += 1
+    elif header.startswith("data:image/jpeg") and "_m" not in k and len(uri) > 62 * 1024:
+        raw = base64.b64decode(b64)
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        if im.size[0] > 480 or im.size[1] > 360:
+            im = im.resize((480, 360), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        im.save(out, format="JPEG", quality=70, optimize=True, progressive=True)
+        new_uri = "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode("ascii")
+        if len(new_uri) < len(uri):
+            photos[k] = new_uri
+            reencoded_covers += 1
+
+with open(${JSON.stringify(tmpJsonOut)}, "w", encoding="utf-8") as f:
+    json.dump(photos, f, ensure_ascii=False, separators=(",", ":"))
+print(f"standalone_opt: covers={reencoded_covers}, gifs={reencoded_gifs}")
+`;
+  try {
+    const out = execFileSync("python3", ["-c", py], { encoding: "utf8" }).trim();
+    const optimized = JSON.parse(fs.readFileSync(tmpJsonOut, "utf8"));
+    return { optimized, log: out };
+  } finally {
+    fs.rmSync(tmpJsonIn, { force: true });
+    fs.rmSync(tmpJsonOut, { force: true });
+  }
+}
+
 try {
   fs.rmSync(BUILD_DIR, { recursive: true, force: true });
   execFileSync(
@@ -72,6 +141,7 @@ try {
       "src/lib/pruning-diagrams.ts",
       "src/lib/regional-season.ts",
       "src/lib/compost-organics.ts",
+      "src/lib/garden-groups.ts",
       "src/lib/passports/index.ts",
     ],
     { cwd: ROOT, stdio: "inherit" },
@@ -81,6 +151,7 @@ try {
   const { PRUNING_DIAGRAMS } = require(path.join(BUILD_DIR, "pruning-diagrams.js"));
   const { CROP_REGION_NUANCES } = require(path.join(BUILD_DIR, "regional-season.js"));
   const { COMPOST_ORGANICS_DATA } = require(path.join(BUILD_DIR, "compost-organics.js"));
+  const { GARDEN_GROUPS_GUIDE, BEGINNER_ORCHARD_RULES, GARDEN_GROUPS_DATA } = require(path.join(BUILD_DIR, "garden-groups.js"));
   const { SEED_CROP_PASSPORTS } = require(path.join(BUILD_DIR, "passports", "index.js"));
 
   const ARCHETYPES = ["central", "south", "ural", "siberia", "northwest"];
@@ -126,7 +197,7 @@ try {
     }
     const ok = res.percent === 100 && badKeys.length === 0 && badRegions.length === 0;
     console.log(
-      `${ok ? "PASS" : "FAIL"} ${slug.padEnd(12)} [${category.padEnd(12)}] ${res.completed}/${res.total} (${res.percent}%) variants=${variants.length} regions=${5 - badRegions.length}/5${missing.length ? " missing: " + missing.join(", ") : ""}${badKeys.length ? " badDiagramKeys: " + badKeys.join(", ") : ""}${badRegions.length ? " badRegions: " + badRegions.join(", ") : ""}`,
+      `${ok ? "PASS" : "FAIL"} ${slug.padEnd(15)} [${category.padEnd(12)}] ${res.completed}/${res.total} (${res.percent}%) variants=${variants.length} regions=${5 - badRegions.length}/5${missing.length ? " missing: " + missing.join(", ") : ""}${badKeys.length ? " badDiagramKeys: " + badKeys.join(", ") : ""}${badRegions.length ? " badRegions: " + badRegions.join(", ") : ""}`,
     );
     if (res.percent < 100) {
       failed = true;
@@ -136,6 +207,12 @@ try {
   const expectedNuances = Object.keys(SEED_CATEGORY_MAP).length * ARCHETYPES.length;
   console.log(`=== Pruning Diagrams: ${diagramKeys.length} defined, ${variantCount} referenced ===`);
   console.log(`=== Regional Nuances: ${nuanceCount}/${expectedNuances} validated ===`);
+  const ggCount = GARDEN_GROUPS_GUIDE?.length || 0;
+  const brCount = BEGINNER_ORCHARD_RULES?.length || 0;
+  console.log(`=== Garden Groups: groups=${ggCount}, rules=${brCount} ===`);
+  if (ggCount !== 6 || brCount < 6) {
+    failed = true;
+  }
 
   const manureCount = COMPOST_ORGANICS_DATA?.animalManures?.length || 0;
   const plantCount = COMPOST_ORGANICS_DATA?.plantDiyFertilizers?.length || 0;
@@ -154,7 +231,7 @@ try {
 
   if (failed || nuanceCount !== expectedNuances) {
     process.exitCode = 1;
-    throw new Error(`Validation failed: passport completeness, pruning diagrams, ${expectedNuances} regional nuances, or compost/organics incomplete.`);
+    throw new Error(`Validation failed: passport completeness, pruning diagrams, ${expectedNuances} regional nuances, garden groups, or compost/organics incomplete.`);
   }
 
   // Inject into docs/index.html
@@ -211,10 +288,23 @@ try {
     `${cStartMarker}\n    const COMPOST_ORGANICS_DATA = ${safeCompostJson};\n    ${cEndMarker}` +
     updatedDocs.slice(ceIdx + cEndMarker.length);
 
+  const gStartMarker = "/* GARDEN_GROUPS_START */";
+  const gEndMarker = "/* GARDEN_GROUPS_END */";
+  const gsIdx = updatedDocs.indexOf(gStartMarker);
+  const geIdx = updatedDocs.indexOf(gEndMarker);
+  if (gsIdx === -1 || geIdx === -1 || geIdx <= gsIdx) {
+    throw new Error("Could not find GARDEN_GROUPS_START / GARDEN_GROUPS_END markers in docs/index.html");
+  }
+  const safeGroupsJson = JSON.stringify(GARDEN_GROUPS_DATA).replace(/<\//g, "<\\/");
+  updatedDocs =
+    updatedDocs.slice(0, gsIdx) +
+    `${gStartMarker}\n    const GARDEN_GROUPS_DATA = ${safeGroupsJson};\n    ${gEndMarker}` +
+    updatedDocs.slice(geIdx + gEndMarker.length);
+
   fs.writeFileSync(DOCS_HTML, updatedDocs, "utf8");
   checkInlineScripts(DOCS_HTML);
   console.log(
-    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports, ${(safeDiagJson.length / 1024).toFixed(1)} KB diagrams, ${(safeRegJson.length / 1024).toFixed(1)} KB regional nuances, ${(safeCompostJson.length / 1024).toFixed(1)} KB compost/organics, JS syntax OK)`,
+    `Updated ${DOCS_HTML} (${(safeJson.length / 1024).toFixed(1)} KB passports, ${(safeDiagJson.length / 1024).toFixed(1)} KB diagrams, ${(safeRegJson.length / 1024).toFixed(1)} KB regional nuances, ${(safeCompostJson.length / 1024).toFixed(1)} KB compost/organics, ${(safeGroupsJson.length / 1024).toFixed(1)} KB garden groups, JS syntax OK)`,
   );
 
   // Rebuild standalone artifact if present
@@ -250,7 +340,8 @@ try {
         }
       }
     }
-    const mergedPhotosStr = JSON.stringify(mergedPhotos);
+    const { optimized, log: optLog } = optimizeStandalonePhotos(mergedPhotos);
+    const mergedPhotosStr = JSON.stringify(optimized);
     const standalone = updatedDocs
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${mergedPhotosStr};`);
@@ -265,7 +356,7 @@ try {
     if (mb >= 12) {
       throw new Error(`Standalone artifact too large: ${mb.toFixed(2)} MB (limit 12 MB)`);
     }
-    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} embedded photos, 0 Google Fonts refs, JS syntax OK)`);
+    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} embedded photos, ${optLog}, 0 Google Fonts refs, JS syntax OK)`);
   } else {
     console.log(`Skipped standalone artifact (not found at ${STANDALONE_HTML})`);
   }

@@ -12,6 +12,7 @@ import {
 } from "@/lib/types";
 
 import { getRegionMonthTemp } from "@/lib/climate";
+import { GARDEN_GROUPS_GUIDE, BEGINNER_ORCHARD_RULES } from "@/lib/garden-groups";
 
 interface Props {
   crops: CropWithRegion[];
@@ -346,6 +347,87 @@ export default function SummaryCalendarView({ crops, region, onSelectCrop }: Pro
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Garden-Group Logic & Beginner Orchard Plan (from user's note) */}
+      <section className="matrix-card">
+        <div className="matrix-header">
+          <div>
+            <h2 style={{ fontSize: "1.35rem" }}>Логика ухода по садовым группам и план новичка</h2>
+            <p style={{ fontSize: "0.83rem", color: "var(--ink-secondary)" }}>
+              Почему семечковые, косточковые, ягодные кустарники, малина, клубника и шелковица обслуживаются по-разному.
+            </p>
+          </div>
+        </div>
+
+        <div className="group-guide-grid">
+          {GARDEN_GROUPS_GUIDE.map((g) => {
+            const groupCrops = g.cropSlugs
+              .map((slug) => crops.find((c) => c.slug === slug))
+              .filter((c): c is CropWithRegion => Boolean(c));
+            return (
+              <article key={g.id} className="group-guide-card">
+                <h3>
+                  <span>{g.icon}</span> {g.name}
+                </h3>
+                {groupCrops.length > 0 && (
+                  <div className="group-crop-chips">
+                    {groupCrops.map((crop) => (
+                      <button
+                        key={crop.id}
+                        type="button"
+                        className="group-crop-chip"
+                        onClick={() => onSelectCrop(crop)}
+                      >
+                        {crop.name.split(" (")[0]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div>
+                  <strong style={{ color: "var(--ink-muted)", fontSize: "0.73rem", textTransform: "uppercase" }}>
+                    Что объединяет
+                  </strong>
+                  <div>{g.commonTraits}</div>
+                </div>
+                <div>
+                  <strong style={{ color: "var(--forest)", fontSize: "0.73rem", textTransform: "uppercase" }}>
+                    Главный подход к обслуживанию
+                  </strong>
+                  <div>{g.mainApproach}</div>
+                </div>
+                <div>
+                  <strong style={{ color: "var(--ink-muted)", fontSize: "0.73rem", textTransform: "uppercase" }}>
+                    Общая логика ухода
+                  </strong>
+                  <div>{g.groupLogic}</div>
+                </div>
+                <div>
+                  <strong style={{ color: "#8C5D34", fontSize: "0.73rem", textTransform: "uppercase" }}>
+                    Что разделять внутри группы
+                  </strong>
+                  <div>{g.differentiateBy}</div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div style={{ padding: "12px 20px 0", borderTop: "1px solid var(--border)" }}>
+          <h3 style={{ fontSize: "1.05rem", color: "var(--forest)" }}>
+            Минимальный безопасный план для новичка
+          </h3>
+        </div>
+        <div className="beginner-rules-grid">
+          {BEGINNER_ORCHARD_RULES.map((rule, idx) => (
+            <div key={rule.title} className="beginner-rule-card">
+              <strong>
+                {idx + 1}. {rule.title}
+              </strong>
+              <div>{rule.detail}</div>
+            </div>
+          ))}
         </div>
       </section>
     </div>

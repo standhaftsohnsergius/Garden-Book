@@ -25,6 +25,21 @@ import {
   PEPPER_HOT_PASSPORT,
   PEPPER_SWEET_PASSPORT,
 } from "./vegetables-herbs";
+import {
+  APRICOT_PASSPORT,
+  CHERRY_PLUM_PASSPORT,
+  DUKE_CHERRY_PASSPORT,
+  MULBERRY_PASSPORT,
+  PEACH_PASSPORT,
+  PLUM_PASSPORT,
+  SWEET_CHERRY_PASSPORT,
+} from "./stone-fruits";
+import {
+  GOOSEBERRY_PASSPORT,
+  HONEYSUCKLE_PASSPORT,
+  RED_CURRANT_PASSPORT,
+  SEA_BUCKTHORN_PASSPORT,
+} from "./berry-bushes-extra";
 
 export const SEED_CROP_PASSPORTS: Record<string, CropPassport> = {
   apple: APPLE_PASSPORT,
@@ -47,6 +62,17 @@ export const SEED_CROP_PASSPORTS: Record<string, CropPassport> = {
   dill: DILL_PASSPORT,
   "lettuce-arugula": LETTUCE_ARUGULA_PASSPORT,
   "herbs-greens": HERBS_GREENS_PASSPORT,
+  "duke-cherry": DUKE_CHERRY_PASSPORT,
+  "sweet-cherry": SWEET_CHERRY_PASSPORT,
+  plum: PLUM_PASSPORT,
+  "cherry-plum": CHERRY_PLUM_PASSPORT,
+  apricot: APRICOT_PASSPORT,
+  peach: PEACH_PASSPORT,
+  mulberry: MULBERRY_PASSPORT,
+  "red-currant": RED_CURRANT_PASSPORT,
+  gooseberry: GOOSEBERRY_PASSPORT,
+  honeysuckle: HONEYSUCKLE_PASSPORT,
+  "sea-buckthorn": SEA_BUCKTHORN_PASSPORT,
 };
 
 export function getSeedPassport(
