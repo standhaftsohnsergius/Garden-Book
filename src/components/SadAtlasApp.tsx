@@ -31,6 +31,7 @@ import {
   getRegionMonthTemp,
   getRussianDateInfo,
   getSeasonAlmanac,
+  hasShelterPhotoForMonth,
   isShelterSeasonMonth,
   SeasonKey,
 } from "@/lib/climate";
@@ -179,10 +180,11 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const isCatalogShelterSeason = isShelterSeasonMonth(catalogMonth);
 
   function getMonthCardVisual(crop: CropWithRegion): { src: string; sheltered: boolean } {
-    const sheltered =
+    const wantsShelter =
       isCatalogShelterSeason &&
       (catalogShelterMode === "on" ||
         (catalogShelterMode === "auto" && isCatalogWinter && crop.schedule.winter_shelter_required));
+    const sheltered = wantsShelter && hasShelterPhotoForMonth(crop.slug, catalogMonth);
     const src = getCropMonthPhoto(crop.slug, crop.cover_image, catalogMonth, sheltered);
     return { src, sheltered };
   }

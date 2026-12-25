@@ -6,6 +6,7 @@ import { CropWithRegion, MONTH_FULL, MONTH_SHORT, Region } from "@/lib/types";
 import {
   getCropMonthPhoto,
   getRegionMonthTemp,
+  hasShelterPhotoForMonth,
   isShelterSeasonMonth,
   MONTH_VISUAL_HINTS,
   SHELTER_MONTH_HINTS,
@@ -64,12 +65,12 @@ export default function SeasonCycleSlider({
     vp.stages[0];
 
   const isWinter = month === 12 || month <= 2;
-  const hasShelterToggle = isShelterSeasonMonth(month);
+  const hasShelterToggle = isShelterSeasonMonth(month) && hasShelterPhotoForMonth(crop.slug, month);
   const isSpring = effectiveMonth >= 4 && effectiveMonth <= 5;
   const isAutumn = effectiveMonth >= 9 && effectiveMonth <= 11;
 
   const isShelteredForMonth = (m: number) => {
-    if (!isShelterSeasonMonth(m)) return false;
+    if (!isShelterSeasonMonth(m) || !hasShelterPhotoForMonth(crop.slug, m)) return false;
     if (shelterOverride !== null) return shelterOverride;
     return (m === 12 || m <= 2) && sched.winter_shelter_required;
   };

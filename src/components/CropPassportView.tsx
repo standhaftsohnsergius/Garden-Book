@@ -824,6 +824,35 @@ export default function CropPassportView({
                 )}
               </article>
 
+              {/* 9. Pollination (if present) */}
+              {p.pollinationAndFruiting && (
+                <article className="passport-card">
+                  <div className="passport-card-head">
+                    <h3>
+                      <Sparkles size={16} /> {sectionTitle("pollinationAndFruiting")}
+                    </h3>
+                  </div>
+                  <dl className="passport-dl">
+                    <div>
+                      <dt>Опылители</dt>
+                      <dd>{p.pollinationAndFruiting.pollinators}</dd>
+                    </div>
+                    <div>
+                      <dt>Проблемы опыления</dt>
+                      <dd>{p.pollinationAndFruiting.pollinationIssues}</dd>
+                    </div>
+                    <div>
+                      <dt>Нормировка и периодичность</dt>
+                      <dd>{p.pollinationAndFruiting.thinningAndPeriodicity}</dd>
+                    </div>
+                    <div>
+                      <dt>Факторы размера и вкуса</dt>
+                      <dd>{p.pollinationAndFruiting.qualityFactors}</dd>
+                    </div>
+                  </dl>
+                </article>
+              )}
+
               {/* 10. Pests & Diseases */}
               <article className="passport-card">
                 <div className="passport-card-head">
@@ -866,35 +895,6 @@ export default function CropPassportView({
                   </div>
                 </dl>
               </article>
-
-              {/* 9. Pollination (if present) */}
-              {p.pollinationAndFruiting && (
-                <article className="passport-card">
-                  <div className="passport-card-head">
-                    <h3>
-                      <Sparkles size={16} /> {sectionTitle("pollinationAndFruiting")}
-                    </h3>
-                  </div>
-                  <dl className="passport-dl">
-                    <div>
-                      <dt>Опылители</dt>
-                      <dd>{p.pollinationAndFruiting.pollinators}</dd>
-                    </div>
-                    <div>
-                      <dt>Проблемы опыления</dt>
-                      <dd>{p.pollinationAndFruiting.pollinationIssues}</dd>
-                    </div>
-                    <div>
-                      <dt>Нормировка и периодичность</dt>
-                      <dd>{p.pollinationAndFruiting.thinningAndPeriodicity}</dd>
-                    </div>
-                    <div>
-                      <dt>Факторы размера и вкуса</dt>
-                      <dd>{p.pollinationAndFruiting.qualityFactors}</dd>
-                    </div>
-                  </dl>
-                </article>
-              )}
 
               {/* 11. Harvest & Storage */}
               <article className="passport-card">
@@ -1075,46 +1075,8 @@ export default function CropPassportView({
         {/* ==================== TAB 5: 12-MONTH CALENDAR & BEGINNER PLAN (16-17) ==================== */}
         {showSectionTab("plan") && (
           <div className="passport-tab-panel">
-            {/* 17. Minimal Safe Beginner Plan */}
-            <article className="passport-card" style={{ marginBottom: 16 }}>
-              <div className="passport-card-head">
-                <h3>
-                  <CheckCircle2 size={16} /> {sectionTitle("beginnerPlan")}
-                </h3>
-              </div>
-              <div className="plan-grid">
-                <div className="plan-col must">
-                  <h4>✓ Обязательно делать</h4>
-                  <ul>
-                    {p.beginnerPlan.mustDo.map((it, i) => (
-                      <li key={i}>{it}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="plan-col nice">
-                  <h4>○ Желательно делать</h4>
-                  <ul>
-                    {p.beginnerPlan.niceToHave.map((it, i) => (
-                      <li key={i}>{it}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="plan-col skip">
-                  <h4>– Можно пропустить в 1-й год</h4>
-                  <ul>
-                    {p.beginnerPlan.skipFirstYear.map((it, i) => (
-                      <li key={i}>{it}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="plan-scenario">
-                <strong>Самый простой рабочий сценарий:</strong> {p.beginnerPlan.simpleScenario}
-              </div>
-            </article>
-
             {/* 16. Detailed 12-Month Calendar */}
-            <article className="passport-card">
+            <article className="passport-card" style={{ marginBottom: 16 }}>
               <div className="passport-card-head">
                 <h3>
                   <CalendarRange size={16} /> {sectionTitle("monthlyCalendar")}
@@ -1171,6 +1133,44 @@ export default function CropPassportView({
                     })}
                   </tbody>
                 </table>
+              </div>
+            </article>
+
+            {/* 17. Minimal Safe Beginner Plan */}
+            <article className="passport-card">
+              <div className="passport-card-head">
+                <h3>
+                  <CheckCircle2 size={16} /> {sectionTitle("beginnerPlan")}
+                </h3>
+              </div>
+              <div className="plan-grid">
+                <div className="plan-col must">
+                  <h4>✓ Обязательно делать</h4>
+                  <ul>
+                    {p.beginnerPlan.mustDo.map((it, i) => (
+                      <li key={i}>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="plan-col nice">
+                  <h4>○ Желательно делать</h4>
+                  <ul>
+                    {p.beginnerPlan.niceToHave.map((it, i) => (
+                      <li key={i}>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="plan-col skip">
+                  <h4>– Можно пропустить в 1-й год</h4>
+                  <ul>
+                    {p.beginnerPlan.skipFirstYear.map((it, i) => (
+                      <li key={i}>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="plan-scenario">
+                <strong>Самый простой рабочий сценарий:</strong> {p.beginnerPlan.simpleScenario}
               </div>
             </article>
           </div>

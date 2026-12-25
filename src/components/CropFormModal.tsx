@@ -505,7 +505,7 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                     <input className="form-input" value={passport.profile.lifecycle} onChange={(e) => patchGroup("profile", { lifecycle: e.target.value })} />
                   </div>
                   <div className="form-field">
-                    <label>Подходит ли для юга МО</label>
+                    <label>Пригодность для выбранного региона</label>
                     <input className="form-input" value={passport.profile.regionFit} onChange={(e) => patchGroup("profile", { regionFit: e.target.value })} />
                   </div>
                   <div className="form-field">
@@ -979,7 +979,7 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
                     <input className="form-input" value={passport.pestsAndDiseases.mainPests} onChange={(e) => patchGroup("pestsAndDiseases", { mainPests: e.target.value })} />
                   </div>
                   <div className="form-field">
-                    <label>Чаще всего на юге МО</label>
+                    <label>Чаще всего в выбранном регионе</label>
                     <input className="form-input" value={passport.pestsAndDiseases.regionalHotspots} onChange={(e) => patchGroup("pestsAndDiseases", { regionalHotspots: e.target.value })} />
                   </div>
                   <div className="form-field">

@@ -232,6 +232,12 @@ export function getWinterShelterFilter(_month1to12: number): string | undefined 
   return undefined;
 }
 
+export function hasShelterPhotoForMonth(slug: string, month1to12: number): boolean {
+  const m = Math.max(1, Math.min(12, Math.round(month1to12)));
+  const shAvail = AVAILABLE_SHELTER_MONTHS[slug];
+  return Boolean(shAvail && shAvail.includes(m));
+}
+
 export function resolveNearestMonth(
   available: number[] | undefined,
   target: number
