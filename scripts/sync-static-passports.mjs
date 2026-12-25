@@ -176,6 +176,34 @@ if cur_size() > max_bytes:
         else:
             photos[k] = encode_jpg(raw, (340, 255), 52)
 
+if cur_size() > max_bytes:
+    pass_num = 5
+    for k, uri in list(photos.items()):
+        if not isinstance(uri, str) or not uri.startswith("data:image/jpeg"):
+            continue
+        _, b64 = uri.split(",", 1)
+        raw = base64.b64decode(b64)
+        if "_shelter_m" in k:
+            photos[k] = encode_jpg(raw, (192, 144), 32)
+        elif "_m" in k:
+            photos[k] = encode_jpg(raw, (224, 168), 36)
+        else:
+            photos[k] = encode_jpg(raw, (300, 225), 48)
+
+if cur_size() > max_bytes:
+    pass_num = 6
+    for k, uri in list(photos.items()):
+        if not isinstance(uri, str) or not uri.startswith("data:image/jpeg"):
+            continue
+        _, b64 = uri.split(",", 1)
+        raw = base64.b64decode(b64)
+        if "_shelter_m" in k:
+            photos[k] = encode_jpg(raw, (160, 120), 28)
+        elif "_m" in k:
+            photos[k] = encode_jpg(raw, (192, 144), 32)
+        else:
+            photos[k] = encode_jpg(raw, (260, 195), 44)
+
 serialized = json.dumps(photos, ensure_ascii=False, separators=(",", ":"))
 with open(${JSON.stringify(tmpJsonOut)}, "w", encoding="utf-8") as f:
     f.write(serialized)
