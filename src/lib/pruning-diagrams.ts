@@ -1,5 +1,5 @@
 /**
- * Библиотека точных ботанических SVG-диаграмм обрезки «До / После» (24 варианта для 10 культур).
+ * Библиотека точных ботанических SVG-диаграмм обрезки «До / После» (45 вариантов для 20 культур).
  *
  * Ключевой принцип: фон (`bg`) и скелет растения (`skeleton`) на 100% идентичны в обоих слоях.
  * При движении шторки «До / После» исчезают именно те ветви/волчки/пасынки/старые побеги (`beforeOnly`),
@@ -1746,6 +1746,217 @@ export const PRUNING_DIAGRAMS: Record<string, PruningDiagramData> = {
     `,
     afterBadges: `
       ${badge(194, 62, 292, "новая нежная волна кисленьких листьев!", "#21573A")}
+    `,
+  },
+
+  // === 20. ГОРТЕНЗИЯ (МЕТЕЛЬЧАТАЯ, ДРЕВОВИДНАЯ, КРУПНОЛИСТНАЯ) ===
+  "hydrangea-paniculata": {
+    key: "hydrangea-paniculata",
+    title: "Метельчатая гортензия (весна на 2–3 пары почек)",
+    sceneType: "outdoor",
+    legendRemove: "Прошлогодние соцветия, тонкие кривые и растущие внутрь побеги",
+    legendKeep: "3–5 крепких веток, укороченных на 2–3 пары почек ДО сокодвижения",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="340" cy="350" rx="34" ry="12" fill="#5E4532"/>
+      <!-- 4 крепких скелетных побега (2–3 пары почек) -->
+      <path d="M322 346 Q284 294 252 240" fill="none" stroke="#6E4E37" stroke-width="10" stroke-linecap="round"/>
+      <path d="M332 344 Q316 288 308 232" fill="none" stroke="#6E4E37" stroke-width="9.5" stroke-linecap="round"/>
+      <path d="M348 344 Q366 288 374 232" fill="none" stroke="#6E4E37" stroke-width="9.5" stroke-linecap="round"/>
+      <path d="M358 346 Q396 294 428 240" fill="none" stroke="#6E4E37" stroke-width="10" stroke-linecap="round"/>
+      <!-- Супротивные почки (2–3 пары) -->
+      <circle cx="288" cy="306" r="3.6" fill="#C98A55"/><circle cx="299" cy="301" r="3.6" fill="#C98A55"/>
+      <circle cx="268" cy="276" r="3.6" fill="#C98A55"/><circle cx="279" cy="271" r="3.6" fill="#C98A55"/>
+      <circle cx="251" cy="252" r="3.8" fill="#B67642"/><circle cx="263" cy="247" r="3.8" fill="#B67642"/>
+      <circle cx="313" cy="296" r="3.6" fill="#C98A55"/><circle cx="326" cy="294" r="3.6" fill="#C98A55"/>
+      <circle cx="306" cy="264" r="3.6" fill="#C98A55"/><circle cx="319" cy="262" r="3.6" fill="#C98A55"/>
+      <circle cx="302" cy="240" r="3.8" fill="#B67642"/><circle cx="315" cy="238" r="3.8" fill="#B67642"/>
+      <circle cx="356" cy="294" r="3.6" fill="#C98A55"/><circle cx="369" cy="296" r="3.6" fill="#C98A55"/>
+      <circle cx="362" cy="262" r="3.6" fill="#C98A55"/><circle cx="375" cy="264" r="3.6" fill="#C98A55"/>
+      <circle cx="365" cy="238" r="3.8" fill="#B67642"/><circle cx="378" cy="240" r="3.8" fill="#B67642"/>
+      <circle cx="381" cy="301" r="3.6" fill="#C98A55"/><circle cx="392" cy="306" r="3.6" fill="#C98A55"/>
+      <circle cx="401" cy="271" r="3.6" fill="#C98A55"/><circle cx="412" cy="276" r="3.6" fill="#C98A55"/>
+      <circle cx="417" cy="247" r="3.8" fill="#B67642"/><circle cx="429" cy="252" r="3.8" fill="#B67642"/>
+    `,
+    beforeOnly: `
+      <!-- Высокие прошлогодние продолжения и сухие конические метёлки -->
+      <path d="M252 240 Q222 184 198 134" fill="none" stroke="#856952" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M308 232 Q298 176 292 122" fill="none" stroke="#856952" stroke-width="6" stroke-linecap="round"/>
+      <path d="M374 232 Q384 176 390 122" fill="none" stroke="#856952" stroke-width="6" stroke-linecap="round"/>
+      <path d="M428 240 Q458 184 482 134" fill="none" stroke="#856952" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- Сухие бурые соцветия -->
+      <path d="M198 140 Q176 112 186 84 Q198 70 212 88 Q224 114 198 140 Z" fill="#9E8267" opacity="0.9"/>
+      <path d="M292 128 Q272 100 282 74 Q292 58 304 76 Q314 102 292 128 Z" fill="#94785E" opacity="0.9"/>
+      <path d="M390 128 Q370 100 380 74 Q390 58 402 76 Q412 102 390 128 Z" fill="#94785E" opacity="0.9"/>
+      <path d="M482 140 Q458 114 470 86 Q482 70 496 88 Q506 112 482 140 Z" fill="#9E8267" opacity="0.9"/>
+      <!-- Тонкие кривые побеги внутрь куста -->
+      <path d="M336 346 Q356 270 318 202" fill="none" stroke="#8C755F" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M344 346 Q324 276 362 206" fill="none" stroke="#8C755F" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M312 346 Q256 312 220 264" fill="none" stroke="#8C755F" stroke-width="3.2" stroke-linecap="round"/>
+    `,
+    cutMarkers: `
+      ${cutLine(238, 232, 266, 246)}
+      ${cutLine(294, 226, 322, 236)}
+      ${cutLine(360, 236, 388, 226)}
+      ${cutLine(414, 246, 442, 232)}
+      ${cutLine(328, 326, 352, 336)}
+      ${cutLine(280, 322, 300, 338)}
+      ${badge(62, 168, 166, "убрать до сокодвижения", "#C73E2F")}
+      ${badge(462, 184, 146, "прошлогодние метёлки", "#C73E2F")}
+      ${badge(70, 294, 134, "тонкие внутрь — вон", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(552, 42, 340, 268, 130)}
+      <!-- Контур будущих пышных конических шапок текущего года -->
+      <path d="M252 238 Q228 190 218 148 Q232 110 248 134 Q264 180 252 238 Z" fill="#F2E2E8" stroke="#D188A0" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.65"/>
+      <path d="M308 230 Q288 176 298 120 Q312 94 324 124 Q332 174 308 230 Z" fill="#F5EAEF" stroke="#D188A0" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.65"/>
+      <path d="M374 230 Q352 174 360 124 Q372 94 386 120 Q396 176 374 230 Z" fill="#F5EAEF" stroke="#D188A0" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.65"/>
+      <path d="M428 238 Q418 180 434 134 Q450 110 464 148 Q454 190 428 238 Z" fill="#F2E2E8" stroke="#D188A0" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.65"/>
+      ${cutCap(252, 240, -28)}${cutCap(308, 232, -10)}${cutCap(374, 232, 10)}${cutCap(428, 240, 28)}
+      <circle cx="257" cy="249" r="9" fill="none" stroke="#2D7A4C" stroke-width="1.8"/>
+      <circle cx="309" cy="239" r="9" fill="none" stroke="#2D7A4C" stroke-width="1.8"/>
+      <circle cx="371" cy="239" r="9" fill="none" stroke="#2D7A4C" stroke-width="1.8"/>
+      <circle cx="423" cy="249" r="9" fill="none" stroke="#2D7A4C" stroke-width="1.8"/>
+    `,
+    afterBadges: `
+      ${badge(226, 48, 228, "2–3 пары почек (март–апрель!)", "#21573A")}
+      ${badge(194, 374, 292, "крупные шапки на побегах этого года", "#2F6B49")}
+    `,
+  },
+
+  "hydrangea-arborescens": {
+    key: "hydrangea-arborescens",
+    title: "Древовидная гортензия (низкая обрезка и омоложение)",
+    sceneType: "outdoor",
+    legendRemove: "Старые серые ветви 4+ лет у земли и слабые тонкие побеги",
+    legendKeep: "Сильные молодые стебли, срезанные на 2–3 почки (15–25 см)",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="340" cy="352" rx="46" ry="12" fill="#5D4432"/>
+      <!-- 4 сильных молодых стебля, срезанных низко (15–25 см) -->
+      <path d="M306 348 L296 278" fill="none" stroke="#7A5A3E" stroke-width="10" stroke-linecap="round"/>
+      <path d="M328 348 L324 272" fill="none" stroke="#7A5A3E" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M352 348 L356 272" fill="none" stroke="#7A5A3E" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M374 348 L384 278" fill="none" stroke="#7A5A3E" stroke-width="10" stroke-linecap="round"/>
+      <!-- Нижние крупные почки -->
+      <circle cx="294" cy="316" r="3.8" fill="#57A154"/><circle cx="307" cy="314" r="3.8" fill="#57A154"/>
+      <circle cx="290" cy="292" r="3.8" fill="#57A154"/><circle cx="303" cy="290" r="3.8" fill="#57A154"/>
+      <circle cx="319" cy="308" r="3.8" fill="#57A154"/><circle cx="333" cy="308" r="3.8" fill="#57A154"/>
+      <circle cx="318" cy="284" r="3.8" fill="#57A154"/><circle cx="331" cy="284" r="3.8" fill="#57A154"/>
+      <circle cx="347" cy="308" r="3.8" fill="#57A154"/><circle cx="361" cy="308" r="3.8" fill="#57A154"/>
+      <circle cx="349" cy="284" r="3.8" fill="#57A154"/><circle cx="362" cy="284" r="3.8" fill="#57A154"/>
+      <circle cx="373" cy="314" r="3.8" fill="#57A154"/><circle cx="386" cy="316" r="3.8" fill="#57A154"/>
+      <circle cx="377" cy="290" r="3.8" fill="#57A154"/><circle cx="390" cy="292" r="3.8" fill="#57A154"/>
+    `,
+    beforeOnly: `
+      <!-- Высокие разваливающиеся плети с сухими шарами -->
+      <path d="M296 278 Q242 212 184 166" fill="none" stroke="#8C735B" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M324 272 Q296 192 276 132" fill="none" stroke="#8C735B" stroke-width="6" stroke-linecap="round"/>
+      <path d="M356 272 Q384 192 404 132" fill="none" stroke="#8C735B" stroke-width="6" stroke-linecap="round"/>
+      <path d="M384 278 Q438 212 496 166" fill="none" stroke="#8C735B" stroke-width="6.5" stroke-linecap="round"/>
+      <circle cx="176" cy="158" r="24" fill="#A08B72" opacity="0.88"/>
+      <circle cx="272" cy="124" r="26" fill="#9A856C" opacity="0.88"/>
+      <circle cx="408" cy="124" r="26" fill="#9A856C" opacity="0.88"/>
+      <circle cx="504" cy="158" r="24" fill="#A08B72" opacity="0.88"/>
+      <!-- Старые серые ветви 4+ лет по краям -->
+      <path d="M286 352 Q216 320 148 258" fill="none" stroke="#4F4944" stroke-width="11" stroke-linecap="round"/>
+      <path d="M394 352 Q464 320 532 258" fill="none" stroke="#4F4944" stroke-width="11" stroke-linecap="round"/>
+      <!-- Тонкая поросль -->
+      <path d="M340 350 L340 228" fill="none" stroke="#9B8D76" stroke-width="3.2"/>
+    `,
+    cutMarkers: `
+      ${cutLine(272, 336, 294, 354)}
+      ${cutLine(386, 354, 408, 336)}
+      ${cutLine(284, 274, 396, 274)}
+      ${badge(50, 296, 174, "старые 4+ лет — у земли", "#C73E2F")}
+      ${badge(456, 296, 174, "старые 4+ лет — у земли", "#C73E2F")}
+      ${badge(254, 200, 174, "высокие — на 2–3 почки", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(556, 40, 340, 290, 140)}
+      ${cutCap(296, 278, -6)}${cutCap(324, 272, -3)}${cutCap(356, 272, 3)}${cutCap(384, 278, 6)}
+      <!-- Упругие будущие побеги -->
+      <line x1="296" y1="268" x2="296" y2="196" stroke="#2D7A4C" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <line x1="324" y1="262" x2="324" y2="180" stroke="#2D7A4C" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <line x1="356" y1="262" x2="356" y2="180" stroke="#2D7A4C" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <line x1="384" y1="268" x2="384" y2="196" stroke="#2D7A4C" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <circle cx="296" cy="186" r="18" fill="#F6FAF2" stroke="#57A154" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72"/>
+      <circle cx="324" cy="166" r="20" fill="#F6FAF2" stroke="#57A154" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72"/>
+      <circle cx="356" cy="166" r="20" fill="#F6FAF2" stroke="#57A154" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72"/>
+      <circle cx="384" cy="186" r="18" fill="#F6FAF2" stroke="#57A154" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72"/>
+      <line x1="264" y1="278" x2="264" y2="350" stroke="#21573A" stroke-width="1.8"/>
+      <text x="234" y="318" font-family="Manrope,system-ui,sans-serif" font-size="11" font-weight="800" fill="#21573A">15–25</text>
+      <text x="238" y="331" font-family="Manrope,system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#21573A">см</text>
+    `,
+    afterBadges: `
+      ${badge(174, 48, 332, "15–25 см = прочные не разваливающиеся стебли", "#21573A")}
+      ${badge(208, 374, 264, "цветёт на побегах текущего года", "#2F6B49")}
+    `,
+  },
+
+  "hydrangea-macrophylla": {
+    key: "hydrangea-macrophylla",
+    title: "Крупнолистная гортензия (щадящая — беречь верхушки!)",
+    sceneType: "outdoor",
+    legendRemove: "Только сухие вымерзшие ветви и старые соцветия строго над 1-й живой парой",
+    legendKeep: "Прошлогодние живые побеги с верхними цветочными почками!",
+    bg: OUTDOOR_BG,
+    skeleton: `
+      <ellipse cx="340" cy="352" rx="44" ry="12" fill="#5E4532"/>
+      <!-- 4 живых перезимовавших побега целиком до верхушечных почек -->
+      <path d="M312 348 Q272 262 238 178" fill="none" stroke="#5A7A44" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M330 348 Q314 252 302 158" fill="none" stroke="#5A7A44" stroke-width="9" stroke-linecap="round"/>
+      <path d="M350 348 Q366 252 378 158" fill="none" stroke="#5A7A44" stroke-width="9" stroke-linecap="round"/>
+      <path d="M368 348 Q408 262 442 178" fill="none" stroke="#5A7A44" stroke-width="8.5" stroke-linecap="round"/>
+      <!-- Листья вдоль живых побегов -->
+      ${leafCluster(264, 248, 13, "#4A8644")}${leafCluster(314, 224, 14, "#4A8644")}${leafCluster(366, 224, 14, "#4A8644")}${leafCluster(416, 248, 13, "#4A8644")}
+      <!-- Цветочные верхушечные и верхние парные почки -->
+      <circle cx="238" cy="176" r="7.5" fill="#D86B92" stroke="#FFF" stroke-width="1.3"/>
+      <circle cx="302" cy="156" r="8" fill="#5B8FD9" stroke="#FFF" stroke-width="1.3"/>
+      <circle cx="378" cy="156" r="8" fill="#5B8FD9" stroke="#FFF" stroke-width="1.3"/>
+      <circle cx="442" cy="176" r="7.5" fill="#D86B92" stroke="#FFF" stroke-width="1.3"/>
+    `,
+    beforeOnly: `
+      <!-- 2 сухие вымерзшие ветви -->
+      <path d="M298 348 Q226 296 176 226" fill="none" stroke="#3D342E" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M382 348 Q454 296 504 226" fill="none" stroke="#3D342E" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- Старые сухие соцветия прямо над верхней живой парой -->
+      <path d="M238 176 L228 140" fill="none" stroke="#8C745D" stroke-width="4.5"/>
+      <circle cx="226" cy="126" r="19" fill="#9D8369" opacity="0.9"/>
+      <path d="M302 156 L298 118" fill="none" stroke="#8C745D" stroke-width="4.5"/>
+      <circle cx="296" cy="104" r="20" fill="#9A8066" opacity="0.9"/>
+      <path d="M378 156 L382 118" fill="none" stroke="#8C745D" stroke-width="4.5"/>
+      <circle cx="384" cy="104" r="20" fill="#9A8066" opacity="0.9"/>
+      <path d="M442 176 L452 140" fill="none" stroke="#8C745D" stroke-width="4.5"/>
+      <circle cx="454" cy="126" r="19" fill="#9D8369" opacity="0.9"/>
+    `,
+    cutMarkers: `
+      ${cutLine(280, 326, 298, 344)}
+      ${cutLine(382, 344, 400, 326)}
+      ${cutLine(220, 158, 244, 152)}
+      ${cutLine(288, 136, 312, 132)}
+      ${cutLine(368, 132, 392, 136)}
+      ${cutLine(436, 152, 460, 158)}
+      ${badge(48, 250, 156, "сухая ветвь — убрать", "#C73E2F")}
+      ${badge(476, 250, 156, "сухая ветвь — убрать", "#C73E2F")}
+      ${badge(210, 56, 260, "срез строго над 1-й живой парой", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${sunBeam(552, 42, 340, 210, 135)}
+      <!-- Защитные кольца вокруг сохранённых верхних почек -->
+      <circle cx="238" cy="176" r="16" fill="none" stroke="#2D7A4C" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="302" cy="156" r="17" fill="none" stroke="#2D7A4C" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="378" cy="156" r="17" fill="none" stroke="#2D7A4C" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="442" cy="176" r="16" fill="none" stroke="#2D7A4C" stroke-width="2" stroke-dasharray="4 3"/>
+      <!-- Пышные голубые и розовые шапки на прошлогодних побегах -->
+      <circle cx="232" cy="144" r="24" fill="#E688AB" opacity="0.62" stroke="#C95682" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="300" cy="118" r="26" fill="#77AAE8" opacity="0.62" stroke="#4D80C4" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="380" cy="118" r="26" fill="#77AAE8" opacity="0.62" stroke="#4D80C4" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="448" cy="144" r="24" fill="#E688AB" opacity="0.62" stroke="#C95682" stroke-width="1.4" stroke-dasharray="4 3"/>
+    `,
+    afterBadges: `
+      ${badge(224, 42, 232, "живые верхушки НЕ резать!", "#21573A")}
+      ${badge(194, 374, 292, "цветёт на побегах ПРОШЛОГО года!", "#2F6B49")}
     `,
   },
 };

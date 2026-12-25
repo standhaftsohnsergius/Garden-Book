@@ -23,6 +23,7 @@ const SEED_CATEGORY_MAP = {
   tomato: "vegetables",
   cucumber: "vegetables",
   rose: "ornamentals",
+  hydrangea: "ornamentals",
   "pepper-sweet": "vegetables",
   "pepper-hot": "vegetables",
   eggplant: "vegetables",

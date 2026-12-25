@@ -10,6 +10,7 @@ import {
 } from "./berries";
 import {
   CUCUMBER_PASSPORT,
+  HYDRANGEA_PASSPORT,
   ROSE_PASSPORT,
   TOMATO_PASSPORT,
 } from "./vegetables-ornamentals";
@@ -36,6 +37,7 @@ export const SEED_CROP_PASSPORTS: Record<string, CropPassport> = {
   tomato: TOMATO_PASSPORT,
   cucumber: CUCUMBER_PASSPORT,
   rose: ROSE_PASSPORT,
+  hydrangea: HYDRANGEA_PASSPORT,
   "pepper-sweet": PEPPER_SWEET_PASSPORT,
   "pepper-hot": PEPPER_HOT_PASSPORT,
   eggplant: EGGPLANT_PASSPORT,
