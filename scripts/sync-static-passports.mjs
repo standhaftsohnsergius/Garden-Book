@@ -484,7 +484,8 @@ try {
     if (docsPhotosMatch) {
       const docsPhotos = JSON.parse(docsPhotosMatch[1]);
       for (const [k, v] of Object.entries(docsPhotos)) {
-        if (isLegacySeasonKey(k) || mergedPhotos[k]) continue;
+        const isCropCover = typeof v === "string" && v.startsWith("./images/crops/") && v.endsWith(".jpg");
+        if (isLegacySeasonKey(k) || (!isCropCover && mergedPhotos[k])) continue;
         if (typeof v === "string" && v.startsWith("./")) {
           const absImg = path.join(ROOT, "docs", v.slice(2));
           if (!fs.existsSync(absImg)) {

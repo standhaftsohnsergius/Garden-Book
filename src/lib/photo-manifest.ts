@@ -141,20 +141,27 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     12
   ],
   "hydrangea": [
-    8
+    5,
+    8,
+    10,
+    12
   ],
   "pepper-sweet": [
     1,
     4,
     5,
     6,
-    8
+    8,
+    9,
+    12
   ],
   "pepper-hot": [
     1,
     2,
     3,
+    5,
     8,
+    9,
     11,
     12
   ],
@@ -162,7 +169,9 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     1,
     2,
     3,
+    5,
     8,
+    9,
     11,
     12
   ],
@@ -170,7 +179,9 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     1,
     2,
     3,
+    5,
     8,
+    9,
     11,
     12
   ],
@@ -178,6 +189,7 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     1,
     2,
     3,
+    5,
     7,
     11,
     12
@@ -201,23 +213,32 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     2,
     4,
     7,
-    11
+    11,
+    12
   ],
   "lettuce-arugula": [
     1,
     6,
-    11
+    11,
+    12
   ],
   "herbs-greens": [
     1,
     7,
-    11
+    11,
+    12
   ],
   "duke-cherry": [
-    7
+    5,
+    7,
+    10,
+    12
   ],
   "sweet-cherry": [
-    7
+    5,
+    7,
+    10,
+    12
   ],
   "plum": [
     1,
@@ -236,39 +257,56 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
   "cherry-plum": [
     1,
     2,
-    8
+    5,
+    8,
+    10,
+    12
   ],
   "apricot": [
     1,
-    7
+    5,
+    7,
+    10,
+    12
   ],
   "peach": [
     1,
-    8
+    5,
+    8,
+    10,
+    12
   ],
   "mulberry": [
     1,
-    7
+    5,
+    7,
+    10,
+    12
   ],
   "red-currant": [
     1,
     4,
     5,
     6,
-    7
+    7,
+    10,
+    12
   ],
   "gooseberry": [
     1,
     4,
     5,
     6,
-    7
+    7,
+    10,
+    12
   ],
   "honeysuckle": [
     1,
     4,
     5,
-    6
+    6,
+    12
   ],
   "sea-buckthorn": [
     1,
@@ -276,7 +314,56 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     5,
     6,
     7,
-    8
+    8,
+    12
+  ],
+  "blueberry": [
+    5,
+    8,
+    10,
+    12
+  ],
+  "blackberry": [
+    5,
+    8,
+    10,
+    12
+  ],
+  "zucchini-pumpkin": [
+    5,
+    8,
+    10,
+    12
+  ],
+  "carrot": [
+    5,
+    8,
+    10,
+    12
+  ],
+  "beet": [
+    5,
+    8,
+    10,
+    12
+  ],
+  "potato": [
+    5,
+    8,
+    10,
+    12
+  ],
+  "peony": [
+    5,
+    6,
+    10,
+    12
+  ],
+  "thuja-conifers": [
+    5,
+    7,
+    10,
+    12
   ]
 };
 
@@ -351,6 +438,9 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     2,
     3
   ],
+  "hydrangea": [
+    12
+  ],
   "eggplant": [
     11,
     12,
@@ -399,5 +489,20 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     1,
     2,
     3
+  ],
+  "apricot": [
+    12
+  ],
+  "peach": [
+    12
+  ],
+  "blueberry": [
+    12
+  ],
+  "blackberry": [
+    12
+  ],
+  "thuja-conifers": [
+    12
   ]
 };

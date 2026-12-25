@@ -1,4 +1,4 @@
-const CACHE_NAME = "garden-book-v1.13.0";
+const CACHE_NAME = "garden-book-v1.14.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
