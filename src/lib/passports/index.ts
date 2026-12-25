@@ -40,6 +40,7 @@ import {
   RED_CURRANT_PASSPORT,
   SEA_BUCKTHORN_PASSPORT,
 } from "./berry-bushes-extra";
+import { EXTRA_CROPS_V13_PASSPORTS } from "./extra-crops-v13";
 
 export const SEED_CROP_PASSPORTS: Record<string, CropPassport> = {
   apple: APPLE_PASSPORT,
@@ -73,6 +74,7 @@ export const SEED_CROP_PASSPORTS: Record<string, CropPassport> = {
   gooseberry: GOOSEBERRY_PASSPORT,
   honeysuckle: HONEYSUCKLE_PASSPORT,
   "sea-buckthorn": SEA_BUCKTHORN_PASSPORT,
+  ...EXTRA_CROPS_V13_PASSPORTS,
 };
 
 export function getSeedPassport(

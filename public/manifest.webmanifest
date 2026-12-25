@@ -1,0 +1,26 @@
+{
+  "name": "Garden-Book — Агрономический справочник",
+  "short_name": "Garden-Book",
+  "description": "Пополняемый справочник садовых культур с региональным календарём, обрезкой «До/После», калькулятором подкормок, севооборотом и режимом «Мой сад».",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#1F3D2E",
+  "background_color": "#F6F2E9",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

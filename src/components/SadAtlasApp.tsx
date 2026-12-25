@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
   CalendarRange,
   Compass,
+  Download,
   Flower2,
   Image as ImageIcon,
   Leaf,
@@ -15,8 +16,10 @@ import {
   Search,
   ShieldAlert,
   Snowflake,
+  Star,
   Sun,
   Thermometer,
+  Wrench,
 } from "lucide-react";
 import {
   CATEGORY_LABELS,
@@ -35,10 +38,21 @@ import {
   isShelterSeasonMonth,
   SeasonKey,
 } from "@/lib/climate";
+import {
+  emptyMyGarden,
+  loadMyGarden,
+  saveMyGarden,
+  toggleMyGardenCrop,
+  toggleMyGardenTask,
+  updateMyGardenPlant,
+  type MyGardenPlant,
+  type MyGardenState,
+} from "@/lib/my-garden";
 import CropDetailView from "./CropDetailView";
 import SummaryCalendarView from "./SummaryCalendarView";
 import RegionsManagerView from "./RegionsManagerView";
 import CompostOrganicsView from "./CompostOrganicsView";
+import GardenToolsView from "./GardenToolsView";
 import CropFormModal from "./CropFormModal";
 import pkg from "../../package.json";
 
@@ -47,7 +61,12 @@ interface Props {
   initialCrops: CropWithRegion[];
 }
 
-type MainTab = "catalog" | "calendar" | "compost" | "regions";
+type MainTab = "catalog" | "calendar" | "tools" | "compost" | "regions";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
 
 export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const dateInfo = useMemo(() => getRussianDateInfo(), []);
@@ -56,13 +75,68 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const [crops, setCrops] = useState<CropWithRegion[]>(initialCrops);
   const [tab, setTab] = useState<MainTab>("catalog");
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<CropCategory | "all">("all");
+  const [category, setCategory] = useState<CropCategory | "all" | "my-garden">("all");
   const [catalogMonth, setCatalogMonth] = useState<number>(dateInfo.month);
   const [catalogShelterMode, setCatalogShelterMode] = useState<"auto" | "off" | "on">("auto");
   const [selectedCrop, setSelectedCrop] = useState<CropWithRegion | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCrop, setEditingCrop] = useState<CropWithRegion | null>(null);
   const [loading, setLoading] = useState(false);
+  const [myGarden, setMyGarden] = useState<MyGardenState>(() => emptyMyGarden());
+  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    setMyGarden(loadMyGarden());
+  }, []);
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallEvent(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
+
+  const updateMyGarden = useCallback((updater: (prev: MyGardenState) => MyGardenState) => {
+    setMyGarden((prev) => {
+      const next = updater(prev);
+      saveMyGarden(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleMyGarden = useCallback(
+    (slug: string) => updateMyGarden((prev) => toggleMyGardenCrop(prev, slug)),
+    [updateMyGarden]
+  );
+
+  const handleUpdateMyGardenPlant = useCallback(
+    (slug: string, patch: Partial<MyGardenPlant>) =>
+      updateMyGarden((prev) => updateMyGardenPlant(prev, slug, patch)),
+    [updateMyGarden]
+  );
+
+  const handleToggleTask = useCallback(
+    (taskKey: string) => updateMyGarden((prev) => toggleMyGardenTask(prev, taskKey)),
+    [updateMyGarden]
+  );
+
+  const handleImportMyGarden = useCallback(
+    (next: MyGardenState) => {
+      setMyGarden(next);
+      saveMyGarden(next);
+    },
+    []
+  );
+
+  const handleResetMyGarden = useCallback(() => {
+    const empty = emptyMyGarden();
+    setMyGarden(empty);
+    saveMyGarden(empty);
+  }, []);
+
+  const myGardenCount = useMemo(() => Object.keys(myGarden.plants).length, [myGarden.plants]);
 
   const activeRegion = useMemo(
     () => regions.find((r) => r.slug === regionSlug) || regions[0],
@@ -145,13 +219,17 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const filteredCrops = useMemo(() => {
     const q = search.trim().toLowerCase();
     return crops.filter((c) => {
-      if (category !== "all" && c.category !== category) return false;
+      if (category === "my-garden") {
+        if (!myGarden.plants[c.slug]) return false;
+      } else if (category !== "all" && c.category !== category) {
+        return false;
+      }
       if (!q) return true;
       const hay =
         `${c.name} ${c.latin_name} ${c.short_desc} ${c.schedule.recommended_cultivars}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [crops, category, search]);
+  }, [crops, category, search, myGarden.plants]);
 
   async function openCrop(crop: CropWithRegion) {
     setSelectedCrop(crop);
@@ -243,6 +321,17 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             </button>
             <button
               type="button"
+              className={`nav-tab ${!selectedCrop && tab === "tools" ? "active" : ""}`}
+              onClick={() => {
+                setSelectedCrop(null);
+                setTab("tools");
+              }}
+              id="nav-tools"
+            >
+              <Wrench size={15} /> Инструменты
+            </button>
+            <button
+              type="button"
               className={`nav-tab ${!selectedCrop && tab === "compost" ? "active" : ""}`}
               onClick={() => {
                 setSelectedCrop(null);
@@ -293,6 +382,20 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
               </span>
             )}
 
+            {installEvent && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={async () => {
+                  await installEvent.prompt();
+                  setInstallEvent(null);
+                }}
+                id="pwa-install-btn"
+              >
+                <Download size={14} /> Установить
+              </button>
+            )}
+
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -314,6 +417,8 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             crop={selectedCrop}
             region={activeRegion}
             initialMonth={catalogMonth}
+            inMyGarden={Boolean(myGarden.plants[selectedCrop.slug])}
+            onToggleMyGarden={handleToggleMyGarden}
             onBack={() => setSelectedCrop(null)}
             onEdit={(c) => {
               setEditingCrop(c);
@@ -394,6 +499,10 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                       ? `Садовые культуры — ${activeRegion.short_name}`
                       : tab === "calendar"
                       ? `Сводный календарь работ — ${activeRegion.short_name}`
+                      : tab === "tools"
+                      ? `Инструменты садовода — ${activeRegion.short_name}`
+                      : tab === "compost"
+                      ? `Компост и органика — ${activeRegion.short_name}`
                       : "Управление климатическими регионами"}
                   </h1>
                   <p className="region-context-sub">{activeRegion.notes}</p>
@@ -493,6 +602,14 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                   >
                     Все ({crops.length})
                   </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${category === "my-garden" ? "active" : ""}`}
+                    onClick={() => setCategory("my-garden")}
+                    id="filter-my-garden-btn"
+                  >
+                    ⭐ Мой сад ({myGardenCount})
+                  </button>
                   {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
                     <button
                       key={key}
@@ -523,17 +640,23 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                   >
                     <h3 style={{ marginBottom: 8 }}>Ничего не найдено</h3>
                     <p style={{ color: "var(--ink-secondary)", marginBottom: 16 }}>
-                      Попробуйте изменить фильтр или добавьте новую культуру в каталог.
+                      {category === "my-garden"
+                        ? "В «Моём саду» пока пусто — нажмите ★ на карточках ваших культур."
+                        : "Попробуйте изменить фильтр или добавьте новую культуру в каталог."}
                     </p>
                     <button
                       type="button"
                       className="btn btn-primary"
                       onClick={() => {
-                        setEditingCrop(null);
-                        setModalOpen(true);
+                        if (category === "my-garden") {
+                          setCategory("all");
+                        } else {
+                          setEditingCrop(null);
+                          setModalOpen(true);
+                        }
                       }}
                     >
-                      <Plus size={15} /> Добавить культуру
+                      {category === "my-garden" ? "Показать все культуры" : (<><Plus size={15} /> Добавить культуру</>)}
                     </button>
                   </div>
                 ) : (
@@ -541,6 +664,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                     {filteredCrops.map((crop) => {
                       const s = crop.schedule;
                       const cardVisual = getMonthCardVisual(crop);
+                      const inGarden = Boolean(myGarden.plants[crop.slug]);
                       return (
                         <article
                           key={crop.id}
@@ -559,6 +683,18 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                               alt={`${crop.name} — ${MONTH_FULL[catalogMonth - 1]}${cardVisual.sheltered ? " (с укрытием)" : ""}`}
                               loading="lazy"
                             />
+                            <button
+                              type="button"
+                              className={`star-btn ${inGarden ? "is-active" : ""}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleMyGarden(crop.slug);
+                              }}
+                              aria-label={inGarden ? `Убрать ${crop.name} из Моего сада` : `Добавить ${crop.name} в Мой сад`}
+                              title={inGarden ? "В моём саду (убрать)" : "Добавить в Мой сад"}
+                            >
+                              <Star size={15} fill={inGarden ? "#d99a1e" : "none"} />
+                            </button>
                             <div className="crop-card-badges">
                               <span className="badge-glass">
                                 {CATEGORY_LABELS[crop.category]} · {MONTH_SHORT[catalogMonth - 1]}
@@ -672,6 +808,19 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                 crops={crops}
                 region={activeRegion}
                 onSelectCrop={openCrop}
+                myGarden={myGarden}
+                onToggleMyGarden={handleToggleMyGarden}
+                onUpdateMyGardenPlant={handleUpdateMyGardenPlant}
+                onToggleTask={handleToggleTask}
+                onImportMyGarden={handleImportMyGarden}
+              />
+            )}
+
+            {/* GARDEN TOOLS TAB */}
+            {tab === "tools" && (
+              <GardenToolsView
+                crops={crops}
+                onSelectCrop={openCrop}
               />
             )}
 
@@ -694,6 +843,9 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                   setTab("catalog");
                 }}
                 onRegionsChanged={fetchRegions}
+                myGarden={myGarden}
+                onImportMyGarden={handleImportMyGarden}
+                onResetMyGarden={handleResetMyGarden}
               />
             )}
           </>
@@ -725,7 +877,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <span>— пополняемая база садовых культур (SQLite + Next.js API).</span>
           </span>
           <span>
-            Фото-таймлапсы сезонов, анимация обрезки, разрез посадочной ямы и медиагалерея с привязкой к климату.
+            Калькулятор подкормок, совместимость, севооборот, мой сад, PWA и сезонные фото-таймлапсы.
           </span>
         </div>
       </footer>
@@ -742,7 +894,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           }}
           id="mnav-catalog"
         >
-          <BookOpen size={19} />
+          <BookOpen size={18} />
           <span>Каталог</span>
         </button>
         <button
@@ -755,8 +907,21 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           }}
           id="mnav-calendar"
         >
-          <CalendarRange size={19} />
+          <CalendarRange size={18} />
           <span>Календарь</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${!selectedCrop && tab === "tools" ? "active" : ""}`}
+          onClick={() => {
+            setSelectedCrop(null);
+            setTab("tools");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          id="mnav-tools"
+        >
+          <Wrench size={18} />
+          <span>Инструм.</span>
         </button>
         <button
           type="button"
@@ -768,7 +933,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           }}
           id="mnav-compost"
         >
-          <Recycle size={19} />
+          <Recycle size={18} />
           <span>Компост</span>
         </button>
         <button
@@ -781,7 +946,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           }}
           id="mnav-regions"
         >
-          <Compass size={19} />
+          <Compass size={18} />
           <span>Регионы</span>
         </button>
       </nav>

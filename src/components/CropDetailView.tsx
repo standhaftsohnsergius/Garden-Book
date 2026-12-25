@@ -12,6 +12,7 @@ import {
   MapPin,
   Scissors,
   ShieldAlert,
+  Star,
   Sun,
   ThermometerSnowflake,
   Trash2,
@@ -34,6 +35,8 @@ interface Props {
   crop: CropWithRegion;
   region: Region;
   initialMonth?: number;
+  inMyGarden?: boolean;
+  onToggleMyGarden?: (slug: string) => void;
   onBack: () => void;
   onEdit: (crop: CropWithRegion) => void;
   onDelete: (cropId: number) => void;
@@ -47,6 +50,8 @@ export default function CropDetailView({
   crop,
   region,
   initialMonth,
+  inMyGarden = false,
+  onToggleMyGarden,
   onBack,
   onEdit,
   onDelete,
@@ -84,7 +89,23 @@ export default function CropDetailView({
           <ArrowLeft size={15} /> Вернуться в каталог
         </button>
 
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          {onToggleMyGarden && (
+            <button
+              type="button"
+              className={`btn btn-sm ${inMyGarden ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => onToggleMyGarden(crop.slug)}
+              id="detail-my-garden-btn"
+              title={inMyGarden ? "Убрать из «Моего сада»" : "Добавить в «Мой сад»"}
+            >
+              <Star
+                size={15}
+                fill={inMyGarden ? "#f5c953" : "none"}
+                color={inMyGarden ? "#f5c953" : "currentColor"}
+              />
+              {inMyGarden ? "В моём саду" : "В мой сад"}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-secondary btn-sm"

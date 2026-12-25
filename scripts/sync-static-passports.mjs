@@ -44,6 +44,14 @@ const SEED_CATEGORY_MAP = {
   gooseberry: "berry_bushes",
   honeysuckle: "berry_bushes",
   "sea-buckthorn": "berry_bushes",
+  blueberry: "berry_bushes",
+  blackberry: "berry_bushes",
+  "zucchini-pumpkin": "vegetables",
+  carrot: "vegetables",
+  beet: "vegetables",
+  potato: "vegetables",
+  peony: "ornamentals",
+  "thuja-conifers": "ornamentals",
 };
 
 function checkInlineScripts(filePath) {
@@ -202,6 +210,7 @@ try {
       "src/lib/regional-season.ts",
       "src/lib/compost-organics.ts",
       "src/lib/garden-groups.ts",
+      "src/lib/garden-tools.ts",
       "src/lib/passports/index.ts",
     ],
     { cwd: ROOT, stdio: "inherit" },
@@ -212,6 +221,7 @@ try {
   const { CROP_REGION_NUANCES } = require(path.join(BUILD_DIR, "regional-season.js"));
   const { COMPOST_ORGANICS_DATA } = require(path.join(BUILD_DIR, "compost-organics.js"));
   const { GARDEN_GROUPS_GUIDE, BEGINNER_ORCHARD_RULES, GARDEN_GROUPS_DATA } = require(path.join(BUILD_DIR, "garden-groups.js"));
+  const { GARDEN_TOOLS_DATA } = require(path.join(BUILD_DIR, "garden-tools.js"));
   const { SEED_CROP_PASSPORTS } = require(path.join(BUILD_DIR, "passports", "index.js"));
 
   const ARCHETYPES = ["central", "south", "ural", "siberia", "northwest"];
@@ -289,9 +299,21 @@ try {
     failed = true;
   }
 
+  const calcCount = GARDEN_TOOLS_DATA?.calcItems?.length || 0;
+  const compatCount = GARDEN_TOOLS_DATA?.compatRules?.length || 0;
+  const pollCount = GARDEN_TOOLS_DATA?.pollination?.length || 0;
+  const rotCount = GARDEN_TOOLS_DATA?.rotation?.length || 0;
+  const diagChipCount = GARDEN_TOOLS_DATA?.diagnosticChips?.length || 0;
+  console.log(
+    `=== Garden Tools: calc=${calcCount}, compatRules=${compatCount}, pollination=${pollCount}, rotation=${rotCount}, diagChips=${diagChipCount} ===`,
+  );
+  if (calcCount < 16 || compatCount < 10 || pollCount < 13 || rotCount < 15 || diagChipCount < 8) {
+    failed = true;
+  }
+
   if (failed || nuanceCount !== expectedNuances) {
     process.exitCode = 1;
-    throw new Error(`Validation failed: passport completeness, pruning diagrams, ${expectedNuances} regional nuances, garden groups, or compost/organics incomplete.`);
+    throw new Error(`Validation failed: passport completeness, pruning diagrams, ${expectedNuances} regional nuances, garden groups, compost/organics, or garden tools incomplete.`);
   }
 
   // Inject into docs/index.html
@@ -360,6 +382,19 @@ try {
     updatedDocs.slice(0, gsIdx) +
     `${gStartMarker}\n    const GARDEN_GROUPS_DATA = ${safeGroupsJson};\n    ${gEndMarker}` +
     updatedDocs.slice(geIdx + gEndMarker.length);
+
+  const tStartMarker = "/* GARDEN_TOOLS_START */";
+  const tEndMarker = "/* GARDEN_TOOLS_END */";
+  const tsIdx = updatedDocs.indexOf(tStartMarker);
+  const teIdx = updatedDocs.indexOf(tEndMarker);
+  if (tsIdx === -1 || teIdx === -1 || teIdx <= tsIdx) {
+    throw new Error("Could not find GARDEN_TOOLS_START / GARDEN_TOOLS_END markers in docs/index.html");
+  }
+  const safeToolsJson = JSON.stringify(GARDEN_TOOLS_DATA).replace(/<\//g, "<\\/");
+  updatedDocs =
+    updatedDocs.slice(0, tsIdx) +
+    `${tStartMarker}\n    const GARDEN_TOOLS_DATA = ${safeToolsJson};\n    ${tEndMarker}` +
+    updatedDocs.slice(teIdx + tEndMarker.length);
 
   // Scan monthly & shelter photos and generate src/lib/photo-manifest.ts
   const monthManifest = {};
@@ -494,6 +529,7 @@ try {
     const mergedPhotosStr = JSON.stringify(optimized);
     const standalone = updatedDocs
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
+      .replace(/^[ \t]*<link[^>]*rel="(?:manifest|apple-touch-icon)"[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${mergedPhotosStr};`);
 
     if (/fonts\.(?:googleapis|gstatic)\.com/i.test(standalone)) {

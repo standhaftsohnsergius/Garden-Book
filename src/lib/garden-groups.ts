@@ -53,7 +53,7 @@ export const GARDEN_GROUPS_GUIDE: GardenGroupGuideItem[] = [
     id: "bushes",
     name: "Ягодные кустарники",
     icon: "🫐",
-    cropSlugs: ["currant", "red-currant", "gooseberry", "honeysuckle", "sea-buckthorn"],
+    cropSlugs: ["currant", "red-currant", "gooseberry", "honeysuckle", "sea-buckthorn", "blueberry"],
     commonTraits:
       "Основной урожай дают на побегах разного возраста; важны омоложение куста, мульча и стабильная влага.",
     mainApproach:
@@ -65,9 +65,9 @@ export const GARDEN_GROUPS_GUIDE: GardenGroupGuideItem[] = [
   },
   {
     id: "raspberry",
-    name: "Полукустарники (малина)",
+    name: "Полукустарники (малина, ежевика)",
     icon: "🍇",
-    cropSlugs: ["raspberry"],
+    cropSlugs: ["raspberry", "blackberry"],
     commonTraits:
       "Урожай зависит от типа плодоношения и правильной замены побегов, а не от общего возраста куста.",
     mainApproach:

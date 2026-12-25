@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, MapPin, Plus, Trash2 } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Check, Download, MapPin, Plus, RotateCcw, Trash2, Upload } from "lucide-react";
 import { Region } from "@/lib/types";
+import type { MyGardenState } from "@/lib/my-garden";
 
 interface Props {
   regions: Region[];
   activeRegionSlug: string;
   onSelectRegion: (slug: string) => void;
   onRegionsChanged: () => void;
+  myGarden?: MyGardenState;
+  onImportMyGarden?: (next: MyGardenState) => void;
+  onResetMyGarden?: () => void;
 }
 
 export default function RegionsManagerView({
@@ -16,6 +20,9 @@ export default function RegionsManagerView({
   activeRegionSlug,
   onSelectRegion,
   onRegionsChanged,
+  myGarden,
+  onImportMyGarden,
+  onResetMyGarden,
 }: Props) {
   const [name, setName] = useState("");
   const [shortName, setShortName] = useState("");
@@ -28,6 +35,57 @@ export default function RegionsManagerView({
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [backupMsg, setBackupMsg] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function handleExportFullBackup() {
+    try {
+      const res = await fetch("/api/export");
+      const dbData = res.ok ? await res.json() : {};
+      const payload = {
+        ...dbData,
+        exportedAt: new Date().toISOString(),
+        myGarden: myGarden ?? { plants: {}, doneTasks: {} },
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `garden-book-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupMsg("Резервная копия скачана (включая «Мой сад» и чеклист).");
+    } catch {
+      setBackupMsg("Не удалось скачать резервную копию.");
+    }
+  }
+
+  function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !onImportMyGarden) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const mg = parsed.myGarden || (parsed.plants ? parsed : null);
+        if (!mg || typeof mg !== "object") {
+          setBackupMsg("В файле не найден блок «myGarden» (растения и чеклист).");
+          return;
+        }
+        onImportMyGarden({
+          plants: mg.plants && typeof mg.plants === "object" ? mg.plants : {},
+          doneTasks: mg.doneTasks && typeof mg.doneTasks === "object" ? mg.doneTasks : {},
+        });
+        const count = Object.keys(mg.plants || {}).length;
+        setBackupMsg(`Импортировано: культур в «Моём саду» — ${count}.`);
+      } catch {
+        setBackupMsg("Ошибка чтения JSON-файла.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  }
 
   async function handleCreateRegion(e: React.FormEvent) {
     e.preventDefault();
@@ -274,6 +332,86 @@ export default function RegionsManagerView({
           </button>
         </div>
       </form>
+
+      {/* Backup, Import & Reset Card */}
+      <section
+        style={{
+          background: "var(--bg-surface)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius-lg)",
+          padding: 22,
+          boxShadow: "var(--shadow-sm)",
+        }}
+        id="backup-reset-card"
+      >
+        <h3 style={{ fontSize: "1.18rem", marginBottom: 4 }}>Бэкап, перенос и сброс</h3>
+        <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)", marginBottom: 14 }}>
+          Сохраните полную копию базы культур и ваших отметок «Мой сад» (сорта, заметки, чеклист задач) в JSON-файл для переноса на телефон или другое устройство.
+        </p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleExportFullBackup}>
+            <Download size={15} /> Скачать бэкап (JSON)
+          </button>
+          {onImportMyGarden && (
+            <>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                style={{ display: "none" }}
+                onChange={handleImportFile}
+              />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => fileRef.current?.click()}
+              >
+                <Upload size={15} /> Импортировать JSON
+              </button>
+            </>
+          )}
+          {onResetMyGarden && (
+            !confirmReset ? (
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={() => setConfirmReset(true)}
+              >
+                <RotateCcw size={15} /> Сбросить «Мой сад»
+              </button>
+            ) : (
+              <div style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ fontSize: "0.82rem", color: "var(--berry)", fontWeight: 600 }}>
+                  Очистить отметки и чеклист?
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => {
+                    onResetMyGarden();
+                    setConfirmReset(false);
+                    setBackupMsg("Локальные отметки «Моего сада» очищены.");
+                  }}
+                >
+                  Да, сбросить
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setConfirmReset(false)}
+                >
+                  Отмена
+                </button>
+              </div>
+            )
+          )}
+        </div>
+        {backupMsg && (
+          <p style={{ fontSize: "0.82rem", color: "var(--forest)", marginTop: 10, fontWeight: 600 }}>
+            {backupMsg}
+          </p>
+        )}
+      </section>
     </div>
   );
 }
