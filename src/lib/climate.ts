@@ -1,4 +1,5 @@
 import { MONTH_FULL, Region } from "./types";
+import { AVAILABLE_MONTH_PHOTOS, AVAILABLE_SHELTER_MONTHS } from "./photo-manifest";
 
 export type SeasonKey = "winter" | "spring" | "summer" | "autumn";
 
@@ -26,26 +27,9 @@ export const REGION_MONTHLY_TEMPS: Record<string, [number, number][]> = {
   ],
 };
 
-export const CROPS_WITH_SAME_SPOT_SEASONS = new Set([
-  "apple",
-  "cherry",
-  "pear",
-  "raspberry",
-  "currant",
-  "strawberry",
-  "grape",
-  "tomato",
-  "cucumber",
-  "rose",
-]);
+export const CROPS_WITH_SAME_SPOT_SEASONS = new Set(Object.keys(AVAILABLE_MONTH_PHOTOS));
 
-export const CROPS_WITH_SHELTER_PHOTO = new Set([
-  "apple",
-  "raspberry",
-  "strawberry",
-  "grape",
-  "rose",
-]);
+export const CROPS_WITH_SHELTER_PHOTO = new Set(Object.keys(AVAILABLE_SHELTER_MONTHS));
 
 export function formatTemp(n: number): string {
   return n > 0 ? `+${n}` : `${n}`;
@@ -248,6 +232,27 @@ export function getWinterShelterFilter(_month1to12: number): string | undefined 
   return undefined;
 }
 
+export function resolveNearestMonth(
+  available: number[] | undefined,
+  target: number
+): number | null {
+  if (!available || available.length === 0) return null;
+  if (available.includes(target)) return target;
+  const isCold = SHELTER_MONTHS.has(target);
+  const sameBucket = available.filter((x) => SHELTER_MONTHS.has(x) === isCold);
+  if (sameBucket.length === 0) return null;
+  let best = sameBucket[0];
+  let bestDist = 99;
+  for (const x of sameBucket) {
+    const dist = Math.min(Math.abs(x - target), 12 - Math.abs(x - target));
+    if (dist < bestDist) {
+      best = x;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
 export function getCropMonthPhoto(
   slug: string,
   coverImage: string,
@@ -258,11 +263,17 @@ export function getCropMonthPhoto(
   const m = Math.max(1, Math.min(12, Math.round(month1to12)));
   const mm = String(m).padStart(2, "0");
 
-  if (CROPS_WITH_SAME_SPOT_SEASONS.has(slug)) {
-    if (SHELTER_MONTHS.has(m) && shelterActive) {
+  if (SHELTER_MONTHS.has(m) && shelterActive) {
+    const shAvail = AVAILABLE_SHELTER_MONTHS[slug];
+    if (shAvail && shAvail.includes(m)) {
       return `${prefix}/shelters/${slug}_shelter_m${mm}.jpg`;
     }
-    return `${prefix}/months/${slug}_m${mm}.jpg`;
+  }
+
+  const mAvail = AVAILABLE_MONTH_PHOTOS[slug];
+  const best = resolveNearestMonth(mAvail, m);
+  if (best !== null) {
+    return `${prefix}/months/${slug}_m${String(best).padStart(2, "0")}.jpg`;
   }
 
   return coverImage;

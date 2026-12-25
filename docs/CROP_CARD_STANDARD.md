@@ -113,7 +113,7 @@
 1. Добавить паспорт культуры (100% чеклиста) в `src/lib/passports/` и зарегистрировать в `src/lib/passports/index.ts`.
 2. Добавить/проверить все `diagramKey` из `trainingVariants` в `src/lib/pruning-diagrams.ts` (строго один и тот же фон и скелет в `before` и `after`).
 3. Добавить 5 проверенных региональных профилей (`central`, `south`, `ural`, `siberia`, `northwest`) в `src/lib/regional-season.ts` (для овощей обязательно поле `greenhouseRegional`).
-4. Добавить базовую запись, региональные расписания и медиа в `src/lib/seed-data.ts` + 12 помесячных фото и 5 фото укрытий в `public/images/` и `docs/images/`.
+4. Добавить базовую запись, региональные расписания и медиа в `src/lib/seed-data.ts` + помесячные фото и 5 фото укрытий в `public/images/` и `docs/images/` (в `v1.12.0` Волна 1: **216/372** помесячных и **85/155** кадров укрытий; `scripts/sync-static-passports.mjs` автоматически генерирует `src/lib/photo-manifest.ts` и `PHOTO_MANIFEST` в `docs/index.html`, а `resolveNearestMonth` подбирает ближайший месяц внутри того же сезона).
 5. Запустить проверку и сборку:
    ```bash
    node scripts/sync-static-passports.mjs

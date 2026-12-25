@@ -65,7 +65,7 @@ function checkInlineScripts(filePath) {
   });
 }
 
-function optimizeStandalonePhotos(photosMap) {
+function optimizeStandalonePhotos(photosMap, maxJsonBytes = 9.4 * 1024 * 1024) {
   const tmpJsonIn = path.join(os.tmpdir(), "gb-standalone-photos-in.json");
   const tmpJsonOut = path.join(os.tmpdir(), "gb-standalone-photos-out.json");
   fs.writeFileSync(tmpJsonIn, JSON.stringify(photosMap), "utf8");
@@ -76,42 +76,102 @@ from PIL import Image, ImageSequence
 with open(${JSON.stringify(tmpJsonIn)}, "r", encoding="utf-8") as f:
     photos = json.load(f)
 
+max_bytes = ${Math.floor(maxJsonBytes)}
 reencoded_covers = 0
+reencoded_months = 0
+reencoded_shelters = 0
 reencoded_gifs = 0
+
+def encode_jpg(raw_bytes, size, quality):
+    im = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+    if im.size[0] > size[0] or im.size[1] > size[1]:
+        im = im.resize(size, Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
+    return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode("ascii")
 
 for k, uri in list(photos.items()):
     if not isinstance(uri, str) or not uri.startswith("data:image/"):
         continue
     header, b64 = uri.split(",", 1)
-    if k.startswith("gif_") and len(uri) > 450 * 1024:
+    if k.startswith("gif_"):
         raw = base64.b64decode(b64)
         im = Image.open(io.BytesIO(raw))
-        frames = [fr.convert("RGB").resize((360, 270), Image.Resampling.LANCZOS) for i, fr in enumerate(ImageSequence.Iterator(im)) if i % 2 == 0][:12]
+        all_frames = [fr.convert("RGB") for fr in ImageSequence.Iterator(im)]
+        step = max(1, len(all_frames) // 8)
+        frames = [fr.resize((240, 180), Image.Resampling.LANCZOS) for fr in all_frames[::step]][:8]
         if not frames:
             continue
-        pal_frames = [fr.quantize(colors=96, method=Image.Quantize.MEDIANCUT) for fr in frames]
-        dur = max(120, int(im.info.get("duration", 150)) * 2)
+        pal_frames = [fr.quantize(colors=64, method=Image.Quantize.MEDIANCUT) for fr in frames]
+        dur = max(160, int(im.info.get("duration", 150)) * step)
         out = io.BytesIO()
         pal_frames[0].save(out, format="GIF", save_all=True, append_images=pal_frames[1:], loop=0, duration=dur, optimize=True, disposal=2)
         new_uri = "data:image/gif;base64," + base64.b64encode(out.getvalue()).decode("ascii")
         if len(new_uri) < len(uri):
             photos[k] = new_uri
             reencoded_gifs += 1
-    elif header.startswith("data:image/jpeg") and "_m" not in k and len(uri) > 62 * 1024:
+    elif header.startswith("data:image/jpeg"):
         raw = base64.b64decode(b64)
-        im = Image.open(io.BytesIO(raw)).convert("RGB")
-        if im.size[0] > 480 or im.size[1] > 360:
-            im = im.resize((480, 360), Image.Resampling.LANCZOS)
-        out = io.BytesIO()
-        im.save(out, format="JPEG", quality=70, optimize=True, progressive=True)
-        new_uri = "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode("ascii")
-        if len(new_uri) < len(uri):
-            photos[k] = new_uri
-            reencoded_covers += 1
+        if "_shelter_m" in k:
+            photos[k] = encode_jpg(raw, (320, 240), 52)
+            reencoded_shelters += 1
+        elif "_m" in k:
+            photos[k] = encode_jpg(raw, (380, 285), 58)
+            reencoded_months += 1
+        elif len(uri) > 42 * 1024:
+            new_uri = encode_jpg(raw, (440, 330), 68)
+            if len(new_uri) < len(uri):
+                photos[k] = new_uri
+                reencoded_covers += 1
 
+def cur_size():
+    return len(json.dumps(photos, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+pass_num = 1
+if cur_size() > max_bytes:
+    pass_num = 2
+    for k, uri in list(photos.items()):
+        if not isinstance(uri, str) or not uri.startswith("data:image/jpeg"):
+            continue
+        _, b64 = uri.split(",", 1)
+        raw = base64.b64decode(b64)
+        if "_shelter_m" in k:
+            photos[k] = encode_jpg(raw, (280, 210), 46)
+        elif "_m" in k:
+            photos[k] = encode_jpg(raw, (340, 255), 50)
+
+if cur_size() > max_bytes:
+    pass_num = 3
+    for k, uri in list(photos.items()):
+        if not isinstance(uri, str) or not uri.startswith("data:image/jpeg"):
+            continue
+        _, b64 = uri.split(",", 1)
+        raw = base64.b64decode(b64)
+        if "_shelter_m" in k:
+            photos[k] = encode_jpg(raw, (240, 180), 40)
+        elif "_m" in k:
+            photos[k] = encode_jpg(raw, (300, 225), 44)
+        else:
+            photos[k] = encode_jpg(raw, (380, 285), 58)
+
+if cur_size() > max_bytes:
+    pass_num = 4
+    for k, uri in list(photos.items()):
+        if not isinstance(uri, str) or not uri.startswith("data:image/jpeg"):
+            continue
+        _, b64 = uri.split(",", 1)
+        raw = base64.b64decode(b64)
+        if "_shelter_m" in k:
+            photos[k] = encode_jpg(raw, (220, 165), 36)
+        elif "_m" in k:
+            photos[k] = encode_jpg(raw, (260, 195), 40)
+        else:
+            photos[k] = encode_jpg(raw, (340, 255), 52)
+
+serialized = json.dumps(photos, ensure_ascii=False, separators=(",", ":"))
 with open(${JSON.stringify(tmpJsonOut)}, "w", encoding="utf-8") as f:
-    json.dump(photos, f, ensure_ascii=False, separators=(",", ":"))
-print(f"standalone_opt: covers={reencoded_covers}, gifs={reencoded_gifs}")
+    f.write(serialized)
+print(f"standalone_opt(pass={pass_num}): covers={reencoded_covers}, months={reencoded_months}, shelters={reencoded_shelters}, gifs={reencoded_gifs}, json={(len(serialized.encode('utf-8'))/1024/1024):.2f}MB")
 `;
   try {
     const out = execFileSync("python3", ["-c", py], { encoding: "utf8" }).trim();
@@ -301,6 +361,71 @@ try {
     `${gStartMarker}\n    const GARDEN_GROUPS_DATA = ${safeGroupsJson};\n    ${gEndMarker}` +
     updatedDocs.slice(geIdx + gEndMarker.length);
 
+  // Scan monthly & shelter photos and generate src/lib/photo-manifest.ts
+  const monthManifest = {};
+  const shelterManifest = {};
+  let totalMonths = 0;
+  let fullMonthsCrops = 0;
+  let totalShelters = 0;
+  let fullSheltersCrops = 0;
+  const shelterOrder = [11, 12, 1, 2, 3];
+  for (const slug of Object.keys(SEED_CATEGORY_MAP)) {
+    const availM = [];
+    for (let m = 1; m <= 12; m++) {
+      const mm = String(m).padStart(2, "0");
+      const dPath = path.join(ROOT, "docs", "images", "months", `${slug}_m${mm}.jpg`);
+      const pPath = path.join(ROOT, "public", "images", "months", `${slug}_m${mm}.jpg`);
+      if (fs.existsSync(dPath) && fs.existsSync(pPath)) {
+        availM.push(m);
+      } else if (fs.existsSync(dPath) !== fs.existsSync(pPath)) {
+        throw new Error(`Mismatch between public/ and docs/ for ${slug}_m${mm}.jpg`);
+      }
+    }
+    if (availM.length) monthManifest[slug] = availM;
+    totalMonths += availM.length;
+    if (availM.length === 12) fullMonthsCrops += 1;
+
+    const availSh = [];
+    for (const m of shelterOrder) {
+      const mm = String(m).padStart(2, "0");
+      const dPath = path.join(ROOT, "docs", "images", "shelters", `${slug}_shelter_m${mm}.jpg`);
+      const pPath = path.join(ROOT, "public", "images", "shelters", `${slug}_shelter_m${mm}.jpg`);
+      if (fs.existsSync(dPath) && fs.existsSync(pPath)) {
+        availSh.push(m);
+      } else if (fs.existsSync(dPath) !== fs.existsSync(pPath)) {
+        throw new Error(`Mismatch between public/ and docs/ for ${slug}_shelter_m${mm}.jpg`);
+      }
+    }
+    if (availSh.length) shelterManifest[slug] = availSh;
+    totalShelters += availSh.length;
+    if (availSh.length === 5) fullSheltersCrops += 1;
+  }
+  const photoManifestData = { months: monthManifest, shelters: shelterManifest };
+  const manifestTsPath = path.join(ROOT, "src", "lib", "photo-manifest.ts");
+  fs.writeFileSync(
+    manifestTsPath,
+    `// Auto-generated by scripts/sync-static-passports.mjs — do not edit by hand\n` +
+      `export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = ${JSON.stringify(monthManifest, null, 2)};\n\n` +
+      `export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = ${JSON.stringify(shelterManifest, null, 2)};\n`,
+    "utf8",
+  );
+  console.log(
+    `=== Monthly & Shelter Photos: ${totalMonths}/${Object.keys(SEED_CATEGORY_MAP).length * 12} months (${fullMonthsCrops}/${Object.keys(SEED_CATEGORY_MAP).length} full), ${totalShelters}/${Object.keys(SEED_CATEGORY_MAP).length * 5} shelters (${fullSheltersCrops}/${Object.keys(SEED_CATEGORY_MAP).length} full) ===`,
+  );
+
+  const pmStartMarker = "/* PHOTO_MANIFEST_START */";
+  const pmEndMarker = "/* PHOTO_MANIFEST_END */";
+  const pmsIdx = updatedDocs.indexOf(pmStartMarker);
+  const pmeIdx = updatedDocs.indexOf(pmEndMarker);
+  if (pmsIdx === -1 || pmeIdx === -1 || pmeIdx <= pmsIdx) {
+    throw new Error("Could not find PHOTO_MANIFEST_START / PHOTO_MANIFEST_END markers in docs/index.html");
+  }
+  const safePhotoManifest = JSON.stringify(photoManifestData).replace(/<\//g, "<\\/");
+  updatedDocs =
+    updatedDocs.slice(0, pmsIdx) +
+    `${pmStartMarker}\n    const PHOTO_MANIFEST = ${safePhotoManifest};\n    ${pmEndMarker}` +
+    updatedDocs.slice(pmeIdx + pmEndMarker.length);
+
   fs.writeFileSync(DOCS_HTML, updatedDocs, "utf8");
   checkInlineScripts(DOCS_HTML);
   console.log(
@@ -340,6 +465,31 @@ try {
         }
       }
     }
+
+    // Always freshly encode ALL monthly & shelter JPEGs from docs/images/ (overwriting any stale cached frames!)
+    const monthsDir = path.join(ROOT, "docs", "images", "months");
+    let freshMonths = 0;
+    if (fs.existsSync(monthsDir)) {
+      for (const fn of fs.readdirSync(monthsDir).sort()) {
+        if (!fn.endsWith(".jpg")) continue;
+        const key = fn.replace(/\.jpg$/, "");
+        const b64 = fs.readFileSync(path.join(monthsDir, fn)).toString("base64");
+        mergedPhotos[key] = `data:image/jpeg;base64,${b64}`;
+        freshMonths += 1;
+      }
+    }
+    const sheltersDir = path.join(ROOT, "docs", "images", "shelters");
+    let freshShelters = 0;
+    if (fs.existsSync(sheltersDir)) {
+      for (const fn of fs.readdirSync(sheltersDir).sort()) {
+        if (!fn.endsWith(".jpg")) continue;
+        const key = fn.replace(/\.jpg$/, "");
+        const b64 = fs.readFileSync(path.join(sheltersDir, fn)).toString("base64");
+        mergedPhotos[key] = `data:image/jpeg;base64,${b64}`;
+        freshShelters += 1;
+      }
+    }
+
     const { optimized, log: optLog } = optimizeStandalonePhotos(mergedPhotos);
     const mergedPhotosStr = JSON.stringify(optimized);
     const standalone = updatedDocs
@@ -356,7 +506,7 @@ try {
     if (mb >= 12) {
       throw new Error(`Standalone artifact too large: ${mb.toFixed(2)} MB (limit 12 MB)`);
     }
-    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} embedded photos, ${optLog}, 0 Google Fonts refs, JS syntax OK)`);
+    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} new covers, fresh months=${freshMonths}, shelters=${freshShelters}, ${optLog}, 0 Google Fonts refs, JS syntax OK)`);
   } else {
     console.log(`Skipped standalone artifact (not found at ${STANDALONE_HTML})`);
   }
