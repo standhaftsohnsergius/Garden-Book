@@ -1,4 +1,4 @@
-const CACHE_NAME = "garden-book-v1.18.0";
+const CACHE_NAME = "garden-book-v1.18.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -28,18 +28,21 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/navigation so new releases land immediately when online
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
+  // Network-first for HTML/navigation and webmanifest so new releases and orientation settings land immediately
+  const isNav = req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
+  const isManifest = url.pathname.endsWith(".webmanifest");
+  if (isNav || isManifest) {
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+            const key = isManifest ? req : "./index.html";
+            caches.open(CACHE_NAME).then((cache) => cache.put(key, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+        .catch(() => caches.match(req).then((r) => r || (isManifest ? undefined : caches.match("./index.html"))))
     );
     return;
   }

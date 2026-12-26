@@ -74,10 +74,13 @@
     .nav-tabs {
       display: flex; align-items: center; gap: 4px; background: var(--bg-subtle);
       padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+      max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
+    .nav-tabs::-webkit-scrollbar { display: none; }
     .nav-tab {
       padding: 7px 13px; border: none; border-radius: 8px; background: transparent;
       color: var(--ink-secondary); font-size: 0.84rem; font-weight: 600; transition: all 150ms ease;
+      white-space: nowrap; flex-shrink: 0;
     }
     .nav-tab:hover { color: var(--ink-primary); background: rgba(255,255,255,0.6); }
     .nav-tab.active { background: var(--bg-surface); color: var(--forest); box-shadow: var(--shadow-sm); }
@@ -2897,7 +2900,7 @@
             </div>
           </div>
         </header>
-        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.18.0" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.18.0</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.18.1" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.18.1</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
         <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
           <button class="mobile-nav-btn ${!sel&&S.tab==='catalog'?'active':''}" onclick="setTab('catalog')"><span class="m-ico">📖</span><span>Каталог</span></button>
           <button class="mobile-nav-btn ${!sel&&S.tab==='calendar'?'active':''}" onclick="setTab('calendar')"><span class="m-ico">📅</span><span>Календарь</span></button>
