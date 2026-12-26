@@ -142,9 +142,16 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
   ],
   "hydrangea": [
     1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "pepper-sweet": [
@@ -288,9 +295,17 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     12
   ],
   "sweet-cherry": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
     7,
+    8,
+    9,
     10,
+    11,
     12
   ],
   "plum": [
@@ -420,51 +435,115 @@ export const AVAILABLE_MONTH_PHOTOS: Record<string, number[]> = {
     12
   ],
   "blueberry": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "blackberry": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "zucchini-pumpkin": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "carrot": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "beet": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "potato": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
+    7,
     8,
+    9,
     10,
+    11,
     12
   ],
   "peony": [
+    1,
+    2,
+    3,
+    4,
     5,
     6,
+    7,
+    8,
+    9,
     10,
+    11,
     12
   ],
   "thuja-conifers": [
+    1,
+    2,
+    3,
+    4,
     5,
+    6,
     7,
+    8,
+    9,
     10,
+    11,
     12
   ]
 };
@@ -541,7 +620,11 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     3
   ],
   "hydrangea": [
-    12
+    11,
+    12,
+    1,
+    2,
+    3
   ],
   "eggplant": [
     11,
@@ -593,13 +676,20 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     3
   ],
   "apricot": [
-    12
+    12,
+    1,
+    2
   ],
   "peach": [
-    12
+    12,
+    1,
+    2,
+    3
   ],
   "blueberry": [
-    12
+    12,
+    1,
+    2
   ],
   "blackberry": [
     12
