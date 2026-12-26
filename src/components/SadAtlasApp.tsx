@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -62,6 +62,39 @@ interface Props {
 }
 
 type MainTab = "catalog" | "calendar" | "tools" | "compost" | "regions";
+const VALID_TABS: MainTab[] = ["catalog", "calendar", "tools", "compost", "regions"];
+
+interface NavHistoryState {
+  __gb: 1;
+  idx: number;
+  tab: MainTab;
+  cropSlug: string | null;
+  modal: boolean;
+  editCropId: number | null;
+  scrollY: number;
+}
+
+function hashForNav(tab: MainTab, cropSlug: string | null): string {
+  if (cropSlug) return `#crop/${encodeURIComponent(cropSlug)}`;
+  if (tab !== "catalog") return `#${tab}`;
+  return "#catalog";
+}
+
+function parseHashNav(crops: CropWithRegion[]): { tab: MainTab; crop: CropWithRegion | null } {
+  const raw = (window.location.hash || "").replace(/^#\/?/, "");
+  if (raw.startsWith("crop/")) {
+    let slug = raw.slice(5);
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {}
+    const found = crops.find((c) => c.slug === slug) ?? null;
+    if (found) return { tab: "catalog", crop: found };
+  }
+  if (VALID_TABS.includes(raw as MainTab)) {
+    return { tab: raw as MainTab, crop: null };
+  }
+  return { tab: "catalog", crop: null };
+}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -84,6 +117,54 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   const [loading, setLoading] = useState(false);
   const [myGarden, setMyGarden] = useState<MyGardenState>(() => emptyMyGarden());
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+
+  const navIdxRef = useRef(0);
+  const historyOkRef = useRef(false);
+  const cropsRef = useRef(crops);
+  const tabRef = useRef(tab);
+  const selectedCropRef = useRef(selectedCrop);
+  const modalOpenRef = useRef(modalOpen);
+  const editingCropRef = useRef(editingCrop);
+  const regionSlugRef = useRef(regionSlug);
+
+  useEffect(() => { cropsRef.current = crops; }, [crops]);
+  useEffect(() => { tabRef.current = tab; }, [tab]);
+  useEffect(() => { selectedCropRef.current = selectedCrop; }, [selectedCrop]);
+  useEffect(() => { modalOpenRef.current = modalOpen; }, [modalOpen]);
+  useEffect(() => { editingCropRef.current = editingCrop; }, [editingCrop]);
+  useEffect(() => { regionSlugRef.current = regionSlug; }, [regionSlug]);
+
+  const currentNavSnapshot = useCallback((scrollY?: number): NavHistoryState => {
+    return {
+      __gb: 1,
+      idx: navIdxRef.current,
+      tab: tabRef.current,
+      cropSlug: selectedCropRef.current?.slug ?? null,
+      modal: modalOpenRef.current,
+      editCropId: modalOpenRef.current ? (editingCropRef.current?.id ?? null) : null,
+      scrollY: typeof scrollY === "number" ? scrollY : window.scrollY || 0,
+    };
+  }, []);
+
+  const safeReplaceNav = useCallback((snap: NavHistoryState) => {
+    try {
+      window.history.replaceState(snap, "", hashForNav(snap.tab, snap.cropSlug));
+      historyOkRef.current = window.history.state?.__gb === 1;
+    } catch {}
+  }, []);
+
+  const safePushNav = useCallback(
+    (snap: Omit<NavHistoryState, "__gb" | "idx">) => {
+      safeReplaceNav(currentNavSnapshot(window.scrollY || 0));
+      navIdxRef.current += 1;
+      const next: NavHistoryState = { ...snap, __gb: 1, idx: navIdxRef.current };
+      try {
+        window.history.pushState(next, "", hashForNav(next.tab, next.cropSlug));
+        historyOkRef.current = window.history.state?.__gb === 1;
+      } catch {}
+    },
+    [currentNavSnapshot, safeReplaceNav]
+  );
 
   useEffect(() => {
     setMyGarden(loadMyGarden());
@@ -231,7 +312,166 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     });
   }, [crops, category, search, myGarden.plants]);
 
+  const applyNavState = useCallback(
+    (st: Partial<NavHistoryState>) => {
+      if (typeof st.idx === "number") navIdxRef.current = st.idx;
+      const nextTab: MainTab =
+        st.tab && VALID_TABS.includes(st.tab) ? st.tab : "catalog";
+      const nextModal = Boolean(st.modal);
+      const cropMatch = st.cropSlug
+        ? cropsRef.current.find((c) => c.slug === st.cropSlug) ?? null
+        : null;
+      const editMatch =
+        nextModal && st.editCropId != null
+          ? cropsRef.current.find((c) => c.id === st.editCropId) ?? cropMatch
+          : null;
+
+      tabRef.current = nextTab;
+      selectedCropRef.current = cropMatch;
+      modalOpenRef.current = nextModal;
+      editingCropRef.current = editMatch;
+
+      setTab(nextTab);
+      setSelectedCrop(cropMatch);
+      setModalOpen(nextModal);
+      setEditingCrop(editMatch);
+
+      if (cropMatch) {
+        void fetchCropDetail(cropMatch.id, regionSlugRef.current);
+      }
+
+      const targetY = typeof st.scrollY === "number" ? st.scrollY : 0;
+      requestAnimationFrame(() => window.scrollTo(0, targetY));
+    },
+    [fetchCropDetail]
+  );
+
+  useEffect(() => {
+    const parsed = parseHashNav(cropsRef.current);
+    if (parsed.tab !== "catalog" || parsed.crop) {
+      tabRef.current = parsed.tab;
+      selectedCropRef.current = parsed.crop;
+      setTab(parsed.tab);
+      setSelectedCrop(parsed.crop);
+      if (parsed.crop) {
+        void fetchCropDetail(parsed.crop.id, regionSlugRef.current);
+      }
+    }
+    safeReplaceNav({
+      __gb: 1,
+      idx: 0,
+      tab: parsed.tab,
+      cropSlug: parsed.crop?.slug ?? null,
+      modal: false,
+      editCropId: null,
+      scrollY: 0,
+    });
+
+    const onPopState = (ev: PopStateEvent) => {
+      if (ev.state && ev.state.__gb === 1) {
+        applyNavState(ev.state as NavHistoryState);
+      } else {
+        const h = parseHashNav(cropsRef.current);
+        applyNavState({
+          __gb: 1,
+          idx: 0,
+          tab: h.tab,
+          cropSlug: h.crop?.slug ?? null,
+          modal: false,
+          editCropId: null,
+          scrollY: 0,
+        });
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [applyNavState, fetchCropDetail, safeReplaceNav]);
+
+  const navigateTab = useCallback(
+    (nextTab: MainTab, smoothScroll = false) => {
+      if (!selectedCropRef.current && !modalOpenRef.current && tabRef.current === nextTab) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      safePushNav({
+        tab: nextTab,
+        cropSlug: null,
+        modal: false,
+        editCropId: null,
+        scrollY: 0,
+      });
+      tabRef.current = nextTab;
+      selectedCropRef.current = null;
+      modalOpenRef.current = false;
+      editingCropRef.current = null;
+      setSelectedCrop(null);
+      setModalOpen(false);
+      setEditingCrop(null);
+      setTab(nextTab);
+      window.scrollTo({ top: 0, behavior: smoothScroll ? "smooth" : "auto" });
+    },
+    [safePushNav]
+  );
+
+  const goBackFromCrop = useCallback(() => {
+    if (historyOkRef.current && navIdxRef.current > 0) {
+      window.history.back();
+      return;
+    }
+    navigateTab("catalog");
+  }, [navigateTab]);
+
+  const openCropModal = useCallback(
+    (crop: CropWithRegion | null) => {
+      if (modalOpenRef.current) return;
+      safePushNav({
+        tab: tabRef.current,
+        cropSlug: selectedCropRef.current?.slug ?? null,
+        modal: true,
+        editCropId: crop?.id ?? null,
+        scrollY: window.scrollY || 0,
+      });
+      modalOpenRef.current = true;
+      editingCropRef.current = crop;
+      setEditingCrop(crop);
+      setModalOpen(true);
+    },
+    [safePushNav]
+  );
+
+  const closeCropModal = useCallback(() => {
+    if (
+      historyOkRef.current &&
+      window.history.state?.__gb === 1 &&
+      window.history.state?.modal &&
+      navIdxRef.current > 0
+    ) {
+      window.history.back();
+      return;
+    }
+    modalOpenRef.current = false;
+    editingCropRef.current = null;
+    setModalOpen(false);
+    setEditingCrop(null);
+  }, []);
+
   async function openCrop(crop: CropWithRegion) {
+    if (selectedCropRef.current?.id === crop.id && !modalOpenRef.current) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    safePushNav({
+      tab: tabRef.current,
+      cropSlug: crop.slug,
+      modal: false,
+      editCropId: null,
+      scrollY: 0,
+    });
+    selectedCropRef.current = crop;
+    modalOpenRef.current = false;
+    editingCropRef.current = null;
+    setModalOpen(false);
+    setEditingCrop(null);
     setSelectedCrop(crop);
     window.scrollTo({ top: 0, behavior: "smooth" });
     await fetchCropDetail(crop.id, regionSlug);
@@ -239,18 +479,62 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
 
   async function handleDeleteCrop(cropId: number) {
     await fetch(`/api/crops/${cropId}`, { method: "DELETE" });
+    selectedCropRef.current = null;
     setSelectedCrop(null);
+    safeReplaceNav({
+      __gb: 1,
+      idx: navIdxRef.current,
+      tab: tabRef.current,
+      cropSlug: null,
+      modal: false,
+      editCropId: null,
+      scrollY: 0,
+    });
     await fetchCrops(regionSlug);
   }
 
   async function handleSavedCrop(saved: CropWithRegion) {
+    const wasEdit = Boolean(editingCropRef.current);
+    const modalEntryOpen =
+      historyOkRef.current &&
+      window.history.state?.__gb === 1 &&
+      window.history.state?.modal &&
+      navIdxRef.current > 0;
+
+    modalOpenRef.current = false;
+    editingCropRef.current = null;
     setModalOpen(false);
     setEditingCrop(null);
     await fetchCrops(regionSlug);
-    if (selectedCrop || editingCrop) {
+    if (wasEdit) {
       await fetchCropDetail(saved.id, regionSlug);
+      if (modalEntryOpen) {
+        window.history.back();
+      } else {
+        safeReplaceNav({
+          __gb: 1,
+          idx: navIdxRef.current,
+          tab: tabRef.current,
+          cropSlug: saved.slug,
+          modal: false,
+          editCropId: null,
+          scrollY: window.scrollY || 0,
+        });
+      }
     } else {
-      await openCrop(saved);
+      selectedCropRef.current = saved;
+      setSelectedCrop(saved);
+      safeReplaceNav({
+        __gb: 1,
+        idx: navIdxRef.current,
+        tab: tabRef.current,
+        cropSlug: saved.slug,
+        modal: false,
+        editCropId: null,
+        scrollY: 0,
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      await fetchCropDetail(saved.id, regionSlug);
     }
   }
 
@@ -282,10 +566,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
           <button
             type="button"
             className="brand"
-            onClick={() => {
-              setSelectedCrop(null);
-              setTab("catalog");
-            }}
+            onClick={() => navigateTab("catalog")}
           >
             <span className="brand-mark">
               <Leaf size={20} />
@@ -300,10 +581,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <button
               type="button"
               className={`nav-tab ${!selectedCrop && tab === "catalog" ? "active" : ""}`}
-              onClick={() => {
-                setSelectedCrop(null);
-                setTab("catalog");
-              }}
+              onClick={() => navigateTab("catalog")}
               id="nav-catalog"
             >
               <BookOpen size={15} /> Каталог ({crops.length})
@@ -311,10 +589,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <button
               type="button"
               className={`nav-tab ${!selectedCrop && tab === "calendar" ? "active" : ""}`}
-              onClick={() => {
-                setSelectedCrop(null);
-                setTab("calendar");
-              }}
+              onClick={() => navigateTab("calendar")}
               id="nav-calendar"
             >
               <CalendarRange size={15} /> Сводный календарь
@@ -322,10 +597,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <button
               type="button"
               className={`nav-tab ${!selectedCrop && tab === "tools" ? "active" : ""}`}
-              onClick={() => {
-                setSelectedCrop(null);
-                setTab("tools");
-              }}
+              onClick={() => navigateTab("tools")}
               id="nav-tools"
             >
               <Wrench size={15} /> Инструменты
@@ -333,10 +605,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <button
               type="button"
               className={`nav-tab ${!selectedCrop && tab === "compost" ? "active" : ""}`}
-              onClick={() => {
-                setSelectedCrop(null);
-                setTab("compost");
-              }}
+              onClick={() => navigateTab("compost")}
               id="nav-compost"
             >
               <Recycle size={15} /> Компост и органика
@@ -344,10 +613,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <button
               type="button"
               className={`nav-tab ${!selectedCrop && tab === "regions" ? "active" : ""}`}
-              onClick={() => {
-                setSelectedCrop(null);
-                setTab("regions");
-              }}
+              onClick={() => navigateTab("regions")}
               id="nav-regions"
             >
               <Compass size={15} /> Регионы ({regions.length})
@@ -399,10 +665,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => {
-                setEditingCrop(null);
-                setModalOpen(true);
-              }}
+              onClick={() => openCropModal(null)}
               id="open-add-crop-btn"
             >
               <Plus size={15} /> Добавить культуру
@@ -419,18 +682,11 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             initialMonth={catalogMonth}
             inMyGarden={Boolean(myGarden.plants[selectedCrop.slug])}
             onToggleMyGarden={handleToggleMyGarden}
-            onBack={() => setSelectedCrop(null)}
-            onEdit={(c) => {
-              setEditingCrop(c);
-              setModalOpen(true);
-            }}
+            onBack={goBackFromCrop}
+            onEdit={(c) => openCropModal(c)}
             onDelete={handleDeleteCrop}
             onRefreshCrop={() => fetchCropDetail(selectedCrop.id, regionSlug)}
-            onOpenCompost={() => {
-              setSelectedCrop(null);
-              setTab("compost");
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            onOpenCompost={() => navigateTab("compost", true)}
           />
         ) : (
           <>
@@ -481,7 +737,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => setTab("calendar")}
+                      onClick={() => navigateTab("calendar")}
                     >
                       План на {MONTH_FULL[catalogMonth - 1].toLowerCase()} <ArrowRight size={14} />
                     </button>
@@ -651,8 +907,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                         if (category === "my-garden") {
                           setCategory("all");
                         } else {
-                          setEditingCrop(null);
-                          setModalOpen(true);
+                          openCropModal(null);
                         }
                       }}
                     >
@@ -829,7 +1084,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
               <CompostOrganicsView
                 region={activeRegion}
                 activeMonth={catalogMonth}
-                onBackToCatalog={() => setTab("catalog")}
+                onBackToCatalog={() => navigateTab("catalog")}
               />
             )}
 
@@ -840,7 +1095,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
                 activeRegionSlug={regionSlug}
                 onSelectRegion={(slug) => {
                   handleRegionChange(slug);
-                  setTab("catalog");
+                  navigateTab("catalog");
                 }}
                 onRegionsChanged={fetchRegions}
                 myGarden={myGarden}
@@ -887,11 +1142,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         <button
           type="button"
           className={`mobile-nav-btn ${!selectedCrop && tab === "catalog" ? "active" : ""}`}
-          onClick={() => {
-            setSelectedCrop(null);
-            setTab("catalog");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => navigateTab("catalog", true)}
           id="mnav-catalog"
         >
           <BookOpen size={18} />
@@ -900,11 +1151,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         <button
           type="button"
           className={`mobile-nav-btn ${!selectedCrop && tab === "calendar" ? "active" : ""}`}
-          onClick={() => {
-            setSelectedCrop(null);
-            setTab("calendar");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => navigateTab("calendar", true)}
           id="mnav-calendar"
         >
           <CalendarRange size={18} />
@@ -913,11 +1160,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         <button
           type="button"
           className={`mobile-nav-btn ${!selectedCrop && tab === "tools" ? "active" : ""}`}
-          onClick={() => {
-            setSelectedCrop(null);
-            setTab("tools");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => navigateTab("tools", true)}
           id="mnav-tools"
         >
           <Wrench size={18} />
@@ -926,11 +1169,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         <button
           type="button"
           className={`mobile-nav-btn ${!selectedCrop && tab === "compost" ? "active" : ""}`}
-          onClick={() => {
-            setSelectedCrop(null);
-            setTab("compost");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => navigateTab("compost", true)}
           id="mnav-compost"
         >
           <Recycle size={18} />
@@ -939,11 +1178,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         <button
           type="button"
           className={`mobile-nav-btn ${!selectedCrop && tab === "regions" ? "active" : ""}`}
-          onClick={() => {
-            setSelectedCrop(null);
-            setTab("regions");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => navigateTab("regions", true)}
           id="mnav-regions"
         >
           <Compass size={18} />
@@ -955,10 +1190,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
         <CropFormModal
           editingCrop={editingCrop}
           region={activeRegion}
-          onClose={() => {
-            setModalOpen(false);
-            setEditingCrop(null);
-          }}
+          onClose={closeCropModal}
           onSaved={handleSavedCrop}
         />
       )}

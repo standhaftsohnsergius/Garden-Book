@@ -1516,6 +1516,85 @@
       editId: null
     };
 
+    const VALID_TABS = ["catalog", "calendar", "tools", "compost", "regions"];
+    let navIdx = 0;
+    let historyOk = false;
+
+    function hashForNav(tab, cropSlug) {
+      if (cropSlug) return "#crop/" + encodeURIComponent(cropSlug);
+      if (tab && tab !== "catalog" && VALID_TABS.includes(tab)) return "#" + tab;
+      return "#catalog";
+    }
+    function parseHashNav() {
+      const raw = String(window.location.hash || "").replace(/^#\/?/, "");
+      if (raw.startsWith("crop/")) {
+        let slug = raw.slice(5);
+        try { slug = decodeURIComponent(slug); } catch {}
+        const found = S.crops.find(c => c.slug === slug);
+        if (found) return { tab: "catalog", cropSlug: found.slug, cropId: found.id };
+      }
+      if (VALID_TABS.includes(raw)) {
+        return { tab: raw, cropSlug: null, cropId: null };
+      }
+      return { tab: "catalog", cropSlug: null, cropId: null };
+    }
+    function currentNavSnapshot(scrollY) {
+      const sel = S.selectedId ? S.crops.find(c => c.id === S.selectedId) : null;
+      return {
+        __gb: 1,
+        idx: navIdx,
+        tab: VALID_TABS.includes(S.tab) ? S.tab : "catalog",
+        cropSlug: sel ? sel.slug : null,
+        modal: Boolean(S.modalOpen),
+        editId: S.modalOpen ? (S.editId ?? null) : null,
+        scrollY: typeof scrollY === "number" ? scrollY : (window.scrollY || 0)
+      };
+    }
+    function safeReplaceNav(snap) {
+      try {
+        window.history.replaceState(snap, "", hashForNav(snap.tab, snap.cropSlug));
+        historyOk = Boolean(window.history.state && window.history.state.__gb === 1);
+      } catch {}
+    }
+    function safePushNav(snap) {
+      safeReplaceNav(currentNavSnapshot(window.scrollY || 0));
+      navIdx += 1;
+      const next = { ...snap, __gb: 1, idx: navIdx };
+      try {
+        window.history.pushState(next, "", hashForNav(next.tab, next.cropSlug));
+        historyOk = Boolean(window.history.state && window.history.state.__gb === 1);
+      } catch {}
+    }
+    function applyNavState(st) {
+      stopTimers();
+      if (typeof st.idx === "number") navIdx = st.idx;
+      const nextTab = VALID_TABS.includes(st.tab) ? st.tab : "catalog";
+      const prevSelectedId = S.selectedId;
+      S.tab = nextTab;
+      S.modalOpen = Boolean(st.modal);
+      S.editId = st.modal ? (st.editId ?? null) : null;
+      if (st.cropSlug) {
+        const found = S.crops.find(c => c.slug === st.cropSlug);
+        if (found) {
+          S.selectedId = found.id;
+          if (prevSelectedId !== found.id) {
+            S.studioTab = "season";
+            S.seasonMonth = S.catalogMonth;
+            S.shelterOverride = S.catalogShelterMode === "on" ? true : S.catalogShelterMode === "off" ? false : null;
+            S.pruneStep = 0; S.wipeManual = true; S.wipePct = 48; S.pruneVariantIdx = 0; S.pruneShowCuts = true; S.diagQ = ""; S.checklistOpen = false;
+            syncPassportSeasonJS();
+          }
+        } else {
+          S.selectedId = null;
+        }
+      } else {
+        S.selectedId = null;
+      }
+      render();
+      const targetY = typeof st.scrollY === "number" ? st.scrollY : 0;
+      requestAnimationFrame(() => window.scrollTo(0, targetY));
+    }
+
     function saveStore() {
       try { localStorage.setItem(STORE_KEY, JSON.stringify({ regions: S.regions, crops: S.crops, deletedSlugs: S.deletedSlugs || [] })); } catch {}
     }
@@ -2444,7 +2523,7 @@
         const ctx = getCropMonthCtxJS(sel, sc, reg, S.seasonMonth);
         mainHtml = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-            <button class="btn btn-secondary btn-sm" onclick="goHome()">← Вернуться в каталог</button>
+            <button class="btn btn-secondary btn-sm" onclick="goBack()">${S.tab === "catalog" ? "← Вернуться в каталог" : "← Назад"}</button>
             <div style="display:flex;gap:8px">
               <button class="btn btn-sm ${S.myGarden.plants[sel.slug]?'btn-primary':'btn-secondary'}" onclick="toggleMyGarden('${sel.slug}')">${S.myGarden.plants[sel.slug]?'★ В моём саду':'☆ В мой сад'}</button>
               <button class="btn btn-secondary btn-sm" onclick="openModal(${sel.id})">✎ Редактировать</button>
@@ -2818,7 +2897,7 @@
             </div>
           </div>
         </header>
-        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.16.0" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.16.0</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.17.0" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.17.0</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
         <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
           <button class="mobile-nav-btn ${!sel&&S.tab==='catalog'?'active':''}" onclick="setTab('catalog')"><span class="m-ico">📖</span><span>Каталог</span></button>
           <button class="mobile-nav-btn ${!sel&&S.tab==='calendar'?'active':''}" onclick="setTab('calendar')"><span class="m-ico">📅</span><span>Календарь</span></button>
@@ -2885,8 +2964,25 @@
         })() : ""}`;
     }
 
-    window.goHome = () => { stopTimers(); S.selectedId = null; S.tab = "catalog"; render(); };
-    window.setTab = (t) => { stopTimers(); S.selectedId = null; S.tab = t; render(); window.scrollTo(0, 0); };
+    window.goBack = () => {
+      if (historyOk && navIdx > 0) {
+        window.history.back();
+        return;
+      }
+      window.goHome();
+    };
+    window.goHome = () => { window.setTab("catalog"); };
+    window.setTab = (t) => {
+      const nextTab = VALID_TABS.includes(t) ? t : "catalog";
+      if (!S.selectedId && !S.modalOpen && S.tab === nextTab) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      stopTimers();
+      safePushNav({ tab: nextTab, cropSlug: null, modal: false, editId: null, scrollY: 0 });
+      S.selectedId = null; S.modalOpen = false; S.editId = null; S.tab = nextTab;
+      render(); window.scrollTo(0, 0);
+    };
     function syncPassportSeasonJS() {
       const sel = S.selectedId ? S.crops.find(c => c.id === S.selectedId) : null;
       if (!sel) return;
@@ -2896,7 +2992,11 @@
       S.pSeasonIdx = getMatchedSeasonIdxJS(p.seasonalCare || [], sel.cat, S.seasonMonth, reg.shift);
       S.ghSeasonIdx = getMatchedGhSeasonIdxJS(S.seasonMonth, reg.shift);
     }
-    window.selectReg = (slug, goCat) => { S.regionSlug = slug; S.shelterOverride = null; S.compostMode = null; syncPassportSeasonJS(); if (goCat) S.tab = "catalog"; render(); };
+    window.selectReg = (slug, goCat) => {
+      S.regionSlug = slug; S.shelterOverride = null; S.compostMode = null; syncPassportSeasonJS();
+      if (goCat) { window.setTab("catalog"); return; }
+      render();
+    };
     window.setCompostTab = (t) => { S.compostTab = t; render(); };
     window.setCompostMode = (m) => { S.compostMode = m; render(); };
     window.setCatMonth = (m) => { S.catalogMonth = Number(m); render(); };
@@ -2949,7 +3049,15 @@
       if (el) { el.focus(); const len = el.value.length; el.setSelectionRange(len, len); }
     };
     window.openCrop = (id) => {
-      stopTimers(); S.selectedId = id; S.studioTab = "season"; S.seasonMonth = S.catalogMonth;
+      const crop = S.crops.find(c => c.id === id);
+      if (!crop) return;
+      if (S.selectedId === id && !S.modalOpen) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      stopTimers();
+      safePushNav({ tab: S.tab, cropSlug: crop.slug, modal: false, editId: null, scrollY: 0 });
+      S.selectedId = id; S.modalOpen = false; S.editId = null; S.studioTab = "season"; S.seasonMonth = S.catalogMonth;
       S.shelterOverride = S.catalogShelterMode === "on" ? true : S.catalogShelterMode === "off" ? false : null;
       S.pruneStep = 0; S.wipeManual = true; S.wipePct = 48; S.pruneVariantIdx = 0; S.pruneShowCuts = true; S.diagQ = ""; S.checklistOpen = false;
       syncPassportSeasonJS();
@@ -3002,8 +3110,19 @@
     window.toggleWater = () => { S.showWater = !S.showWater; render(); };
     window.setCalM = (m) => { S.calMonth = m; render(); };
     window.setCalA = (a) => { S.calAct = a; render(); };
-    window.openModal = (id) => { S.editId = id; S.modalOpen = true; render(); };
-    window.closeModal = () => { S.modalOpen = false; S.editId = null; render(); };
+    window.openModal = (id) => {
+      if (S.modalOpen) return;
+      const sel = S.selectedId ? S.crops.find(c => c.id === S.selectedId) : null;
+      safePushNav({ tab: S.tab, cropSlug: sel ? sel.slug : null, modal: true, editId: id ?? null, scrollY: window.scrollY || 0 });
+      S.editId = id; S.modalOpen = true; render();
+    };
+    window.closeModal = () => {
+      if (historyOk && window.history.state && window.history.state.__gb === 1 && window.history.state.modal && navIdx > 0) {
+        window.history.back();
+        return;
+      }
+      S.modalOpen = false; S.editId = null; render();
+    };
 
     window.saveCrop = (e) => {
       e.preventDefault();
@@ -3057,6 +3176,7 @@
           _userEdited: true
         };
       };
+      const wasEdit = Boolean(S.editId);
       if (S.editId) {
         const c = S.crops.find(x => x.id === S.editId);
         if (c) {
@@ -3081,7 +3201,19 @@
         S.crops.push(newCrop);
         S.selectedId = id;
       }
-      saveStore(); S.modalOpen = false; S.editId = null; render();
+      saveStore(); S.modalOpen = false; S.editId = null;
+      if (wasEdit) {
+        if (historyOk && window.history.state && window.history.state.__gb === 1 && window.history.state.modal && navIdx > 0) {
+          render();
+          window.history.back();
+        } else {
+          safeReplaceNav(currentNavSnapshot(window.scrollY || 0));
+          render();
+        }
+      } else {
+        safeReplaceNav(currentNavSnapshot(0));
+        render(); window.scrollTo(0, 0);
+      }
     };
 
     window.delCrop = (id) => {
@@ -3092,7 +3224,9 @@
         S.deletedSlugs = Array.from(new Set([...(S.deletedSlugs || []), target.slug]));
       }
       S.crops = S.crops.filter(c => c.id !== id);
-      S.selectedId = null; saveStore(); render();
+      S.selectedId = null; saveStore();
+      safeReplaceNav(currentNavSnapshot(0));
+      render();
     };
     window.addReg = (e) => {
       e.preventDefault();
@@ -3200,7 +3334,10 @@
       S.myGarden = { plants: {}, doneTasks: {} };
       S.regionSlug = "central";
       S.selectedId = null;
+      S.tab = "catalog";
+      S.modalOpen = false; S.editId = null;
       S.ioMsg = "База сброшена к заводскому состоянию.";
+      safeReplaceNav(currentNavSnapshot(0));
       render();
     };
     window.installPWA = async () => {
@@ -3219,6 +3356,25 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    const initNav = parseHashNav();
+    S.tab = initNav.tab;
+    if (initNav.cropId) {
+      S.selectedId = initNav.cropId;
+      S.studioTab = "season";
+      S.seasonMonth = S.catalogMonth;
+      S.shelterOverride = S.catalogShelterMode === "on" ? true : S.catalogShelterMode === "off" ? false : null;
+      syncPassportSeasonJS();
+    }
+    safeReplaceNav(currentNavSnapshot(0));
+    window.addEventListener("popstate", (ev) => {
+      if (ev.state && ev.state.__gb === 1) {
+        applyNavState(ev.state);
+      } else {
+        const h = parseHashNav();
+        applyNavState({ __gb: 1, idx: 0, tab: h.tab, cropSlug: h.cropSlug, modal: false, editId: null, scrollY: 0 });
+      }
+    });
 
     render();
   </script>
