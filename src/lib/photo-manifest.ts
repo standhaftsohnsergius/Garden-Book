@@ -627,6 +627,14 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     3
   ],
   "pepper-sweet": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "pepper-hot": [
+    11,
     12,
     1,
     2,
@@ -780,9 +788,11 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     3
   ],
   "carrot": [
+    11,
     12,
     1,
-    2
+    2,
+    3
   ],
   "beet": [
     11,
@@ -792,9 +802,11 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     3
   ],
   "potato": [
+    11,
     12,
     1,
-    2
+    2,
+    3
   ],
   "peony": [
     11,
