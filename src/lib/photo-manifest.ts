@@ -626,6 +626,12 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     2,
     3
   ],
+  "pepper-sweet": [
+    12,
+    1,
+    2,
+    3
+  ],
   "eggplant": [
     11,
     12,
@@ -634,6 +640,13 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     3
   ],
   "onion": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "garlic": [
     11,
     12,
     1,
@@ -668,6 +681,20 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     2,
     3
   ],
+  "duke-cherry": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "sweet-cherry": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
   "plum": [
     11,
     12,
@@ -675,26 +702,112 @@ export const AVAILABLE_SHELTER_MONTHS: Record<string, number[]> = {
     2,
     3
   ],
-  "apricot": [
+  "cherry-plum": [
+    11,
     12,
     1,
-    2
+    2,
+    3
+  ],
+  "apricot": [
+    11,
+    12,
+    1,
+    2,
+    3
   ],
   "peach": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "mulberry": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "red-currant": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "gooseberry": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "honeysuckle": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "sea-buckthorn": [
+    11,
     12,
     1,
     2,
     3
   ],
   "blueberry": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "blackberry": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "zucchini-pumpkin": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "carrot": [
     12,
     1,
     2
   ],
-  "blackberry": [
-    12
+  "beet": [
+    11,
+    12,
+    1,
+    2,
+    3
+  ],
+  "potato": [
+    12,
+    1,
+    2
+  ],
+  "peony": [
+    11,
+    12,
+    1,
+    2,
+    3
   ],
   "thuja-conifers": [
-    12
+    11,
+    12,
+    1,
+    2,
+    3
   ]
 };
