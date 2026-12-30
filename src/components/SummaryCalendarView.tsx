@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CheckSquare, Download, ShieldAlert, Square, Star, Upload } from "lucide-react";
 import {
   CATEGORY_LABELS,
@@ -29,6 +29,7 @@ interface Props {
   onUpdateMyGardenPlant?: (slug: string, patch: Partial<MyGardenPlant>) => void;
   onToggleTask?: (taskKey: string) => void;
   onImportMyGarden?: (next: MyGardenState) => void;
+  initialMonth?: number;
 }
 
 type ActivityFilter = "all" | "planting" | "pruning" | "treatment" | "care" | "harvest";
@@ -42,9 +43,15 @@ export default function SummaryCalendarView({
   onUpdateMyGardenPlant,
   onToggleTask,
   onImportMyGarden,
+  initialMonth,
 }: Props) {
   const currentMonth = new Date().getMonth() + 1;
-  const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
+  const [selectedMonth, setSelectedMonth] = useState<number>(initialMonth ?? currentMonth);
+  useEffect(() => {
+    if (initialMonth && initialMonth >= 1 && initialMonth <= 12) {
+      setSelectedMonth(initialMonth);
+    }
+  }, [initialMonth]);
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<CropCategory | "all">("all");
   const [onlyMyGarden, setOnlyMyGarden] = useState<boolean>(false);
@@ -52,7 +59,8 @@ export default function SummaryCalendarView({
   const importRef = useRef<HTMLInputElement>(null);
   const selectedTemp = getRegionMonthTemp(region, selectedMonth);
 
-  const mySlugs = myGarden ? Object.keys(myGarden.plants) : [];
+  const activeCropSlugs = new Set(crops.map((c) => c.slug));
+  const mySlugs = myGarden ? Object.keys(myGarden.plants).filter((s) => activeCropSlugs.has(s)) : [];
   const hasMyGarden = mySlugs.length > 0;
 
   const filteredCrops = crops.filter((c) => {

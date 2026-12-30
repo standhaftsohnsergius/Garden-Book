@@ -1,7 +1,8 @@
-const CACHE_NAME = "garden-book-v1.22.0";
+const CACHE_NAME = "garden-book-v1.23.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./favicon.ico",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -37,17 +38,29 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            const key = isManifest ? req : "./index.html";
-            caches.open(CACHE_NAME).then((cache) => cache.put(key, copy));
+            caches.open(CACHE_NAME).then((cache) => {
+              if (isManifest) {
+                cache.put(req, copy);
+              } else {
+                cache.put("./index.html", copy.clone());
+                cache.put("./", copy);
+              }
+            });
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || (isManifest ? undefined : caches.match("./index.html"))))
+        .catch(() =>
+          caches.match(req).then((r) => {
+            if (r) return r;
+            if (isManifest) return new Response("", { status: 503 });
+            return caches.match("./index.html").then((h) => h || new Response("", { status: 503 }));
+          })
+        )
     );
     return;
   }
 
-  // Cache-first with background refresh for images, icons, manifest
+  // Cache-first with background refresh for images, icons, and static assets (manifest is handled network-first above)
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req)
@@ -58,7 +71,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response("", { status: 503 }));
       return cached || net;
     })
   );

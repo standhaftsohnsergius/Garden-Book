@@ -386,7 +386,7 @@ function shiftMonths(months: number[], shiftDays: number): number[] {
   const monthShift = Math.round(shiftDays / 25);
   if (monthShift === 0) return months;
   const shifted = months
-    .map((m) => Math.max(1, Math.min(12, m + monthShift)))
+    .map((m) => ((((m - 1 + monthShift) % 12) + 12) % 12) + 1)
     .filter((v, i, arr) => arr.indexOf(v) === i)
     .sort((a, b) => a - b);
   return shifted;
@@ -678,11 +678,11 @@ export function createRegion(input: {
       input.name.trim(),
       shortName,
       input.climate_zone.trim() || "USDA 4–5",
-      Number(input.frost_free_days) || 120,
+      Number.isFinite(Number(input.frost_free_days)) ? Number(input.frost_free_days) : 120,
       input.avg_last_frost.trim() || "20 мая",
       input.avg_first_frost.trim() || "20 сентября",
-      Number(input.shift_days) || 0,
-      Number(input.winter_min_c) || -30,
+      Number.isFinite(Number(input.shift_days)) ? Number(input.shift_days) : 0,
+      Number.isFinite(Number(input.winter_min_c)) ? Number(input.winter_min_c) : -30,
       input.notes.trim() || ""
     );
 
@@ -1027,7 +1027,7 @@ export function updateCrop(
     payload.soil_ph ?? cur.soil_ph,
     payload.soil_type ?? cur.soil_type,
     payload.watering_freq ?? cur.watering_freq,
-    Number(payload.frost_hardiness_c ?? cur.frost_hardiness_c),
+    Number.isFinite(Number(payload.frost_hardiness_c)) ? Number(payload.frost_hardiness_c) : cur.frost_hardiness_c,
     Number(payload.spacing_cm ?? cur.spacing_cm),
     Number(payload.planting_depth_cm ?? cur.planting_depth_cm),
     Number(payload.pit_width_cm ?? cur.pit_width_cm),

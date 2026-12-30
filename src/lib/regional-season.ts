@@ -59,7 +59,7 @@ export interface CropMonthContext {
 }
 
 /**
- * Проверенные региональные профили для всех 10 базовых культур × 5 климатических регионов (50 записей).
+ * Проверенные региональные профили для всех 39 базовых культур × 5 климатических регионов (195 записей).
  * Не содержит рекомендаций серной шашки для оцинкованных поликарбонатных теплиц.
  */
 export const CROP_REGION_NUANCES: Record<string, Record<RegionArchetype, CropRegionalNuance>> = {
@@ -830,7 +830,7 @@ export const CROP_REGION_NUANCES: Record<string, Record<RegionArchetype, CropReg
     central: { fitSummary: "На юге МО и в ЦФО отлично удаются брянские/орловские сорта (Ипуть, Ревна, Брянская розовая) обязательно парой!", pruningRegional: "Март–апрель выше -5 °C: сдерживайте высоту на уровне 3–3,5 м (удобно накидывать сетку от птиц!).", hotspotsRegional: "Птицы, растрескивание после ливней, монилиоз и солнечные морозобоины штамба.", winteringRegional: "Побелка и сетка от мышей; взрослые зимостойкие сорта зимуют без укрытия." },
     south: { fitSummary: "Идеальный климат для крупной сладкой черешни любых сроков созревания!", pruningRegional: "Февраль–март; чаша/«испанский куст» и летняя прищипка.", hotspotsRegional: "Жара, вишнёвая муха, растрескивание и дрозды.", winteringRegional: "Без укрытия." },
     ural: { fitSummary: "На Урале рискованно — сажайте лишь сверхзимостойкие сорта (Ревна, Овстуженка, Фатеж) в самый тёплый защищённый угол!", pruningRegional: "СТРОГО апрель выше -5 °C (никакой осенней обрезки!).", hotspotsRegional: "Вымерзание цветковых почек ниже -32 °C и выпревание.", winteringRegional: "Высокая побелка и сетка; молодые деревья 1–3 лет укрывайте спанбондом." },
-    siberia: { fitSummary: "В открытом грунте штамбом почти не зимует — нужна сланцевая/низкая кустовая форма под глубоким снегом или кашпо.", pruningRegional: "СТРОГО апрель выше -5 °C (осенью не резать!).", hotspotsRegional: "Суровые морозы и солнечные ожоги.", winteringRegional: "Укрытие/пригибание под снег и защита штамба." },
+    siberia: { fitSummary: "В открытом грунте штамбом почти не зимует — нужна стланцевая/низкая кустовая форма под глубоким снегом или кашпо.", pruningRegional: "СТРОГО апрель выше -5 °C (осенью не резать!).", hotspotsRegional: "Суровые морозы и солнечные ожоги.", winteringRegional: "Укрытие/пригибание под снег и защита штамба." },
     northwest: { fitSummary: "В ЛО удаётся на самых солнечных тёплых возвышенностях (Ипуть, Ревна, Овстуженка, Фатеж) с мощным дренажом!", pruningRegional: "Конец марта – апрель выше -5 °C, открытая чаша от сырости.", hotspotsRegional: "Вымокание, клястероспориоз, монилиоз и птицы.", winteringRegional: "Дренаж, отвод талых вод, побелка и сетка." },
   },
 
@@ -859,10 +859,10 @@ export const CROP_REGION_NUANCES: Record<string, Record<RegionArchetype, CropReg
   },
 
   peach: {
-    central: { fitSummary: "Самая рискованная культура списка в МО! Реальна лишь в тёплом кармане (Воронежский кустовой) в укрывной кустовой/сланцевой форме + 2 обработки 3% медью!", pruningRegional: "По розовому бутону (апрель): ежегодная обрезка на замещение и удержание гибкой низкой кроны под спанбонд.", hotspotsRegional: "Курчавость листьев (№1!), вымерзание почек без укрытия и выпревание под плёнкой.", winteringRegional: "ОБЯЗАТЕЛЬНЫЙ воздушно-сухой тоннель (2× спанбонд-60 + козырёк от дождя) при -3…-5 °C!" },
+    central: { fitSummary: "Самая рискованная культура списка в МО! Реальна лишь в тёплом кармане (Воронежский кустовой) в укрывной кустовой/стланцевой форме + 2 обработки 3% медью!", pruningRegional: "По розовому бутону (апрель): ежегодная обрезка на замещение и удержание гибкой низкой кроны под спанбонд.", hotspotsRegional: "Курчавость листьев (№1!), вымерзание почек без укрытия и выпревание под плёнкой.", winteringRegional: "ОБЯЗАТЕЛЬНЫЙ воздушно-сухой тоннель (2× спанбонд-60 + козырёк от дождя) при -3…-5 °C!" },
     south: { fitSummary: "Юг России — родной дом персика: открытая чаша, отличные урожаи и сочные плоды с июня по сентябрь!", pruningRegional: "Февраль–март (чаша + «рожок и плодовая»); нормировка 1 плод на 10–15 см.", hotspotsRegional: "Курчавость листьев (строго 3% медь до почек!), монилиоз, восточная плодожорка.", winteringRegional: "Без укрытия; осенняя 3% бордоская после листопада." },
     ural: { fitSummary: "В открытом грунте почти недостижим — выращивайте карликовый сорт в 30–40 л кадке с зимовкой в погребе (+1…+4 °C)!", pruningRegional: "СТРОГО весна (по розовому бутону!), компактная кустовая форма.", hotspotsRegional: "Вымерзание даже под укрытием и курчавость.", winteringRegional: "Погреб/холодный гараж (+1…+4 °C) для контейнера." },
-    siberia: { fitSummary: "В Сибири возможен лишь в мобильной кадке (погреб зимой) либо в суровом траншейно-сланцевом укрытии для энтузиастов!", pruningRegional: "СТРОГО весна по бутону; низкая сланцевая форма.", hotspotsRegional: "Сильные морозы (-38…-45 °C) и курчавость.", winteringRegional: "Глубокое сухое укрытие или погреб +1…+4 °C." },
+    siberia: { fitSummary: "В Сибири возможен лишь в мобильной кадке (погреб зимой) либо в суровом траншейно-стланцевом укрытии для энтузиастов!", pruningRegional: "СТРОГО весна по бутону; низкая стланцевая форма.", hotspotsRegional: "Сильные морозы (-38…-45 °C) и курчавость.", winteringRegional: "Глубокое сухое укрытие или погреб +1…+4 °C." },
     northwest: { fitSummary: "В сырой ЛО крайне сложен (высочайший риск курчавости и выпревания!) — надёжнее в кадке или у южной стены под козырьком.", pruningRegional: "Апрель по бутону; минимум загущения.", hotspotsRegional: "Курчавость, монилиоз и зимнее вымокание.", winteringRegional: "Сухой тоннель с непромокаемым козырьком от зимних дождей либо погреб." },
   },
 
@@ -920,13 +920,13 @@ export const CROP_REGION_NUANCES: Record<string, Record<RegionArchetype, CropReg
       winteringRegional: "Зимнее укрытие не требуется; поддерживайте влажный слой сосновой мульчи 10–12 см и влагозарядковый полив осенью.",
     },
     ural: {
-      fitSummary: "На Урале выбирайте самые зимостойкие и ранние сорта (Нортланд, Патриот, Блюэтта, Чиппева, Нортблу) в защищённом солнечном уголке — в яме 60×60 см с кислым верховым торфом pH 3.5–4.5.",
+      fitSummary: "На Урале выбирайте самые зимостойкие и ранние сорта (Нортланд, Патриот, Блюэтта, Чиппева, Нортблю) в защищённом солнечном уголке — в яме 60×60 см с кислым верховым торфом pH 3.5–4.5.",
       pruningRegional: "СТРОГО весна (апрель до набухания почек) — никакой осенней обрезки! Вырезайте только подмёрзшие концы и старые 5–6+ летние стволы.",
       hotspotsRegional: "Подмерзание кончиков выше уровня снега при -38 °C, хлороз от полива жёсткой водой и майские заморозки по цветкам.",
       winteringRegional: "Обязательна мульча 10 см из хвойного опада/коры; низкорослые сорта отлично зимуют под снегом, молодые кусты лучше прикрыть белым спанбондом по дугам.",
     },
     siberia: {
-      fitSummary: "В Сибири надёжно растут компактные полувысокие канадские сорта (Нортблю, Нортланд, Чиппева, Поларис), целиком уходящие под высокий снег. Посадка строго весной в кислый торф pH 3.5–4.5 без золы и извести!",
+      fitSummary: "В Сибири надёжно растут компактные полувысокие канадские сорта (Нортблю, Нортланд, Чиппева, Полярис), целиком уходящие под высокий снег. Посадка строго весной в кислый торф pH 3.5–4.5 без золы и извести!",
       pruningRegional: "Только апрель до сокодвижения: щадящая санитарная вырезка и удаление старых загущающих ветвей; осенью не резать.",
       hotspotsRegional: "Вымерзание побегов выше снежного покрова, короткое лето для поздних сортов и иссушение зимним ветром.",
       winteringRegional: "Толстая кислая мульча (10–12 см коры/хвои) и снегозадержание; в малоснежные зимы ставьте лёгкий воздушно-сухой каркас со спанбондом-60.",
@@ -1090,7 +1090,7 @@ export const CROP_REGION_NUANCES: Record<string, Record<RegionArchetype, CropReg
 
   beet: {
     central: {
-      fitSummary: "Неприхотливая и супер-полезная культура Средней полосы: любит нейтральную почву (pH 6.5–7.0), солнце и лёгкие подкормки без избытка азота.",
+      fitSummary: "Неприхотливая и супер-полезная культура Средней полосы: любит нейтральную почву (pH 6.2–7.2), солнце и лёгкие подкормки без избытка азота.",
       pruningRegional: "Не обрезка, а прореживание многосемянных клубочков! Оставляйте 1 самый сильный росток на 8–10 см (лишние можно рассадить!). Крайние пятнистые листья убирайте, здоровую ботву НЕ обдирать.",
       hotspotsRegional: "Церкоспороз (красно-бурые пятна на листьях), чёрная пустота/сердцевинная гниль при дефиците бора, блошка и корка почвы.",
       winteringRegional: "Уборка в сентябре до серьёзных заморозков (торчащие плечики подмерзают и плохо хранятся!). Срезайте ботву, оставляя черешки 1–1.5 см.",
@@ -1400,7 +1400,9 @@ export function getMatchedGreenhouseSeasonIndex(month1to12: number, shiftDays: n
 }
 
 export function getPruningVerdict(
-  crop: Pick<CropWithRegion, "slug" | "category" | "schedule">,
+  crop: Pick<CropWithRegion, "slug" | "category" | "schedule"> & {
+    visual_profile?: CropWithRegion["visual_profile"];
+  },
   region: Region,
   month1to12: number,
   nuance: CropRegionalNuance
@@ -1408,23 +1410,26 @@ export function getPruningVerdict(
   const arch = resolveRegionArchetype(region);
   const temp = getRegionMonthTemp(region, month1to12);
   const mPrep = MONTH_PREP[month1to12 - 1] || MONTH_FULL[month1to12 - 1].toLowerCase();
+  const isHerbaceous =
+    crop.slug === "peony" || crop.visual_profile?.habit === "herbaceous";
   const isWoody =
-    crop.category === "fruit_trees" ||
-    crop.category === "berry_bushes" ||
-    crop.category === "vines" ||
-    crop.category === "ornamentals";
+    !isHerbaceous &&
+    (crop.category === "fruit_trees" ||
+      crop.category === "berry_bushes" ||
+      crop.category === "vines" ||
+      crop.category === "ornamentals");
   const inWindow = crop.schedule.pruning_months.includes(month1to12);
   const windowText = crop.schedule.pruning_months.length
     ? crop.schedule.pruning_months.map((m) => MONTH_SHORT[m - 1]).join(", ")
     : "по фазе роста";
 
-  if (crop.slug === "grape" && month1to12 >= 3 && month1to12 <= 5 && !inWindow) {
+  if (crop.slug === "grape" && month1to12 >= 3 && month1to12 <= 5) {
     return {
       status: "forbidden",
       badge: "✕ Нельзя весной",
       headline: `Опасность «плача лозы» в ${mPrep} (${region.short_name})`,
       detail:
-        "Весенняя обрезка винограда вызывает обильное сокодвижение, истощает куст и губит соседние глазки. Перенесите основную обрезку на осень после листопада.",
+        "Весенняя обрезка винограда вызывает обильное сокодвижение, истощает куст и губит соседние глазки. Перенесите основную обрезку на осень после листопада (или на зиму до сокодвижения на Юге).",
       windowText,
     };
   }
@@ -1477,7 +1482,7 @@ export function getPruningVerdict(
       status: "caution",
       badge: "○ Только зелёные операции",
       headline: "Летом — санитария, прищипка и пасынкование",
-      detail: `Крупную формирующую обрезку отложите на окно региона (${windowText}). Сейчас безопасно выщипывать мягкие волчки, удалять больные/сухие побеги и усы.`,
+      detail: `Крупную формирующую обрезку отложите на окно региона (${windowText}). Сейчас безопасно выщипывать мягкие волчки и удалять больные/сухие побеги.`,
       windowText,
     };
   }
@@ -1520,22 +1525,50 @@ export function getMonthActivities(
   return out;
 }
 
+const SOUTH_CAL_MAP: Record<number, number> = {
+  1: 1, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 9, 9: 10, 10: 10, 11: 11, 12: 12,
+};
+const SIBERIA_CAL_MAP: Record<number, number> = {
+  1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 9, 10: 11, 11: 12, 12: 12,
+};
+
 export function getRegionalMonthlyCalendar(
   crop: CropWithRegion,
   region: Region
 ): RegionalCalendarRow[] {
   const baseRows = crop.passport.monthlyCalendar || [];
-  const shiftMonths = Math.abs(region.shift_days) >= 15 ? Math.round(region.shift_days / 30) : 0;
+  const shiftMonths = Math.abs(region.shift_days) >= 15 ? Math.round(region.shift_days / 25) : 0;
 
   return Array.from({ length: 12 }, (_, idx) => {
     const month = idx + 1;
-    const isDeepWinter = month === 12 || month === 1;
     const srcMonth =
-      shiftMonths !== 0 && !isDeepWinter ? getEffectiveMonth(month, region.shift_days) : month;
+      shiftMonths < 0
+        ? SOUTH_CAL_MAP[month]
+        : shiftMonths > 0
+        ? SIBERIA_CAL_MAP[month]
+        : month;
     const base =
       baseRows.find((r) => r.month === srcMonth) ||
       baseRows.find((r) => r.month === month) ||
       baseRows[idx];
+    let tasks = base?.tasks || "Наблюдение по сезону.";
+    let attention = base?.attention || "Влажность и состояние растения.";
+    let criticalRisks = base?.criticalRisks || "Резкие перепады погоды.";
+
+    // Preserve critical Feb prep on South Jan & differentiate extended/late-winter boundary months
+    if (shiftMonths < 0 && month === 1) {
+      const febRow = baseRows.find((r) => r.month === 2);
+      if (febRow?.tasks) tasks = `${tasks} · В оттепели (+2…+6 °C): ${febRow.tasks}`;
+    } else if (shiftMonths < 0 && month === 10) {
+      tasks = `Продлённая тёплая осень («${region.short_name}»): ${tasks}`;
+    } else if (shiftMonths > 0 && month === 3) {
+      tasks = `Поздняя зима перед стартом сезона в апреле: ${tasks}`;
+      criticalRisks = `${criticalRisks} Не начинать обрезку при морозах ниже -5 °C.`;
+    } else if (shiftMonths > 0 && month === 12) {
+      tasks = "Глубокий зимний покой под высоким снегом: проверка целостности укрытий и снегозадержание.";
+      attention = "Толщина снега над низкорослыми культурами и следы грызунов.";
+    }
+
     const t = getRegionMonthTemp(region, month);
     const activities = getMonthActivities(crop, month).map(({ key, label, cls }) => ({
       key,
@@ -1545,9 +1578,9 @@ export function getRegionalMonthlyCalendar(
     const isShifted = srcMonth !== month;
     return {
       month,
-      tasks: base?.tasks || "Наблюдение по сезону.",
-      attention: base?.attention || "Влажность и состояние растения.",
-      criticalRisks: base?.criticalRisks || "Резкие перепады погоды.",
+      tasks,
+      attention,
+      criticalRisks,
       tempLabel: t.label,
       activities,
       isShifted,
@@ -1562,7 +1595,8 @@ export function getCropMonthContext(
 ): CropMonthContext {
   const month = Math.max(1, Math.min(12, Math.round(month1to12)));
   const archetype = resolveRegionArchetype(region);
-  const effectiveMonth = getEffectiveMonth(month, region.shift_days);
+  const isDeepWinter = month === 12 || month === 1;
+  const effectiveMonth = isDeepWinter ? month : getEffectiveMonth(month, region.shift_days);
   const nuance = getCropRegionalNuance(crop, region);
   const temp = getRegionMonthTemp(region, month);
   const seasonalCareIdx = getMatchedSeasonalCareIndex(
@@ -1586,6 +1620,7 @@ export function getCropMonthContext(
   const seasonLabel = matchedSeason?.period || seasonNames[seasonKey];
 
   const isCold = isShelterSeasonMonth(month);
+  const isTree = crop.category === "fruit_trees";
   let shelterNote: string;
   if (crop.category === "vegetables") {
     const ghNames = ["Весна (теплица)", "Лето (теплица)", "Осень (теплица)", "Зима (теплица)"];
@@ -1593,10 +1628,14 @@ export function getCropMonthContext(
       nuance.greenhouseRegional?.ghPriority ||
       "Следите за микроклиматом и избегайте серной шашки в оцинкованной теплице с поликарбонатом."
     }`;
+  } else if (crop.slug === "thuja-conifers" && isCold) {
+    shelterNote = `Хвойные не боятся мороза (${crop.frost_hardiness_c} °C), но в феврале–марте критично притенение сеткой или мешковиной от весенних солнечных ожогов. ${nuance.winteringRegional}`;
   } else if (isCold && crop.schedule.winter_shelter_required) {
     shelterNote = `В «${region.short_name}» в этом месяце важно укрытие / защита от морозов (${region.winter_min_c} °C). ${nuance.winteringRegional}`;
   } else if (isCold) {
-    shelterNote = `Укрытие кроны обычно не требуется, но контролируйте штамб/снег: ${nuance.winteringRegional}`;
+    shelterNote = isTree
+      ? `Укрытие кроны обычно не требуется, но контролируйте штамб и снег: ${nuance.winteringRegional}`
+      : `Специальное укрытие обычно не требуется — контролируйте снежный покров и корневую зону: ${nuance.winteringRegional}`;
   } else {
     shelterNote = nuance.winteringRegional;
   }

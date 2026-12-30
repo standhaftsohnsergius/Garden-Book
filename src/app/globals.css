@@ -2650,6 +2650,10 @@ button {
   height: 100%;
 }
 
+.training-card-preview .pd-badge {
+  display: none;
+}
+
 .training-card-body {
   padding: 13px 15px;
   display: flex;

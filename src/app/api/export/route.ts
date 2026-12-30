@@ -5,8 +5,16 @@ export async function GET() {
   try {
     const regions = getAllRegions();
     const crops = getCropsForRegion("central");
+    const regional_schedules: Record<string, Record<string, unknown>> = {};
+    for (const r of regions) {
+      const list = getCropsForRegion(r.slug);
+      regional_schedules[r.slug] = {};
+      for (const c of list) {
+        regional_schedules[r.slug][c.slug] = c.schedule;
+      }
+    }
     return new NextResponse(
-      JSON.stringify({ exported_at: new Date().toISOString(), regions, crops }, null, 2),
+      JSON.stringify({ exported_at: new Date().toISOString(), regions, crops, regional_schedules }, null, 2),
       {
         headers: {
           "Content-Type": "application/json; charset=utf-8",

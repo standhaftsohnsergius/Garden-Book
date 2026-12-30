@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as UpsertCropPayload;
-    if (!body.name || !body.category || !body.short_desc) {
+    if (!body.name?.trim() || !body.category || !body.short_desc?.trim()) {
       return NextResponse.json(
         { error: "Заполните название, категорию и краткое описание культуры" },
         { status: 400 }

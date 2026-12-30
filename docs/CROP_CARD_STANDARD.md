@@ -115,7 +115,7 @@
 1. Добавить паспорт культуры (100% чеклиста) в `src/lib/passports/` и зарегистрировать в `src/lib/passports/index.ts`.
 2. Добавить/проверить все `diagramKey` из `trainingVariants` в `src/lib/pruning-diagrams.ts` (строго один и тот же фон и скелет в `before` и `after`).
 3. Добавить 5 проверенных региональных профилей (`central`, `south`, `ural`, `siberia`, `northwest`) в `src/lib/regional-season.ts` (для овощей обязательно поле `greenhouseRegional`).
-4. Добавить базовую запись, региональные расписания и медиа в `src/lib/seed-data.ts` + помесячные фото и 5 фото укрытий в `public/images/` и `docs/images/` (в `v1.12.0` Волна 1: **216/372** помесячных и **85/155** кадров укрытий; `scripts/sync-static-passports.mjs` автоматически генерирует `src/lib/photo-manifest.ts` и `PHOTO_MANIFEST` в `docs/index.html`, а `resolveNearestMonth` подбирает ближайший месяц внутри того же сезона).
+4. Добавить базовую запись, региональные расписания и медиа в `src/lib/seed-data.ts` + помесячные фото и 5 фото укрытий в `public/images/` и `docs/images/` (**`468/468`** помесячных и **`195/195`** кадров укрытий + **`39/39`** обложек = **`702/702`**; `scripts/sync-static-passports.mjs` автоматически генерирует `src/lib/photo-manifest.ts` и `PHOTO_MANIFEST` в `docs/index.html`, а `resolveNearestMonth` подбирает ближайший месяц внутри того же сезона).
 5. Запустить проверку и сборку:
    ```bash
    node scripts/sync-static-passports.mjs
@@ -128,7 +128,7 @@
 
 Каждая карточка культуры в **Garden-Book** обязана динамически подстраиваться одновременно под **выбранный климатический регион** и **выбранный месяц / текущее время года** (`src/lib/regional-season.ts`):
 
-- **155 проверенных региональных профилей** (`31 × 5`: *Средняя полоса, Юг России, Урал, Сибирь, Северо-Запад*) в `CROP_REGION_NUANCES`: `fitSummary`, `pruningRegional`, `hotspotsRegional`, `winteringRegional` и (для всех 11 овощных и зеленных культур) `greenhouseRegional` (`ogTiming`, `ghTiming`, `ghPriority`).
+- **195 проверенных региональных профилей** (`39 × 5`: *Средняя полоса, Юг России, Урал, Сибирь, Северо-Запад*) в `CROP_REGION_NUANCES`: `fitSummary`, `pruningRegional`, `hotspotsRegional`, `winteringRegional` и (для всех **15** овощных и зеленных культур) `greenhouseRegional` (`ogTiming`, `ghTiming`, `ghPriority`).
 - **Автосинтез для пользовательских культур и регионов**: если пользователь добавил новую культуру или собственный регион, `resolveRegionArchetype()` и `getCropRegionalNuance()` автоматически подбирают ближайший климатический архетип по `winter_min_c`, `shift_days` и `frost_free_days`.
 - **Динамический вердикт по обрезке (`getPruningVerdict`)**: статусы `ideal` / `caution` / `forbidden` / `dormant` с учётом окна региона, температуры месяца и агрономических запретов (*плач лозы* у винограда весной, осенняя обрезка плодовых на Урале/в Сибири, хрупкая древесина на морозе).
 - **Синхронизация вкладок и 12-месячного календаря**: карточка «Сейчас по сезону и региону», автовыбор активного сезона (раздел 5) и сезона теплицы (раздел 18), сдвиг фенологии и строк календаря (раздел 16) при `|shift_days| >= 15`.

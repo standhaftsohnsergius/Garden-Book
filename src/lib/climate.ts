@@ -48,10 +48,13 @@ export function getRegionMonthTemp(region: Region, month1to12: number): {
   }
   // Estimate custom region temperatures smoothly from central baseline + winter_min_c & shift_days
   const [baseMin, baseMax] = REGION_MONTHLY_TEMPS.central[idx];
-  const deltaWinter = Math.round((region.winter_min_c - -30) * 0.45);
-  const deltaShift = Math.round(-region.shift_days * 0.12);
-  const isColdMonth = month1to12 <= 3 || month1to12 >= 11;
-  const delta = isColdMonth ? deltaWinter : deltaShift;
+  const deltaWinter = (region.winter_min_c - -30) * 0.45;
+  const deltaShift = -region.shift_days * 0.12;
+  const winterWeight =
+    month1to12 === 12 || month1to12 <= 2 ? 1 :
+    month1to12 === 3 || month1to12 === 11 ? 0.65 :
+    month1to12 === 4 || month1to12 === 10 ? 0.25 : 0;
+  const delta = Math.round(deltaWinter * winterWeight + deltaShift * (1 - winterWeight));
   const min = baseMin + delta;
   const max = baseMax + delta;
   return { min, max, label: `${formatTemp(min)}…${formatTemp(max)} °C` };
@@ -141,7 +144,22 @@ export function getSeasonAlmanac(
   }
 
   if (seasonKey === "spring") {
-    if (month1to12 <= 4) {
+    const temp = getRegionMonthTemp(region, month1to12);
+    if (temp.max <= 2) {
+      return {
+        seasonKey,
+        seasonLabel: "Предвесенье",
+        headline: "Снег ещё держится — берегите укрытия, защищайте от солнца и готовьте инструмент",
+        summary:
+          "В этом регионе почва и воздух ещё холодные. Притеняйте хвойные и штамбы от мартовского солнца, готовьте семена на рассаду и не начинайте обрезку при морозах ниже -5 °C.",
+        actions: [
+          "Защита штамбов и хвойных от ожогов",
+          "Ревизия укрытий и талых вод",
+          "Рассада и заточка секатора",
+        ],
+      };
+    }
+    if (month1to12 <= 4 && temp.min < 6 && !isWarmSouth) {
       return {
         seasonKey,
         seasonLabel: "Ранняя весна",
@@ -157,13 +175,13 @@ export function getSeasonAlmanac(
     }
     return {
       seasonKey,
-      seasonLabel: "Поздняя весна",
+      seasonLabel: isWarmSouth && month1to12 === 4 ? "Активная весна" : "Поздняя весна",
       headline: "Пик цветения и высадки — защищайте бутоны и высаживайте рассаду",
       summary:
-        "Держите спанбонд наготове на случай возвратных заморозков, проводите обработки по розовому бутону и высаживайте теплолюбивые культуры в прогретую почву.",
+        "Держите спанбонд наготове на случай возвратных заморозков, по активной листве и цветкам искореняющую 3% медь не применяйте — высаживайте теплолюбивые культуры в прогретую почву.",
       actions: [
         "Защита цветков от заморозков",
-        "Высадка томатов, огурцов и винограда",
+        "Высадка томатов, огурцов и перцев",
         "Мульчирование грядок и весенний азот",
       ],
     };
@@ -300,22 +318,22 @@ export function getCropSeasonPhotos(
   autumn: string;
 } {
   const hasOwn = CROPS_WITH_SAME_SPOT_SEASONS.has(slug);
-  const hasShelter = CROPS_WITH_SHELTER_PHOTO.has(slug);
+  const hasShelter = CROPS_WITH_SHELTER_PHOTO.has(slug) && hasShelterPhotoForMonth(slug, 1);
 
   const winterNoShelter = hasOwn
-    ? `${prefix}/seasons/${slug}_winter.jpg`
+    ? getCropMonthPhoto(slug, coverImage, 1, false, prefix)
     : `${prefix}/real/winter_orchard.jpg`;
   const winterWithShelter = hasShelter
-    ? `${prefix}/seasons/${slug}_winter_shelter.jpg`
+    ? getCropMonthPhoto(slug, coverImage, 1, true, prefix)
     : `${prefix}/real/winter_shelter.jpg`;
 
   return {
     winter: winterShelterRequired ? winterWithShelter : winterNoShelter,
     winterNoShelter,
-    winterWithShelter: hasShelter ? winterWithShelter : `${prefix}/real/winter_shelter.jpg`,
+    winterWithShelter,
     hasShelterVariant: hasShelter,
-    spring: hasOwn ? `${prefix}/seasons/${slug}_spring.jpg` : `${prefix}/real/spring_blossom.jpg`,
-    summer: coverImage,
-    autumn: hasOwn ? `${prefix}/seasons/${slug}_autumn.jpg` : `${prefix}/real/autumn_foliage.jpg`,
+    spring: hasOwn ? getCropMonthPhoto(slug, coverImage, 5, false, prefix) : `${prefix}/real/spring_blossom.jpg`,
+    summer: hasOwn ? getCropMonthPhoto(slug, coverImage, 7, false, prefix) : coverImage,
+    autumn: hasOwn ? getCropMonthPhoto(slug, coverImage, 10, false, prefix) : `${prefix}/real/autumn_foliage.jpg`,
   };
 }

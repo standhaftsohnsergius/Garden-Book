@@ -3505,7 +3505,6 @@ export function buildPruningSplitCardSvg(diagram: PruningDiagramData, uid = "car
   const bg = diagram.bg.replace(/__P__/g, prefix);
   return `<svg viewBox="0 0 680 420" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${diagram.title}: слева до, справа после обрезки">
     ${makeDefs(prefix, diagram.sceneType)}
-    <style>.pd-badge{display:none}</style>
     <clipPath id="${clipId}"><rect x="340" y="0" width="340" height="420"/></clipPath>
     <g>${bg}${diagram.skeleton}${diagram.beforeOnly}${diagram.cutMarkers}</g>
     <g clip-path="url(#${clipId})">${bg}${diagram.afterOnly}${diagram.skeleton}${diagram.afterBadges}</g>

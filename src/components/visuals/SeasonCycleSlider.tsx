@@ -19,6 +19,7 @@ interface Props {
   initialMonth?: number;
   month?: number;
   onMonthChange?: (m: number) => void;
+  initialShelterMode?: "auto" | "on" | "off";
 }
 
 const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -29,6 +30,7 @@ export default function SeasonCycleSlider({
   initialMonth,
   month: controlledMonth,
   onMonthChange,
+  initialShelterMode = "auto",
 }: Props) {
   const currentMonth = new Date().getMonth() + 1;
   const [localMonth, setLocalMonth] = useState<number>(initialMonth ?? currentMonth);
@@ -38,16 +40,20 @@ export default function SeasonCycleSlider({
     setLocalMonth(resolved);
     onMonthChange?.(resolved);
   };
+  const modeToOverride = (mode?: "auto" | "on" | "off") =>
+    mode === "on" ? true : mode === "off" ? false : null;
   const [playing, setPlaying] = useState(false);
-  const [shelterOverride, setShelterOverride] = useState<boolean | null>(null);
+  const [shelterOverride, setShelterOverride] = useState<boolean | null>(() =>
+    modeToOverride(initialShelterMode)
+  );
 
   const vp = crop.visual_profile;
   const sched = crop.schedule;
 
   // Reset manual shelter override when region or crop changes so it reflects the region default
   useEffect(() => {
-    setShelterOverride(null);
-  }, [region.slug, crop.id]);
+    setShelterOverride(modeToOverride(initialShelterMode));
+  }, [region.slug, crop.id, initialShelterMode]);
 
   useEffect(() => {
     if (!playing) return;

@@ -53,7 +53,9 @@ export default function GardenToolsView({ crops, onSelectCrop }: Props) {
   const [subTab, setSubTab] = useState<ToolSubTab>("calc");
   const [selectedIds, setSelectedIds] = useState<string[]>(["wood_ash", "urea"]);
   const [liters, setLiters] = useState<number>(10);
+  const [litersStr, setLitersStr] = useState<string>("10");
   const [areaM2, setAreaM2] = useState<number>(5);
+  const [areaStr, setAreaStr] = useState<string>("5");
 
   const [prevCropSlug, setPrevCropSlug] = useState<string>("tomato");
   const [diagQuery, setDiagQuery] = useState<string>("");
@@ -102,10 +104,20 @@ export default function GardenToolsView({ crops, onSelectCrop }: Props) {
 
   const rotationNext = useMemo(() => {
     if (!selectedRotation) return { good: [], ok: [], bad: [] };
-    const name = selectedRotation.name;
     const slug = selectedRotation.slug;
+    const baseTerm = selectedRotation.name.toLowerCase().split(" (")[0];
+    const terms = Array.from(
+      new Set([
+        baseTerm,
+        slug.toLowerCase(),
+        ...(selectedRotation.matchTerms || []).map((t) => t.toLowerCase()),
+      ])
+    ).filter(Boolean);
     const matchName = (arr: string[]) =>
-      arr.some((s) => s.toLowerCase().includes(name.toLowerCase().split(" (")[0]) || s.toLowerCase() === slug);
+      arr.some((s) => {
+        const low = s.toLowerCase();
+        return terms.some((t) => low.includes(t));
+      });
     const good: typeof CROP_ROTATION_MATRIX = [];
     const ok: typeof CROP_ROTATION_MATRIX = [];
     const bad: typeof CROP_ROTATION_MATRIX = [];
@@ -200,8 +212,20 @@ export default function GardenToolsView({ crops, onSelectCrop }: Props) {
                     type="number"
                     min={1}
                     max={200}
-                    value={liters}
-                    onChange={(e) => setLiters(Math.max(1, Math.min(200, Number(e.target.value) || 10)))}
+                    value={litersStr}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setLitersStr(raw);
+                      const n = Number(raw);
+                      if (raw.trim() !== "" && Number.isFinite(n)) {
+                        setLiters(Math.max(1, Math.min(200, n)));
+                      }
+                    }}
+                    onBlur={() => {
+                      const n = Math.max(1, Math.min(200, Number(litersStr) || 10));
+                      setLiters(n);
+                      setLitersStr(String(n));
+                    }}
                   />
                 </label>
                 <label className="calc-num-field">
@@ -210,8 +234,20 @@ export default function GardenToolsView({ crops, onSelectCrop }: Props) {
                     type="number"
                     min={1}
                     max={200}
-                    value={areaM2}
-                    onChange={(e) => setAreaM2(Math.max(1, Math.min(200, Number(e.target.value) || 1)))}
+                    value={areaStr}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setAreaStr(raw);
+                      const n = Number(raw);
+                      if (raw.trim() !== "" && Number.isFinite(n)) {
+                        setAreaM2(Math.max(1, Math.min(200, n)));
+                      }
+                    }}
+                    onBlur={() => {
+                      const n = Math.max(1, Math.min(200, Number(areaStr) || 1));
+                      setAreaM2(n);
+                      setAreaStr(String(n));
+                    }}
                   />
                 </label>
               </div>
@@ -369,7 +405,7 @@ export default function GardenToolsView({ crops, onSelectCrop }: Props) {
               <>
                 <div style={{ fontSize: "0.83rem", background: "var(--bg-canvas)", border: "1px solid var(--border)", borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
                   <strong>{selectedRotation.name}</strong> · семейство <strong>{selectedRotation.family}</strong> · возврат на ту же грядку через{" "}
-                  <strong>{selectedRotation.returnYears} г.</strong> — {selectedRotation.note}
+                  <strong>{selectedRotation.returnYears}</strong> — {selectedRotation.note}
                 </div>
                 <div className="rotation-grid">
                   <div className="rot-box is-good">

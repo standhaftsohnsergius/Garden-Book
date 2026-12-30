@@ -138,7 +138,7 @@ export default function CompostOrganicsView({
           onClick={() => setSubTab("manures")}
           id="compost-tab-manures"
         >
-          <Sprout size={15} /> Навоз и помёт животных (6)
+          <Sprout size={15} /> Навоз и помёт животных ({ANIMAL_MANURES.length})
         </button>
         <button
           type="button"

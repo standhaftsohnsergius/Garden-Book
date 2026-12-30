@@ -308,7 +308,7 @@ try {
   const ggCount = GARDEN_GROUPS_GUIDE?.length || 0;
   const brCount = BEGINNER_ORCHARD_RULES?.length || 0;
   console.log(`=== Garden Groups: groups=${ggCount}, rules=${brCount} ===`);
-  if (ggCount !== 6 || brCount < 6) {
+  if (ggCount !== 7 || brCount < 6) {
     failed = true;
   }
 
@@ -335,7 +335,7 @@ try {
   console.log(
     `=== Garden Tools: calc=${calcCount}, compatRules=${compatCount}, pollination=${pollCount}, rotation=${rotCount}, diagChips=${diagChipCount} ===`,
   );
-  if (calcCount < 16 || compatCount < 10 || pollCount < 13 || rotCount < 15 || diagChipCount < 8) {
+  if (calcCount < 16 || compatCount < 11 || pollCount < 15 || rotCount < 15 || diagChipCount < 8) {
     failed = true;
   }
 
@@ -513,7 +513,8 @@ try {
       const docsPhotos = JSON.parse(docsPhotosMatch[1]);
       for (const [k, v] of Object.entries(docsPhotos)) {
         const isCropCover = typeof v === "string" && v.startsWith("./images/crops/") && v.endsWith(".jpg");
-        if (isLegacySeasonKey(k) || (!isCropCover && mergedPhotos[k])) continue;
+        const isRealPhoto = typeof v === "string" && v.startsWith("./images/real/") && v.endsWith(".jpg");
+        if (isLegacySeasonKey(k) || (!isCropCover && !isRealPhoto && mergedPhotos[k])) continue;
         if (typeof v === "string" && v.startsWith("./")) {
           const absImg = path.join(ROOT, "docs", v.slice(2));
           if (!fs.existsSync(absImg)) {
@@ -558,7 +559,7 @@ try {
     const mergedPhotosStr = JSON.stringify(optimized);
     const standalone = updatedDocs
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
-      .replace(/^[ \t]*<link[^>]*rel="(?:manifest|apple-touch-icon)"[^>]*\/?>[ \t]*\r?\n?/gim, "")
+      .replace(/^[ \t]*<link[^>]*rel="(?:manifest|apple-touch-icon|icon)"[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${mergedPhotosStr};`);
 
     if (/fonts\.(?:googleapis|gstatic)\.com/i.test(standalone)) {

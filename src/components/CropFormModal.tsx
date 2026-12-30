@@ -273,6 +273,12 @@ export default function CropFormModal({ editingCrop, region, onClose, onSaved }:
       },
       passport: {
         ...passport,
+        beginnerPlan: {
+          ...passport.beginnerPlan,
+          mustDo: passport.beginnerPlan.mustDo.map((s) => s.trim()).filter(Boolean),
+          niceToHave: passport.beginnerPlan.niceToHave.map((s) => s.trim()).filter(Boolean),
+          skipFirstYear: passport.beginnerPlan.skipFirstYear.map((s) => s.trim()).filter(Boolean),
+        },
         _userEdited: true,
       },
       region_slug: region.slug,

@@ -35,6 +35,8 @@ interface Props {
   crop: CropWithRegion;
   region: Region;
   initialMonth?: number;
+  initialShelterMode?: "auto" | "on" | "off";
+  backLabel?: string;
   inMyGarden?: boolean;
   onToggleMyGarden?: (slug: string) => void;
   onBack: () => void;
@@ -50,6 +52,8 @@ export default function CropDetailView({
   crop,
   region,
   initialMonth,
+  initialShelterMode = "auto",
+  backLabel,
   inMyGarden = false,
   onToggleMyGarden,
   onBack,
@@ -86,7 +90,7 @@ export default function CropDetailView({
       {/* Action Header */}
       <div className="detail-back-row">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onBack} id="back-to-catalog-btn">
-          <ArrowLeft size={15} /> Вернуться в каталог
+          <ArrowLeft size={15} /> {backLabel || "Вернуться в каталог"}
         </button>
 
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -366,6 +370,7 @@ export default function CropDetailView({
               initialMonth={activeMonth}
               month={activeMonth}
               onMonthChange={setActiveMonth}
+              initialShelterMode={initialShelterMode}
             />
           )}
           {studioTab === "pruning" && (

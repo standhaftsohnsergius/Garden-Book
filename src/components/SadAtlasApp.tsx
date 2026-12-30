@@ -217,7 +217,10 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
     saveMyGarden(empty);
   }, []);
 
-  const myGardenCount = useMemo(() => Object.keys(myGarden.plants).length, [myGarden.plants]);
+  const myGardenCount = useMemo(() => {
+    const active = new Set(crops.map((c) => c.slug));
+    return Object.keys(myGarden.plants).filter((s) => active.has(s)).length;
+  }, [myGarden.plants, crops]);
 
   const activeRegion = useMemo(
     () => regions.find((r) => r.slug === regionSlug) || regions[0],
@@ -478,7 +481,18 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
   }
 
   async function handleDeleteCrop(cropId: number) {
+    const deletedSlug =
+      selectedCropRef.current?.id === cropId
+        ? selectedCropRef.current.slug
+        : crops.find((c) => c.id === cropId)?.slug;
     await fetch(`/api/crops/${cropId}`, { method: "DELETE" });
+    if (deletedSlug && myGarden.plants[deletedSlug]) {
+      const nextPlants = { ...myGarden.plants };
+      delete nextPlants[deletedSlug];
+      const nextState = { ...myGarden, plants: nextPlants };
+      setMyGarden(nextState);
+      saveMyGarden(nextState);
+    }
     selectedCropRef.current = null;
     setSelectedCrop(null);
     safeReplaceNav({
@@ -680,6 +694,8 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
             crop={selectedCrop}
             region={activeRegion}
             initialMonth={catalogMonth}
+            initialShelterMode={catalogShelterMode}
+            backLabel={tab === "catalog" ? "Вернуться в каталог" : "Назад"}
             inMyGarden={Boolean(myGarden.plants[selectedCrop.slug])}
             onToggleMyGarden={handleToggleMyGarden}
             onBack={goBackFromCrop}
@@ -1062,6 +1078,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
               <SummaryCalendarView
                 crops={crops}
                 region={activeRegion}
+                initialMonth={catalogMonth}
                 onSelectCrop={openCrop}
                 myGarden={myGarden}
                 onToggleMyGarden={handleToggleMyGarden}
