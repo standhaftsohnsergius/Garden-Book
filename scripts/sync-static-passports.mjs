@@ -339,13 +339,121 @@ try {
     failed = true;
   }
 
+  // Permanent Cross-Crop Media & Planting Archetype Guard
+  const docsHtml = fs.readFileSync(DOCS_HTML, "utf8");
+  const archetypeFiles = ["planting_pit.jpg", "planting_bush.jpg", "planting_bed.jpg"];
+  const docsPhotosJsonMatch = docsHtml.match(/const PHOTOS = (\{[\s\S]*?\});/);
+  const docsPhotosMap = docsPhotosJsonMatch ? JSON.parse(docsPhotosJsonMatch[1]) : {};
+  for (const fn of archetypeFiles) {
+    const key = fn.replace(/\.jpg$/, "");
+    const pPub = path.join(ROOT, "public", "images", "real", fn);
+    const pDoc = path.join(ROOT, "docs", "images", "real", fn);
+    if (!fs.existsSync(pPub) || !fs.existsSync(pDoc)) {
+      throw new Error(`Media Guard FAIL: missing planting archetype file ${fn} in public/ or docs/`);
+    }
+    if (!fs.readFileSync(pPub).equals(fs.readFileSync(pDoc))) {
+      throw new Error(`Media Guard FAIL: planting archetype ${fn} differs between public/ and docs/`);
+    }
+    if (docsPhotosMap[key] !== `./images/real/${fn}`) {
+      throw new Error(`Media Guard FAIL: docs/index.html PHOTOS.${key} missing or wrong`);
+    }
+  }
+
+  const OWN_GIF_OWNER = {
+    gif_apple: "apple",
+    gif_pruning: "apple",
+    gif_berry: "strawberry",
+    gif_grape: "grape",
+  };
+  const initStart = docsHtml.indexOf("const INIT_CROPS =");
+  const initEnd = docsHtml.indexOf("/* PASSPORTS_START */");
+  if (initStart === -1 || initEnd === -1 || initEnd <= initStart) {
+    throw new Error("Media Guard FAIL: could not locate INIT_CROPS block in docs/index.html");
+  }
+  const initChunk = docsHtml.slice(initStart, initEnd);
+  const cropExtraMatches = [
+    ...initChunk.matchAll(/(?:"slug"|slug)\s*:\s*"([^"]+)"[\s\S]*?(?:"extraPhotos"|extraPhotos)\s*:\s*(\[[^\]]*\])/g),
+  ];
+  if (cropExtraMatches.length !== Object.keys(SEED_CATEGORY_MAP).length) {
+    throw new Error(
+      `Media Guard FAIL: parsed ${cropExtraMatches.length} INIT_CROPS extraPhotos entries, expected ${Object.keys(SEED_CATEGORY_MAP).length}`,
+    );
+  }
+  for (const m of cropExtraMatches) {
+    const slug = m[1];
+    const extras = JSON.parse(m[2]);
+    for (const k of extras) {
+      const okGif = OWN_GIF_OWNER[k] === slug;
+      const okOwn = k.startsWith(`${slug}_`);
+      if (!okGif && !okOwn) {
+        throw new Error(`Media Guard FAIL: docs/index.html INIT_CROPS crop "${slug}" references forbidden/foreign extraPhotos key "${k}"`);
+      }
+    }
+  }
+  if (/addCrop[\s\S]{0,1800}extraPhotos\s*:\s*\[[^\]]+/.test(docsHtml) || /extraPhotos:\["planting_pit"/.test(docsHtml)) {
+    throw new Error("Media Guard FAIL: addCrop or docs/index.html assigns legacy planting_pit/spring_blossom to extraPhotos");
+  }
+
+  // Check Next.js seed-data.ts media arrays & db.ts positive seeding (excluding syncSeedMedia DELETE lists)
+  const forbiddenRealUrls = [
+    "/images/real/planting_pit.jpg",
+    "/images/real/spring_blossom.jpg",
+    "/images/real/winter_shelter.jpg",
+    "/images/real/berry_bloom.jpg",
+    "/images/real/vine_shoots.jpg",
+  ];
+  const gifUrlOwner = {
+    "/images/crops/apple-cycle.gif": "apple",
+    "/images/crops/pruning-real.gif": "apple",
+    "/images/crops/berry-cycle.gif": "strawberry",
+    "/images/crops/grape-pruning.gif": "grape",
+  };
+  const seedDataSrc = fs.readFileSync(path.join(ROOT, "src", "lib", "seed-data.ts"), "utf8");
+  for (const bad of forbiddenRealUrls) {
+    if (seedDataSrc.includes(bad)) {
+      throw new Error(`Media Guard FAIL: seed-data.ts references forbidden cross-crop stock image ${bad}`);
+    }
+  }
+  for (const block of seedDataSrc.split(/\n  \{\n\s+slug:\s*"/).slice(1)) {
+    const slugMatch = block.match(/^([^"]+)"/);
+    if (!slugMatch) continue;
+    const slug = slugMatch[1];
+    const mediaMatch = block.match(/media:\s*\[([\s\S]*?)\]/);
+    if (!mediaMatch) continue;
+    for (const urlM of mediaMatch[1].matchAll(/url:\s*"([^"]+)"/g)) {
+      const u = urlM[1];
+      if (gifUrlOwner[u] && gifUrlOwner[u] !== slug) {
+        throw new Error(`Media Guard FAIL: seed-data.ts assigns ${u} to "${slug}" (owner is "${gifUrlOwner[u]}")`);
+      }
+      if (u.startsWith("/images/crops/") && u.endsWith(".jpg") && u !== `/images/crops/${slug}.jpg`) {
+        throw new Error(`Media Guard FAIL: seed-data.ts assigns foreign cover ${u} to "${slug}"`);
+      }
+    }
+  }
+
+  const dbSrc = fs.readFileSync(path.join(ROOT, "src", "lib", "db.ts"), "utf8");
+  const getSeedFnMatch = dbSrc.match(/function getSeedExtraMediaForCrop[\s\S]*?\n\}/);
+  if (!getSeedFnMatch) {
+    throw new Error("Media Guard FAIL: missing getSeedExtraMediaForCrop in src/lib/db.ts");
+  }
+  for (const bad of forbiddenRealUrls) {
+    if (getSeedFnMatch[0].includes(bad)) {
+      throw new Error(`Media Guard FAIL: getSeedExtraMediaForCrop references forbidden stock image ${bad}`);
+    }
+  }
+  if (/const extraRealMedia/.test(dbSrc)) {
+    throw new Error("Media Guard FAIL: legacy extraRealMedia array still present in src/lib/db.ts");
+  }
+  console.log(
+    `=== Media Cross-Crop Guard: ${cropExtraMatches.length}/${Object.keys(SEED_CATEGORY_MAP).length} crops clean (0 cross-crop refs), ${archetypeFiles.length}/${archetypeFiles.length} planting archetypes OK ===`,
+  );
+
   if (failed || nuanceCount !== expectedNuances) {
     process.exitCode = 1;
     throw new Error(`Validation failed: passport completeness, pruning diagrams, ${expectedNuances} regional nuances, garden groups, compost/organics, or garden tools incomplete.`);
   }
 
   // Inject into docs/index.html
-  const docsHtml = fs.readFileSync(DOCS_HTML, "utf8");
   const startMarker = "/* PASSPORTS_START */";
   const endMarker = "/* PASSPORTS_END */";
   const sIdx = docsHtml.indexOf(startMarker);

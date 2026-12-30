@@ -2,7 +2,123 @@
 
 import React, { useState } from "react";
 import { Droplets, Layers, Ruler } from "lucide-react";
-import { CropWithRegion, MONTH_SHORT } from "@/lib/types";
+import { CropCategory, CropWithRegion, MONTH_SHORT } from "@/lib/types";
+
+export type PlantingArchetypeType = "tree" | "bush" | "bed";
+
+export interface PlantingArchetype {
+  type: PlantingArchetypeType;
+  photoSrc: string;
+  tabLabel: string;
+  altLabel: string;
+  hudLabel: string;
+  heading: string;
+  pitLabel: (w: number, d: number) => string;
+  pinPitLabel: (w: number, d: number) => string;
+}
+
+const TREE_SLUGS = new Set([
+  "apple",
+  "pear",
+  "cherry",
+  "sweet-cherry",
+  "duke-cherry",
+  "plum",
+  "cherry-plum",
+  "apricot",
+  "peach",
+  "mulberry",
+  "sea-buckthorn",
+  "thuja-conifers",
+]);
+
+const BUSH_SLUGS = new Set([
+  "raspberry",
+  "blackberry",
+  "currant",
+  "red-currant",
+  "gooseberry",
+  "honeysuckle",
+  "blueberry",
+  "grape",
+  "rose",
+  "hydrangea",
+]);
+
+const BED_SLUGS = new Set([
+  "strawberry",
+  "tomato",
+  "cucumber",
+  "pepper-sweet",
+  "pepper-hot",
+  "eggplant",
+  "onion",
+  "garlic",
+  "parsley",
+  "dill",
+  "lettuce-arugula",
+  "herbs-greens",
+  "zucchini-pumpkin",
+  "carrot",
+  "beet",
+  "potato",
+  "peony",
+]);
+
+export function getPlantingArchetype(crop: {
+  slug: string;
+  category: CropCategory | string;
+}): PlantingArchetype {
+  let type: PlantingArchetypeType;
+  if (TREE_SLUGS.has(crop.slug)) {
+    type = "tree";
+  } else if (BUSH_SLUGS.has(crop.slug)) {
+    type = "bush";
+  } else if (BED_SLUGS.has(crop.slug)) {
+    type = "bed";
+  } else if (crop.category === "fruit_trees") {
+    type = "tree";
+  } else if (crop.category === "berry_bushes" || crop.category === "vines") {
+    type = "bush";
+  } else {
+    type = "bed";
+  }
+
+  if (type === "bed") {
+    return {
+      type,
+      photoSrc: "/images/real/planting_bed.jpg",
+      tabLabel: "Разрез грядки / лунки",
+      altLabel: "Разрез грядки / лунки",
+      hudLabel: "Фото-разрез грядки / лунки",
+      heading: "Слои грядки и посадочной лунки",
+      pitLabel: (w, d) => `Плодородная заправка лунки/грядки (${w}×${d} см)`,
+      pinPitLabel: (w, d) => `Лунка ${w}×${d} см`,
+    };
+  }
+  if (type === "bush") {
+    return {
+      type,
+      photoSrc: "/images/real/planting_bush.jpg",
+      tabLabel: "Разрез посадочной ямы",
+      altLabel: "Разрез посадочной ямы куста",
+      hudLabel: "Фото-разрез посадочной ямы куста",
+      heading: "Слои посадочной ямы",
+      pitLabel: (w, d) => `Плодородная заправка ямы (${w}×${d} см)`,
+      pinPitLabel: (w, d) => `Яма ${w}×${d} см`,
+    };
+  }
+  return {
+    type,
+    photoSrc: "/images/real/planting_pit.jpg",
+    tabLabel: "Разрез посадочной ямы",
+    altLabel: "Разрез посадочной ямы",
+    hudLabel: "Фото-разрез посадочной ямы",
+    heading: "Слои посадочной ямы",
+    pitLabel: (w, d) => `Плодородная заправка ямы (${w}×${d} см)`,
+    pinPitLabel: (w, d) => `Яма ${w}×${d} см`,
+  };
+}
 
 interface Props {
   crop: CropWithRegion;
@@ -15,6 +131,7 @@ export default function PlantingCrossSection({ crop, regionName }: Props) {
   const [activeLayer, setActiveLayer] = useState<LayerKey>("all");
   const [showWatering, setShowWatering] = useState(true);
 
+  const archetype = getPlantingArchetype(crop);
   const vp = crop.visual_profile;
   const layers = vp.plantingLayers;
   const collarOffset = crop.root_collar_offset_cm;
@@ -56,8 +173,8 @@ export default function PlantingCrossSection({ crop, regionName }: Props) {
     },
     {
       key: "soil",
-      label: `Плодородная заправка ямы (${crop.pit_width_cm}×${crop.pit_depth_cm} см)`,
-      shortPin: `Яма ${crop.pit_width_cm}×${crop.pit_depth_cm} см`,
+      label: archetype.pitLabel(crop.pit_width_cm, crop.pit_depth_cm),
+      shortPin: archetype.pinPitLabel(crop.pit_width_cm, crop.pit_depth_cm),
       detail: layers.soilMix,
       pinPos: { left: "74%", top: "68%" },
     },
@@ -76,8 +193,8 @@ export default function PlantingCrossSection({ crop, regionName }: Props) {
         {/* Studio Photorealistic Soil Cross-Section with Interactive Pins & Animated Water */}
         <div className="photo-stage">
           <img
-            src="/images/real/planting_pit.jpg"
-            alt={`Разрез посадочной ямы: ${crop.name}`}
+            src={archetype.photoSrc}
+            alt={`${archetype.altLabel}: ${crop.name}`}
             className="photo-layer ken-burns"
             style={{ zIndex: 1 }}
           />
@@ -123,7 +240,7 @@ export default function PlantingCrossSection({ crop, regionName }: Props) {
           <div className="photo-hud-top">
             <span className="photo-hud-pill">
               <Layers size={13} />
-              Фото-разрез посадочной ямы · {crop.pit_width_cm}×{crop.pit_depth_cm} см
+              {archetype.hudLabel} · {crop.pit_width_cm}×{crop.pit_depth_cm} см
             </span>
           </div>
         </div>
@@ -160,7 +277,7 @@ export default function PlantingCrossSection({ crop, regionName }: Props) {
       <div className="step-panel">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <h3 style={{ fontSize: "1.12rem", marginBottom: 4 }}>Слои посадочной ямы</h3>
+            <h3 style={{ fontSize: "1.12rem", marginBottom: 4 }}>{archetype.heading}</h3>
             <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)" }}>
               Нажмите на любую метку на фото или пункт ниже, чтобы сфокусироваться на слое.
             </p>

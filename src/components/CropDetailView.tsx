@@ -26,7 +26,7 @@ import {
 } from "@/lib/types";
 import { getCropMonthContext } from "@/lib/regional-season";
 import PruningAnimator from "./visuals/PruningAnimator";
-import PlantingCrossSection from "./visuals/PlantingCrossSection";
+import PlantingCrossSection, { getPlantingArchetype } from "./visuals/PlantingCrossSection";
 import SeasonCycleSlider from "./visuals/SeasonCycleSlider";
 import MediaGallery from "./visuals/MediaGallery";
 import CropPassportView from "./CropPassportView";
@@ -348,7 +348,7 @@ export default function CropDetailView({
             onClick={() => setStudioTab("planting")}
             id="tab-planting"
           >
-            <Layers size={16} /> Разрез посадочной ямы
+            <Layers size={16} /> {getPlantingArchetype(crop).tabLabel}
           </button>
           <button
             type="button"

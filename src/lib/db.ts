@@ -8,6 +8,7 @@ import {
   type CropPassport,
 } from "./crop-standard";
 import { getSeedPassport, SEED_CROP_PASSPORTS } from "./passports";
+import { AVAILABLE_MONTH_PHOTOS, AVAILABLE_SHELTER_MONTHS } from "./photo-manifest";
 import type {
   CropBase,
   CropCategory,
@@ -41,6 +42,7 @@ function getDb(): DatabaseSync {
   seedIfEmpty(db);
   syncMissingSeedCrops(db);
   backfillSeedPassports(db);
+  syncSeedMedia(db);
   globalThis.__sadAtlasDb = db;
   return db;
 }
@@ -223,27 +225,124 @@ function seedIfEmpty(db: DatabaseSync) {
     });
   }
 
-  const extraRealMedia: [string, string, string, string, string, string][] = [
-    ["apple", "Фото-анимация: до и после обрезки", "Реальная съёмка загущённой и сформированной кроны с секатором", "gif", "/images/crops/pruning-real.gif", "pruning"],
-    ["apple", "Разрез посадочной ямы", "Слои дренажа, плодородного грунта, корневой шейки и мульчи", "image", "/images/real/planting_pit.jpg", "planting"],
-    ["apple", "Весеннее цветение с опылением", "Массовое цветение яблони и работа пчёл в утреннем саду", "image", "/images/real/spring_blossom.jpg", "care"],
-    ["cherry", "Весеннее цветение косточковых", "Критическая фаза защиты от монилиоза", "image", "/images/real/spring_blossom.jpg", "treatment"],
-    ["cherry", "Фото-анимация обрезки дерева", "Переход от загущённой кроны к правильным срезам 45°", "gif", "/images/crops/pruning-real.gif", "pruning"],
-    ["pear", "Фото-анимация: обрезка кроны", "Реальные фото до и после весенней формировки", "gif", "/images/crops/pruning-real.gif", "pruning"],
-    ["pear", "Разрез посадочной ямы с дренажом", "Глубокий щебневый дренаж и правильный уровень корневой шейки", "image", "/images/real/planting_pit.jpg", "planting"],
-    ["strawberry", "Фото-анимация: от цветения до ягоды", "Живой таймлапс от белых цветков до спелого урожая на соломе", "gif", "/images/crops/berry-cycle.gif", "harvest"],
-    ["raspberry", "Фото-анимация вегетации ягодника", "Цветение и налив ягод в саду", "gif", "/images/crops/berry-cycle.gif", "care"],
-    ["currant", "Разрез посадочной ямы", "Подготовка дренажа и плодородного грунта под кустарник", "image", "/images/real/planting_pit.jpg", "planting"],
-    ["grape", "Воздушно-сухое зимнее укрытие", "Дуги со спанбондом под снегом для зимовки лозы", "image", "/images/real/winter_shelter.jpg", "care"],
-    ["rose", "Воздушно-сухое зимнее укрытие роз", "Туннельное укрытие из спанбонда по дугам в зимнем саду", "image", "/images/real/winter_shelter.jpg", "care"],
-    ["rose", "Фото-анимация обрезки", "Срезка на наружную почку под углом 45°", "gif", "/images/crops/pruning-real.gif", "pruning"],
+  const getCropIdBySlug = db.prepare("SELECT id FROM crops WHERE slug = ?");
+  for (const c of SEED_CROPS) {
+    const found = getCropIdBySlug.get(c.slug) as { id: number } | undefined;
+    if (!found) continue;
+    const extras = getSeedExtraMediaForCrop(c.slug, c.category);
+    extras.forEach(([title, caption, type, url, stage], idx) => {
+      insertMedia.run(found.id, title, caption, type, url, stage, c.media.length + idx);
+    });
+  }
+}
+
+type SeedExtraMediaItem = [string, string, MediaType, string, MediaStage];
+
+function getSeedExtraMediaForCrop(slug: string, category: CropCategory): SeedExtraMediaItem[] {
+  const items: SeedExtraMediaItem[] = [];
+  if (slug === "apple") {
+    items.push([
+      "Фото-анимация: обрезка яблони До / После",
+      "Реальная съёмка загущённой и сформированной кроны яблони",
+      "gif",
+      "/images/crops/pruning-real.gif",
+      "pruning",
+    ]);
+  } else if (slug === "strawberry") {
+    items.push([
+      "Фото-анимация: от цветка до ягоды клубники",
+      "Живой таймлапс от белых цветков до спелого урожая на соломе",
+      "gif",
+      "/images/crops/berry-cycle.gif",
+      "harvest",
+    ]);
+  }
+
+  const availMonths = AVAILABLE_MONTH_PHOTOS[slug] || [];
+  const seasonalMeta: [number, string, string, MediaStage][] = [
+    [5, "Весна · Май", "Реальное фото культуры в мае", "care"],
+    [7, "Лето · Июль", "Реальное фото культуры в июле", "harvest"],
+    [10, "Осень · Октябрь", "Реальное фото культуры в октябре", "care"],
+    [1, "Зима · Январь", "Реальное фото культуры в январе", "care"],
   ];
+  for (const [m, title, caption, stage] of seasonalMeta) {
+    if (availMonths.includes(m)) {
+      const mm = String(m).padStart(2, "0");
+      items.push([title, caption, "image", `/images/months/${slug}_m${mm}.jpg`, stage]);
+    }
+  }
+
+  const availShelters = AVAILABLE_SHELTER_MONTHS[slug] || [];
+  if (availShelters.includes(1)) {
+    const title =
+      slug === "thuja-conifers"
+        ? "Притеночный экран от солнца (Январь)"
+        : category === "vegetables"
+        ? "Зимняя теплица / укрытие грядки (Январь)"
+        : "Зимнее укрытие культуры (Январь)";
+    const caption =
+      slug === "thuja-conifers"
+        ? "Защита хвои сеткой/мешковиной от зимне-весеннего солнца"
+        : category === "vegetables"
+        ? "Состояние грядки или теплицы в зимний период"
+        : "Защитное укрытие культуры под снегом";
+    items.push([title, caption, "image", `/images/shelters/${slug}_shelter_m01.jpg`, "care"]);
+  }
+
+  return items;
+}
+
+function syncSeedMedia(db: DatabaseSync) {
+  const legacyRealUrls = [
+    "/images/real/planting_pit.jpg",
+    "/images/real/spring_blossom.jpg",
+    "/images/real/winter_shelter.jpg",
+    "/images/real/berry_bloom.jpg",
+    "/images/real/vine_shoots.jpg",
+  ];
+  const delReal = db.prepare("DELETE FROM crop_media WHERE url = ?");
+  for (const badUrl of legacyRealUrls) {
+    delReal.run(badUrl);
+  }
+
+  const gifOwners: [string, string][] = [
+    ["/images/crops/berry-cycle.gif", "strawberry"],
+    ["/images/crops/pruning-real.gif", "apple"],
+    ["/images/crops/apple-cycle.gif", "apple"],
+    ["/images/crops/grape-pruning.gif", "grape"],
+  ];
+  const delForeignGif = db.prepare(
+    "DELETE FROM crop_media WHERE url = ? AND crop_id IN (SELECT id FROM crops WHERE slug != ?)"
+  );
+  for (const [gifUrl, ownerSlug] of gifOwners) {
+    delForeignGif.run(gifUrl, ownerSlug);
+  }
 
   const getCropIdBySlug = db.prepare("SELECT id FROM crops WHERE slug = ?");
-  for (const [slug, title, caption, type, url, stage] of extraRealMedia) {
-    const found = getCropIdBySlug.get(slug) as { id: number } | undefined;
-    if (found) {
-      insertMedia.run(found.id, title, caption, type, url, stage, 5);
+  const getUrlsForCrop = db.prepare("SELECT url, sort_order FROM crop_media WHERE crop_id = ?");
+  const insertMedia = db.prepare(`
+    INSERT INTO crop_media (crop_id, title, caption, media_type, url, stage, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const c of SEED_CROPS) {
+    const found = getCropIdBySlug.get(c.slug) as { id: number } | undefined;
+    if (!found) continue;
+    const rows = getUrlsForCrop.all(found.id) as Array<{ url: string; sort_order: number }>;
+    const existingUrls = new Set(rows.map((r) => String(r.url)));
+    let nextSort = rows.reduce((max, r) => Math.max(max, Number(r.sort_order) + 1), 0);
+
+    for (const m of c.media) {
+      if (!existingUrls.has(m.url)) {
+        insertMedia.run(found.id, m.title, m.caption, m.media_type, m.url, m.stage, nextSort++);
+        existingUrls.add(m.url);
+      }
+    }
+    for (const [title, caption, type, url, stage] of getSeedExtraMediaForCrop(c.slug, c.category)) {
+      if (!existingUrls.has(url)) {
+        insertMedia.run(found.id, title, caption, type, url, stage, nextSort++);
+        existingUrls.add(url);
+      }
     }
   }
 }
@@ -330,6 +429,10 @@ function syncMissingSeedCrops(db: DatabaseSync) {
 
     c.media.forEach((m, idx) => {
       insertMedia.run(cropId, m.title, m.caption, m.media_type, m.url, m.stage, idx);
+    });
+    const extras = getSeedExtraMediaForCrop(c.slug, c.category);
+    extras.forEach(([title, caption, type, url, stage], idx) => {
+      insertMedia.run(cropId, title, caption, type, url, stage, c.media.length + idx);
     });
   }
 }
