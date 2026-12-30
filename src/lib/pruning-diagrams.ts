@@ -762,6 +762,46 @@ export const PRUNING_DIAGRAMS: Record<string, PruningDiagramData> = {
     `,
   },
 
+  "grape-old-rejuv": {
+    key: "grape-old-rejuv",
+    title: "Омоложение и укрытие старого куста (жёсткий штамб)",
+    sceneType: "outdoor",
+    legendRemove: "Толстые негибкие рукава (>5–7 лет) — поэтапный спил после замены",
+    legendKeep: "1–2 новых гибких побега от головы куста под углом 30–40° (легко укладываются)",
+    bg: OUTDOOR_BG + TRELLIS_4,
+    skeleton: `
+      <path d="M334 356 Q268 338 188 304 L118 298" fill="none" stroke="#8E5F38" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M346 356 Q412 338 492 304 L562 298" fill="none" stroke="#8E5F38" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M210 308 L206 278 M470 308 L474 278" fill="none" stroke="#9B673D" stroke-width="5" stroke-linecap="round"/>
+      <path d="M188 304 L142 299 M492 304 L538 299" fill="none" stroke="#9B673D" stroke-width="5.5" stroke-linecap="round"/>
+    `,
+    beforeOnly: `
+      <path d="M340 356 L340 250" fill="none" stroke="#4E3424" stroke-width="17" stroke-linecap="round"/>
+      <path d="M340 252 Q290 218 220 180" fill="none" stroke="#4E3424" stroke-width="12" stroke-linecap="round"/>
+      <path d="M340 252 Q390 218 460 180" fill="none" stroke="#4E3424" stroke-width="12" stroke-linecap="round"/>
+      <path d="M220 180 Q196 136 184 96 M270 208 Q254 146 248 92 M410 208 Q426 146 432 92 M460 180 Q484 136 496 96" fill="none" stroke="#6E9956" stroke-width="4.5" stroke-linecap="round"/>
+      ${leafCluster(192, 118, 15, "#92A24E")}${leafCluster(250, 108, 15, "#A59B43")}${leafCluster(430, 108, 15, "#A59B43")}${leafCluster(488, 118, 15, "#92A24E")}
+    `,
+    cutMarkers: `
+      ${cutLine(322, 312, 358, 312)}
+      ${cutLine(280, 224, 304, 248)}
+      ${cutLine(376, 248, 400, 224)}
+      ${badge(234, 58, 212, "старый жёсткий штамб (не гнуть!)", "#C73E2F")}
+      ${badge(256, 268, 168, "спил после замены (год 3)", "#C73E2F")}
+    `,
+    afterOnly: `
+      ${cutCap(340, 316, 0)}
+      <path d="M98 352 Q112 318 190 318 L490 318 Q568 318 582 352" fill="none" stroke="#2F6B49" stroke-width="2" stroke-dasharray="6 4" opacity="0.7"/>
+      <circle cx="136" cy="300" r="3" fill="#FFF"/><circle cx="158" cy="302" r="3" fill="#FFF"/><circle cx="178" cy="304" r="3" fill="#FFF"/>
+      <circle cx="502" cy="304" r="3" fill="#FFF"/><circle cx="522" cy="302" r="3" fill="#FFF"/><circle cx="544" cy="300" r="3" fill="#FFF"/>
+    `,
+    afterBadges: `
+      ${badge(62, 238, 198, "гибкий рукав 30–40° от головы", "#21573A")}
+      ${badge(410, 238, 208, "легко ложится в сухой тоннель", "#21573A")}
+      ${badge(238, 148, 204, "в год 1–2: штамб в сухой короб", "#2F6B49")}
+    `,
+  },
+
   // === 8. ТОМАТ ===
   "tomato-indet-1": {
     key: "tomato-indet-1",
