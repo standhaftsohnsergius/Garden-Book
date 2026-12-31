@@ -2,6 +2,12 @@
 
 Все заметные изменения проекта **Garden-Book** фиксируются в этом файле в соответствии с принципами [Semantic Versioning (SemVer)](https://semver.org/lang/ru/).
 
+## [1.24.1] — 2026-12-31
+### Добавлено (подтверждение Яндекс.Вебмастера)
+- В `<head>` [`docs/index.html`](docs/index.html) добавлен мета-тег подтверждения прав для Яндекс.Вебмастера (`yandex-verification: 6a04e15bded0a39e`).
+- В `scripts/sync-static-passports.mjs` добавлено автоматическое удаление `yandex-verification` / `google-site-verification` из автономного офлайн-файла `Garden-Book.html`.
+- Обновлены `package.json`, футер `docs/index.html` (`v1.24.1`) и `docs/sw.js` (`garden-book-v1.24.1`).
+
 ## [1.24.0] — 2026-12-31
 ### Добавлено (аналитика Яндекс.Метрика и базовое SEO)
 - **Яндекс.Метрика (`116574909`) в `docs/index.html`:** подключён счётчик с `clickmap`, `trackLinks`, `accurateTrackBounce`, `trackHash: true` и `webvisor: true` (загружается строго на `https://`, не мешает локальному просмотру и `file://`).

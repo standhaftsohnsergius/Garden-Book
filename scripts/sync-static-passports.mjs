@@ -668,6 +668,7 @@ try {
     const standalone = updatedDocs
       .replace(/^[ \t]*<!-- YANDEX_METRIKA_START -->[\s\S]*?<!-- YANDEX_METRIKA_END -->[ \t]*\r?\n?/gm, "")
       .replace(/^[ \t]*<!-- YANDEX_METRIKA_NOSCRIPT_START -->[\s\S]*?<!-- YANDEX_METRIKA_NOSCRIPT_END -->[ \t]*\r?\n?/gm, "")
+      .replace(/^[ \t]*<meta[^>]*name="(?:yandex-verification|google-site-verification)"[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/ · статистика: Яндекс\.Метрика/g, "")
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/^[ \t]*<link[^>]*rel="(?:manifest|apple-touch-icon|icon)"[^>]*\/?>[ \t]*\r?\n?/gim, "")
