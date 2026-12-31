@@ -9,16 +9,17 @@ import {
 } from "./crop-standard";
 import { getSeedPassport, SEED_CROP_PASSPORTS } from "./passports";
 import { AVAILABLE_MONTH_PHOTOS, AVAILABLE_SHELTER_MONTHS } from "./photo-manifest";
-import type {
-  CropBase,
-  CropCategory,
-  CropMedia,
-  CropWithRegion,
-  MediaStage,
-  MediaType,
-  Region,
-  RegionalSchedule,
-  VisualProfile,
+import {
+  compareCropsByCategoryAndName,
+  type CropBase,
+  type CropCategory,
+  type CropMedia,
+  type CropWithRegion,
+  type MediaStage,
+  type MediaType,
+  type Region,
+  type RegionalSchedule,
+  type VisualProfile,
 } from "./types";
 
 const DB_DIR = path.join(process.cwd(), "data");
@@ -856,6 +857,7 @@ export function getCropsForRegion(
       media: cropMedia,
     });
   }
+  result.sort(compareCropsByCategoryAndName);
   return result;
 }
 

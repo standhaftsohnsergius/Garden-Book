@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   CATEGORY_LABELS,
+  compareCropsByCategoryAndName,
   CropCategory,
   CropWithRegion,
   MONTH_FULL,
@@ -312,7 +313,7 @@ export default function SadAtlasApp({ initialRegions, initialCrops }: Props) {
       const hay =
         `${c.name} ${c.latin_name} ${c.short_desc} ${c.schedule.recommended_cultivars}`.toLowerCase();
       return hay.includes(q);
-    });
+    }).sort(compareCropsByCategoryAndName);
   }, [crops, category, search, myGarden.plants]);
 
   const applyNavState = useCallback(

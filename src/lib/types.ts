@@ -155,6 +155,27 @@ export const CATEGORY_LABELS: Record<CropCategory, string> = {
   ornamentals: "Декоративные",
 };
 
+export const CATEGORY_ORDER: CropCategory[] = [
+  "fruit_trees",
+  "berry_bushes",
+  "berries",
+  "vines",
+  "vegetables",
+  "ornamentals",
+];
+
+export function compareCropsByCategoryAndName(
+  a: { category: string; name: string },
+  b: { category: string; name: string }
+): number {
+  const ia = CATEGORY_ORDER.indexOf(a.category as CropCategory);
+  const ib = CATEGORY_ORDER.indexOf(b.category as CropCategory);
+  const oa = ia === -1 ? 999 : ia;
+  const ob = ib === -1 ? 999 : ib;
+  if (oa !== ob) return oa - ob;
+  return a.name.localeCompare(b.name, "ru", { sensitivity: "base" });
+}
+
 export const MONTH_SHORT = [
   "Янв",
   "Фев",

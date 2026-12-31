@@ -763,6 +763,15 @@
       vegetables: "Овощные культуры",
       ornamentals: "Декоративные"
     };
+    const CAT_ORDER = Object.keys(CAT_LABELS);
+    function compareCropsByCatAndName(a, b) {
+      const ca = CAT_ORDER.indexOf(a.cat);
+      const cb = CAT_ORDER.indexOf(b.cat);
+      const oa = ca === -1 ? 999 : ca;
+      const ob = cb === -1 ? 999 : cb;
+      if (oa !== ob) return oa - ob;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ru", { sensitivity: "base" });
+    }
 
     const INIT_REGIONS = [
       { slug:"central", name:"Средняя полоса (Подмосковье, ЦФО)", short:"Средняя полоса", zone:"USDA 4b–5a", frostFree:135, lastFrost:"10–20 мая", firstFrost:"25 сен – 10 окт", shift:0, winterMin:-30, notes:"Умеренно-континентальный климат. Частые возвратные заморозки в мае и оттепели зимой. Важны побелка штамбов и профилактика парши/фитофторы во влажное лето." },
@@ -2727,7 +2736,7 @@
             if (!q) return true;
             const sc = resolveSched(c, reg);
             return `${c.name} ${c.latin} ${c.desc} ${sc.cultivars}`.toLowerCase().includes(q);
-          });
+          }).sort(compareCropsByCatAndName);
           const almM = S.catalogMonth;
           const alm = getAlmanac(almM, reg);
           const almTempStr = getTemp(reg, almM);
@@ -2812,8 +2821,8 @@
             </div>`;
         } else if (S.tab === "calendar") {
           const mySlugs = Object.keys(S.myGarden.plants).filter(sl=>S.crops.some(c=>c.slug===sl));
-          const calCrops = S.onlyMyGarden ? S.crops.filter(c => S.myGarden.plants[c.slug]) : S.crops;
-          const myDigest = S.crops.filter(c => S.myGarden.plants[c.slug]).map(c => {
+          const calCrops = [...(S.onlyMyGarden ? S.crops.filter(c => S.myGarden.plants[c.slug]) : S.crops)].sort(compareCropsByCatAndName);
+          const myDigest = S.crops.filter(c => S.myGarden.plants[c.slug]).sort(compareCropsByCatAndName).map(c => {
             const sc = resolveSched(c, reg);
             const tasks = [];
             const push = (k, lbl) => {
@@ -3005,7 +3014,7 @@
             </div>
           </div>
         </header>
-        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.23.2" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.23.2</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.23.3" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.23.3</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
         <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
           <button class="mobile-nav-btn ${!sel&&S.tab==='catalog'?'active':''}" onclick="setTab('catalog')"><span class="m-ico">📖</span><span>Каталог</span></button>
           <button class="mobile-nav-btn ${!sel&&S.tab==='calendar'?'active':''}" onclick="setTab('calendar')"><span class="m-ico">📅</span><span>Календарь</span></button>
