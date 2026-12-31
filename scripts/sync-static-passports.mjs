@@ -666,12 +666,18 @@ try {
     const { optimized, log: optLog } = optimizeStandalonePhotos(mergedPhotos);
     const mergedPhotosStr = JSON.stringify(optimized);
     const standalone = updatedDocs
+      .replace(/^[ \t]*<!-- YANDEX_METRIKA_START -->[\s\S]*?<!-- YANDEX_METRIKA_END -->[ \t]*\r?\n?/gm, "")
+      .replace(/^[ \t]*<!-- YANDEX_METRIKA_NOSCRIPT_START -->[\s\S]*?<!-- YANDEX_METRIKA_NOSCRIPT_END -->[ \t]*\r?\n?/gm, "")
+      .replace(/ · статистика: Яндекс\.Метрика/g, "")
       .replace(/^[ \t]*<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/^[ \t]*<link[^>]*rel="(?:manifest|apple-touch-icon|icon)"[^>]*\/?>[ \t]*\r?\n?/gim, "")
       .replace(/const PHOTOS = \{[\s\S]*?\};/, () => `const PHOTOS = ${mergedPhotosStr};`);
 
     if (/fonts\.(?:googleapis|gstatic)\.com/i.test(standalone)) {
       throw new Error("Google Fonts reference remained in standalone Garden-Book.html!");
+    }
+    if (/mc\.yandex\.ru/i.test(standalone)) {
+      throw new Error("Yandex.Metrika reference remained in standalone Garden-Book.html!");
     }
 
     fs.writeFileSync(STANDALONE_HTML, standalone, "utf8");
@@ -680,7 +686,7 @@ try {
     if (mb >= 12) {
       throw new Error(`Standalone artifact too large: ${mb.toFixed(2)} MB (limit 12 MB)`);
     }
-    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} new covers, fresh months=${freshMonths}, shelters=${freshShelters}, ${optLog}, 0 Google Fonts refs, JS syntax OK)`);
+    console.log(`Updated ${STANDALONE_HTML} (${mb.toFixed(2)} MB, +${newlyEncoded} new covers, fresh months=${freshMonths}, shelters=${freshShelters}, ${optLog}, 0 Google Fonts refs, 0 Yandex.Metrika refs, JS syntax OK)`);
   } else {
     console.log(`Skipped standalone artifact (not found at ${STANDALONE_HTML})`);
   }

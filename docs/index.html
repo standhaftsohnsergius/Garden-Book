@@ -16,6 +16,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- YANDEX_METRIKA_START -->
+  <script type="text/javascript">
+    (function () {
+      if (location.protocol !== "https:") return;
+      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js?id=116574909", "ym");
+      ym(116574909, "init", {
+        clickmap: true,
+        trackLinks: true,
+        accurateTrackBounce: true,
+        trackHash: true,
+        webvisor: true
+      });
+    })();
+  </script>
+  <!-- YANDEX_METRIKA_END -->
   <style>
     :root {
       --bg-canvas: hsl(42, 33%, 96%);
@@ -649,6 +668,9 @@
   </style>
 </head>
 <body>
+  <!-- YANDEX_METRIKA_NOSCRIPT_START -->
+  <noscript><div><img src="https://mc.yandex.ru/watch/116574909" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- YANDEX_METRIKA_NOSCRIPT_END -->
   <div id="root"></div>
 
   <script>
@@ -3014,7 +3036,7 @@
             </div>
           </div>
         </header>
-        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.23.3" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.23.3</a><span>— открытый справочник садовых культур (MIT License)</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
+        <main class="main">${mainHtml}</main><footer style="border-top:1px solid var(--border);background:var(--bg-surface);padding:18px 20px;font-size:0.8rem;color:var(--ink-muted)"><div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Garden-Book</strong><a href="https://github.com/standhaftsohnsergius/Garden-Book/releases/tag/v1.24.0" target="_blank" rel="noopener" title="История версий и релизы на GitHub" style="padding:2px 8px;border-radius:999px;background:var(--forest-soft);border:1px solid rgba(31,61,46,0.18);color:var(--forest);font-size:0.74rem;font-weight:700;text-decoration:none">v1.24.0</a><span>— открытый справочник садовых культур (MIT License) · статистика: Яндекс.Метрика</span></span><a href="https://github.com/standhaftsohnsergius/Garden-Book" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;text-decoration:none">GitHub: standhaftsohnsergius/Garden-Book ↗</a></div></footer>
         <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
           <button class="mobile-nav-btn ${!sel&&S.tab==='catalog'?'active':''}" onclick="setTab('catalog')"><span class="m-ico">📖</span><span>Каталог</span></button>
           <button class="mobile-nav-btn ${!sel&&S.tab==='calendar'?'active':''}" onclick="setTab('calendar')"><span class="m-ico">📅</span><span>Календарь</span></button>
@@ -3088,6 +3110,20 @@
       }
       window.goHome();
     };
+    const YM_ID = 116574909;
+    function gbTrack(goal, params) {
+      try {
+        if (typeof window.ym !== "function") return;
+        if (goal) window.ym(YM_ID, "reachGoal", goal, params || undefined);
+        if (params && typeof params === "object") window.ym(YM_ID, "params", params);
+      } catch {}
+    }
+    function gbHit(url, title) {
+      try {
+        if (typeof window.ym !== "function") return;
+        window.ym(YM_ID, "hit", url, { title: title || document.title });
+      } catch {}
+    }
     window.goHome = () => { window.setTab("catalog"); };
     window.setTab = (t) => {
       const nextTab = VALID_TABS.includes(t) ? t : "catalog";
@@ -3097,6 +3133,8 @@
       }
       stopTimers();
       safePushNav({ tab: nextTab, cropSlug: null, modal: false, editId: null, scrollY: 0 });
+      gbHit(location.href, "Garden-Book — " + nextTab);
+      if (nextTab !== "catalog") gbTrack("use_tool", { section: nextTab, region: S.regionSlug });
       S.selectedId = null; S.modalOpen = false; S.editId = null; S.tab = nextTab;
       render(); window.scrollTo(0, 0);
     };
@@ -3110,6 +3148,7 @@
       S.ghSeasonIdx = getMatchedGhSeasonIdxJS(S.seasonMonth, reg.shift);
     }
     window.selectReg = (slug, goCat) => {
+      gbTrack("select_region", { region: slug });
       S.regionSlug = slug; S.shelterOverride = null; S.compostMode = null; syncPassportSeasonJS();
       if (goCat) { window.setTab("catalog"); return; }
       render();
@@ -3175,6 +3214,8 @@
       }
       stopTimers();
       safePushNav({ tab: S.tab, cropSlug: crop.slug, modal: false, editId: null, scrollY: 0 });
+      gbHit(location.href, crop.name + " — Garden-Book");
+      gbTrack("open_crop", { crop: crop.slug, category: crop.cat, region: S.regionSlug });
       S.selectedId = id; S.modalOpen = false; S.editId = null; S.studioTab = "season"; S.seasonMonth = S.catalogMonth;
       S.shelterOverride = S.catalogShelterMode === "on" ? true : S.catalogShelterMode === "off" ? false : null;
       S.pruneStep = 0; S.wipeManual = true; S.wipePct = 48; S.pruneVariantIdx = 0; S.pruneShowCuts = true; S.diagQ = ""; S.checklistOpen = false;
@@ -3183,6 +3224,10 @@
     };
     window.setStudio = (t) => {
       stopTimers(); S.studioTab = t;
+      if (t !== "season") {
+        const cur = S.crops.find(c => c.id === S.selectedId);
+        gbTrack("use_tool", { section: "studio_" + t, crop: cur ? cur.slug : "", region: S.regionSlug });
+      }
       if (t === "pruning") { S.wipeManual = true; S.wipePct = 48; }
       render();
     };
@@ -3373,9 +3418,12 @@
       r.readAsDataURL(f);
     };
     window.toggleMyGarden = (slug) => {
-      if (S.myGarden.plants[slug]) delete S.myGarden.plants[slug];
+      const added = !S.myGarden.plants[slug];
+      if (!added) delete S.myGarden.plants[slug];
       else S.myGarden.plants[slug] = { slug, variety: "", count: "", plantedYear: "", note: "", addedAt: new Date().toISOString().slice(0,10) };
-      saveMyGarden(); render();
+      saveMyGarden();
+      if (added) gbTrack("toggle_my_garden", { crop: slug, total: Object.keys(S.myGarden.plants).length });
+      render();
     };
     window.updateMyGardenField = (slug, field, val) => {
       if (!S.myGarden.plants[slug]) return;
@@ -3388,7 +3436,7 @@
       saveMyGarden(); render();
     };
     window.toggleOnlyMyGarden = () => { S.onlyMyGarden = !S.onlyMyGarden; render(); };
-    window.setToolsSubTab = (t) => { S.toolsSubTab = t; render(); };
+    window.setToolsSubTab = (t) => { S.toolsSubTab = t; gbTrack("use_tool", { section: "tools", subtab: t, region: S.regionSlug }); render(); };
     window.toggleCalcItem = (id) => {
       if (S.calcSelected.includes(id)) S.calcSelected = S.calcSelected.filter(x => x !== id);
       else S.calcSelected = [...S.calcSelected, id];
@@ -3472,10 +3520,16 @@
     };
     window.installPWA = async () => {
       if (!S.installPrompt) return;
-      await S.installPrompt.prompt();
+      const ev = S.installPrompt;
+      await ev.prompt();
+      try {
+        const res = await ev.userChoice;
+        if (res && res.outcome === "accepted") gbTrack("install_pwa", { source: "button" });
+      } catch {}
       S.installPrompt = null;
       render();
     };
+    window.addEventListener("appinstalled", () => gbTrack("install_pwa", { source: "browser" }));
     window.addEventListener("beforeinstallprompt", (ev) => {
       ev.preventDefault();
       S.installPrompt = ev;
